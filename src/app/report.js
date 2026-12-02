@@ -13,9 +13,9 @@ export const PAGES_URL = 'https://sumeetranaa.github.io/bad-day-lens/';
 export const SITUATIONS = [
   { id: 'typical', name: 'Typical', desc: 'Reference screen, no extra light, typical eyes', keys: [], p: {} },
   { id: 'deuteranomaly', name: 'Deuteranomaly', desc: 'Greens weaker, severity 0.6', keys: ['cvd'], p: { eyes: { cvd: 'deuteranomaly', severity: 0.6 } } },
-  { id: 'noon-bus', name: 'Noon sun on a bus', desc: 'Phone outdoors, 30,000 lux', keys: ['screen', 'room'], p: { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'daylight', lux: 30000 } } },
-  { id: 'tired', name: 'Tired eyes', desc: 'Sharpness logMAR 0.3, contrast sensitivity 0.7', keys: ['sharpness', 'contrastSens'], p: { eyes: { logmar: 0.3, contrast: 0.7 } } },
-  { id: 'dim-evening', name: 'Dim evening', desc: '35% brightness, dark room, night light 3400 K', keys: ['screen', 'room'], p: { screen: { brightness: 0.35 }, room: { light: 'dark', lux: 1, kelvin: 3400 } } },
+  { id: 'noon-bus', name: 'Noon sun on a bus', desc: 'Phone at full brightness, sun on the screen (100,000 lux)', keys: ['screen', 'room'], p: { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'sun', lux: 100000 } } },
+  { id: 'tired', name: 'Tired eyes', desc: 'Assumed: logMAR 0.5 and 70% contrast sensitivity', keys: ['sharpness', 'contrastSens'], p: { eyes: { logmar: 0.5, contrast: 0.7 } } },
+  { id: 'dim-evening', name: 'Dim evening', desc: 'Dark room, night light at 3400 K (unadapted colour)', keys: ['screen', 'room'], p: { screen: { brightness: 0.35 }, room: { light: 'dark', lux: 1, kelvin: 3400 } } },
   { id: 'budget', name: 'Budget laptop', desc: 'Budget laptop panel, indoor light 300 lux', keys: ['screen', 'room'], p: { screen: { preset: 'budget' }, room: { light: 'indoor', lux: 300 } } },
   // extra choices for swapping a tile
   { id: 'protanopia', name: 'Protanopia', desc: 'No red cones', keys: ['cvd'], p: { eyes: { cvd: 'protanopia', severity: 1 } } },

@@ -27,7 +27,9 @@ export function screenRoom(s) {
   return { W, b, Lamb, slope, intercept, contrastRatio, gamut: scr.gamut };
 }
 
-export function gamutMatrix(k) {
+// k is sRGB area coverage; area grows roughly with chroma², so chroma is scaled by √k
+export function gamutMatrix(cov) {
+  const k = Math.sqrt(cov);
   return [0, 1, 2].map((r) => [0, 1, 2].map((c) => (1 - k) * LUMA[c] + (r === c ? k : 0)));
 }
 
@@ -87,10 +89,12 @@ export function blurSigmaPx(s, logmar = s.eyes.logmar) {
 export function buildPlan(s) {
   const ops = [];
   const sr = screenRoom(s);
+  // SCREEN: what the panel emits (gamut, then night-light warmth) ...
   if (sr.gamut < 1) ops.push({ op: 'matrix', m: gamutMatrix(sr.gamut), label: 'screen gamut (approximation)' });
-  if (Math.abs(sr.slope - 1) > 1e-6 || sr.intercept > 1e-6) ops.push({ op: 'affine', slope: sr.slope, intercept: sr.intercept, label: 'screen + room' });
   const K = s.room.kelvin || 6500;
   if (Math.abs(K - 6500) > 1) { const g = warmthGains(K); ops.push({ op: 'matrix', m: [[g[0], 0, 0], [0, g[1], 0], [0, 0, g[2]]], label: `warmth ${K} K` }); }
+  // ... then ROOM: black level and neutral reflected light (the veil stays neutral)
+  if (Math.abs(sr.slope - 1) > 1e-6 || sr.intercept > 1e-6) ops.push({ op: 'affine', slope: sr.slope, intercept: sr.intercept, label: 'screen + room' });
 
   const ppd = pxPerDegree(s);
   if (s.eyes.hazy) ops.push({ op: 'glare', sigma: GLARE.sigmaDeg * ppd, g: GLARE.amount, label: 'veiling glare (hazy lens)' });
@@ -99,8 +103,9 @@ export function buildPlan(s) {
   if (sigma > 0.05) ops.push({ op: 'blur', sigma, label: 'acuity blur' });
   const c = s.eyes.contrast * (s.eyes.hazy ? HAZY.contrast : 1);
   if (c < 0.999) ops.push({ op: 'localContrast', c, sigma: CONTRAST_SIGMA_DEG * ppd, gamma: 2.2, label: 'contrast sensitivity' });
+  // the lens filters light before it reaches the cones
+  if (s.eyes.hazy) ops.push({ op: 'matrix', m: [[HAZY.yellow[0], 0, 0], [0, HAZY.yellow[1], 0], [0, 0, HAZY.yellow[2]]], label: 'lens yellowing' });
   const cvd = cvdOp(s.eyes.cvd, s.eyes.severity);
   if (cvd) ops.push(cvd);
-  if (s.eyes.hazy) ops.push({ op: 'matrix', m: [[HAZY.yellow[0], 0, 0], [0, HAZY.yellow[1], 0], [0, 0, HAZY.yellow[2]]], label: 'lens yellowing' });
   return { ops, screenRoom: sr };
 }

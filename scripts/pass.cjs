@@ -27,8 +27,8 @@ const merge = (p) => ({ ...D, ...p, screen: { ...D.screen, ...(p.screen || {}) }
 const SITUATIONS = {
   typical: {},
   deuteranomaly: { eyes: { cvd: 'deuteranomaly', severity: 0.6 } },
-  'noon-sun-on-a-bus': { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'daylight', lux: 30000 } },
-  'tired-eyes': { eyes: { logmar: 0.3, contrast: 0.7 } },
+  'noon-sun-on-a-bus': { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'sun', lux: 100000 } },
+  'tired-eyes': { eyes: { logmar: 0.5, contrast: 0.7 } },
   'dim-evening': { screen: { brightness: 0.35 }, room: { light: 'dark', lux: 1, kelvin: 3400 } },
   'budget-laptop': { screen: { preset: 'budget' }, room: { light: 'indoor', lux: 300 } },
 };

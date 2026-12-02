@@ -16,39 +16,39 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 
 ### screen — Approximation
 
-**Model.** Peak luminance and native contrast (black level = peak ÷ contrast), plus a gamut pull towards grey, applied in linear light.
+**Model.** Peak luminance and native contrast (black level = peak ÷ contrast), a gamut pull towards grey, and night-light warmth (Kang 2002 Planckian locus), applied in linear light to the light the screen emits.
 
-**What this can't tell you.** Your own screen shows this. It can lift blacks and cut contrast, but it can't get brighter than your display, and gamut coverage is an area overlap, not a saturation percentage.
+**What this can't tell you.** Your own screen shows this. It can lift blacks and cut contrast, but it can't get brighter than your display. Gamut coverage is an area overlap, not a saturation percentage. Eyes adapt to a warm night light within minutes; this shows the unadapted colour, so warm settings look more orange than they feel.
 
 ### room — Approximation
 
 **Model.** Ambient contrast ratio: reflected luminance E·ρ/π is added as a neutral veil, then white is re-normalised.
 
-**What this can't tell you.** Ignores pupil adaptation and glare sources in your view. Reflectance values are assumptions.
+**What this can't tell you.** Only diffuse reflection is modelled. Mirror-like reflections of the sun or lamps in a glossy screen, often the worst part, are not. Ignores pupil adaptation. Reflectance values are assumptions.
 
 ### cvd — Standard model
 
-**Model.** Machado (2009) for anomalous trichromacy with severity; Viénot (1999) for protanopia and deuteranopia; Brettel (1997) for tritanopia; achromatopsia as luminance only. All in linear light.
+**Model.** Machado (2009) for anomalous trichromacy with severity; Viénot (1999) for protanopia and deuteranopia; Brettel (1997) for tritanopia. All in linear light. Achromatopsia is shown as luminance only and is labelled an approximation.
 
-**What this can't tell you.** People vary. A simulation shows a typical case, not what any one person sees.
+**What this can't tell you.** People vary. A simulation shows a typical case, not what any one person sees. Chrome DevTools uses Machado at full severity for all three missing-cone types, so its protanopia, deuteranopia and tritanopia look a little different from these. Achromatopsia here shows only the loss of colour, not the light sensitivity and low acuity that usually come with it.
 
 ### sharpness — Approximation
 
 **Model.** Gaussian blur sized from the acuity, the device's pixels per degree and the viewing distance.
 
-**What this can't tell you.** Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The acuity-to-blur constant is not yet verified against the source.
+**What this can't tell you.** Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The acuity-to-blur constant is an author's assumption, not yet verified against the source. Small acuity losses make very little blur at desktop distance.
 
 ### contrastSens — Approximation
 
-**Model.** Contrast scaled towards mid-grey in linear light.
+**Model.** Contrast scaled towards a local average (over about 1° of visual angle) in a gamma-2.2 perceptual space.
 
-**What this can't tell you.** Real contrast-sensitivity loss depends on detail size. This is a single, global reduction.
+**What this can't tell you.** Real contrast-sensitivity loss depends on detail size in a way this single setting doesn't capture. The space and radius are author's assumptions.
 
 ### hazy — Approximation
 
-**Model.** Blur, contrast loss and a slight yellowing together.
+**Model.** Veiling glare (a wide, faint scatter of light), blur, contrast loss and a slight yellowing of the lens, together.
 
-**What this can't tell you.** Cataract-like haze varies a great deal from person to person. Veiling glare is not modelled yet.
+**What this can't tell you.** Cataract-like haze varies a great deal from person to person. Every amount here is an author's assumption.
 
 ### day — Approximation
 
@@ -70,16 +70,16 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 - Black level fraction: *b* = 1 ÷ native contrast (0 for the ideal reference screen).
 - Reflected ambient luminance: *L*<sub>amb</sub> = *E* · ρ ÷ π (*E* in lux, ρ the surface reflectance).
 - On-screen value: out = (*W*·(*b* + (1 − *b*)·*v*) + *L*<sub>amb</sub>) ÷ (*W* + *L*<sub>amb</sub>), so white stays at 1 on your display.
-- Contrast readout: (*W* + *L*<sub>amb</sub>) ÷ (*W*·*b* + *L*<sub>amb</sub>).
-- Gamut (approximation): each colour is pulled towards its own Rec. 709 luminance by (1 − *k*), where *k* is the preset's sRGB coverage fraction. Coverage is an area overlap, not a saturation percentage, so this is only a stand-in.
-- Warmth: Kang et al. (2002) cubic fit of the Planckian locus gives the chromaticity of a *K*-kelvin white; converted to linear sRGB and divided by the 6500 K result, then scaled so the largest gain is 1.
+- Contrast readout: black and white are run through the same colour pipeline as the preview, then compared with the WCAG 2 contrast formula, (*L*<sub>1</sub> + 0.05) ÷ (*L*<sub>2</sub> + 0.05). Click-to-check uses the same formula on the clicked text, so the two numbers always agree. The 4.5 : 1 mark is WCAG AA for body text; WCAG does not define lighting, so it is shown as a yardstick, not a pass or fail.
+- Gamut (approximation): each colour is pulled towards its own Rec. 709 luminance, keeping a fraction √*k* of its chroma, where *k* is the preset's sRGB area coverage (area grows roughly with chroma squared). Coverage is an area overlap, not a saturation percentage, so this is only a stand-in.
+- Warmth (night light): Kang et al. (2002) cubic fit of the Planckian locus gives the chromaticity of a *K*-kelvin white; converted to linear sRGB and divided by the 6500 K result, then scaled so the largest gain is 1. Applied to the light the screen emits, before the room's reflected light is added, so the reflected light stays neutral. Chromatic adaptation is not modelled.
 
 **Eyes**:
 
 - Acuity blur: minimum angle of resolution MAR = 10^logMAR arcmin; Gaussian σ = 0.5 × (MAR − 1) arcmin (**UNVERIFIED author's assumption**: not yet checked against Xiong & Legge 2021), converted to the simulated device's CSS px with px/degree = distance × tan(1°) ÷ 2.54 × CSS px per inch. Capped at logMAR 1.5.
 - Contrast sensitivity: values are taken to a gamma-2.2 perceptual space, mixed with a local mean (Gaussian, σ = 1° of visual angle) as out = c·p + (1 − c)·mean, then returned to linear. **Author's assumption** for the space and the radius.
-- Hazy lens (**author's assumptions**): veiling glare mixes 15% of a wide blur (σ = 3°); extra blur equivalent to logMAR 0.3; contrast × 0.75; yellowing gains 1, 0.96, 0.8 on R, G, B.
-- Colour vision: Machado (2009) 3×3 matrices for protanomaly, deuteranomaly and tritanomaly, interpolated linearly between the published 0.1 severity steps; Viénot (1999) single matrices for protanopia and deuteranopia; Brettel (1997) two half-plane projections for tritanopia; achromatopsia as Rec. 709 luminance. All applied to linear RGB.
+- Hazy lens (**author's assumptions**): veiling glare mixes 15% of a wide blur (σ = 3°); extra blur equivalent to logMAR 0.3; contrast × 0.75; yellowing gains 1, 0.96, 0.8 on R, G, B, applied before the colour-vision step (the lens filters light before it reaches the cones).
+- Colour vision: Machado (2009) 3×3 matrices for protanomaly, deuteranomaly and tritanomaly, interpolated linearly between the published 0.1 severity steps; Viénot (1999) single matrices for protanopia and deuteranopia; Brettel (1997) two half-plane projections for tritanopia; achromatopsia as Rec. 709 luminance (labelled an approximation: it shows only the loss of colour). All applied to linear RGB.
 
 ## Constants
 
@@ -89,7 +89,7 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 | --- | --- | --- | --- | --- |
 | Reference screen | 300 | ideal (∞) | full | peakNits: author's assumption; contrast: author's assumption; whiteK: srgb |
 | Budget laptop | 262 | 350:1 | 50% | peakNits: brief; contrast: brief; gamut: brief |
-| Phone outdoors | 1700 | ideal (∞) | full | peakNits: phonearena; contrast: author's assumption; gamut: author's assumption |
+| Phone outdoors | 1500 | ideal (∞) | full | peakNits: tomsguide; contrast: author's assumption; gamut: author's assumption |
 
 The phone preset uses a measured peak only; no published contrast or gamut measurement was found, so those are assumptions. Peak brightness is reached only outdoors with auto-brightness.
 
@@ -100,16 +100,16 @@ The phone preset uses a measured peak only; no published contrast or gamut measu
 | As you are | 0 | Author's assumption |
 | Dark room | 1 | Author's assumption |
 | Indoor | 300 | Author's assumption |
-| Overcast | 2,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000–200,000) |
-| Daylight | 20,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000–200,000) |
-| Direct sun | 1,00,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000–200,000) |
+| Overcast | 2,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000 and up). Clear-sky sun at ground level peaks at about 120,000, so the light slider stops there. |
+| Daylight | 20,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000 and up). Clear-sky sun at ground level peaks at about 120,000, so the light slider stops there. |
+| Direct sun | 100,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000 and up). Clear-sky sun at ground level peaks at about 120,000, so the light slider stops there. |
 
 ### Screen surface reflectance
 
 | Surface | ρ | Source |
 | --- | --- | --- |
-| Glossy | 0.04 | Author's assumption |
-| Matte | 0.02 | Author's assumption |
+| Glossy | 0.01 | Author's assumption (diffuse only; a glossy screen scatters less but mirrors bright sources, which is not modelled) |
+| Matte | 0.03 | Author's assumption (diffuse only; a glossy screen scatters less but mirrors bright sources, which is not modelled) |
 
 ### Devices
 
@@ -136,14 +136,16 @@ The phone preset uses a measured peak only; no published contrast or gamut measu
 - **srgb**: IEC 61966-2-1:1999, sRGB transfer function and Rec. 709 luminance coefficients.
 - **wcag**: W3C WCAG 2.2: relative luminance, contrast ratio, success criteria 1.4.4 and 1.4.12.
 - **brief**: Sumeet Rana's research brief (Dec 2026), summarising published reviews and measurements; individual reviewer measurements not re-checked from this sandbox.
-- **xiongLegge2021**: Xiong & Legge (2021), on digital blur as a stand-in for optical blur in low vision, valid up to roughly logMAR 1.5–2.0 (per the brief).
+- **xiongLegge2021**: Xiong, Lei, Calabrèse & Legge (2021). Simulating visibility and reading performance in low vision. Frontiers in Neuroscience 15. Digital blur as a stand-in for optical blur, valid up to roughly logMAR 1.5–2.0 (per the brief).
+- **kang2002**: Kang, Moon, Hong, Lee, Cho & Kim (2002). Design of advanced color temperature control system for HDTV applications. J. Korean Physical Society 41(6), 865–871. Cubic fit of the Planckian locus.
 - **statcounter**: StatCounter Global Stats, India, 2026 screen resolutions (per the brief).
-- **phonearena**: PhoneArena display lab: Samsung Galaxy A36 measured at up to 1,700 nits (2025). https://www.phonearena.com/news/Move-over-Pixel-and-Galaxy-this-is-the-phone-with-the-brightest-display-weve-tested_id168499
 - **tomsguide**: Tom's Guide lab: Pixel 9a measured at 2,076 nits; most cheap phones measured under 1,500 nits (2025). https://www.tomsguide.com/phones/google-pixel-phones/google-pixel-9a-display-tested-this-blows-away-the-iphone-16e
 
 ## Limits
 
 - Pupil adaptation is ignored: in bright light real eyes adapt, which this model does not capture.
+- Chromatic adaptation is ignored: eyes adjust to a warm night light within minutes, so warm settings look more orange here than they feel.
+- Only diffuse reflection is modelled. Mirror-like reflections of the sun or a lamp in a glossy screen are not.
 - People vary. Every eye setting shows one typical case, not what any particular person sees.
 - The preview runs on your own display. The tool can lift blacks and cut contrast; it cannot make your screen brighter than it is.
 - Gamut coverage is an area overlap with sRGB, not a saturation percentage; the gamut step is a stand-in.

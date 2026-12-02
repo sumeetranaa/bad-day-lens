@@ -3,7 +3,7 @@
 import { DEFAULTS, screenRoom, svgFilter, blurSigmaPx } from '../engine/core.js';
 import * as engine from '../engine/core.js';
 window.__bdlEngine = engine; // for tests and the curious
-import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY } from '../engine/methods.js';
+import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY, LUX_MAX } from '../engine/methods.js';
 import { PLANTED, DONE_WELL } from './planted.js';
 import { SITUATIONS, DEFAULT_TILES, renderTile, trustOf, composite, descFor } from './report.js';
 
@@ -21,7 +21,7 @@ const TRUST_ICON = {
 };
 const trustChip = (key) => {
   const t = TRUST[SETTINGS[key].trust];
-  return `<span class="trust" title="${t.label}">${TRUST_ICON[t.shape]}${t.label}</span>`;
+  return `<span class="trust" id="trust-${key}" title="${t.label}">${TRUST_ICON[t.shape]}${t.label}</span>`;
 };
 const cant = (key) => `<details class="cant"><summary>What this can't tell you</summary><p>${SETTINGS[key].cant}</p></details>`;
 const seg = (name, options, full = true, extra = '') => `<div class="seg${full ? ' full' : ''}${extra}" role="radiogroup">${Object.entries(options).map(([v, o]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${o.name}</label></span>`).join('')}</div>`;
@@ -46,6 +46,7 @@ function buildPanel() {
       <p class="why">What the display does to your design.</p>
       ${setting('screen', 'Screen', `${seg('screen', SCREENS, true, ' grid3 wrap')}
         <div class="range" style="margin-top:12px"><input type="range" id="brightness" min="0.2" max="1" step="0.05" aria-label="Brightness"><output id="brightness-out"></output></div>
+        <div class="range" style="margin-top:12px"><span class="lbl">Night light</span><input type="range" id="kelvin" min="2700" max="6500" step="100" aria-label="Screen warmth (night light), in kelvin"><output id="kelvin-out"></output></div>
         <p class="fact-note" id="brightness-note"></p>
         <div class="facts" id="facts"></div><p class="fact-note" id="fact-note"></p>`)}
     </section>
@@ -58,9 +59,8 @@ function buildPanel() {
           <div class="day-row"><output id="time-out"></output><span id="day-caption" class="caption"></span></div>
         </div>`)}
       ${setting('room', 'Light', `${seg('light', ROOMS, true, ' grid3')}
-        <div class="range" style="margin-top:12px"><input type="range" id="lux" min="0" max="5.3" step="0.01" aria-label="Light level in lux"><output id="lux-out"></output></div>
-        <div style="margin-top:10px">${seg('surface', SURFACES)}</div>
-        <div class="range" style="margin-top:12px"><span class="lbl">Warmth</span><input type="range" id="kelvin" min="2700" max="6500" step="100" aria-label="Screen warmth (night light), in kelvin"><output id="kelvin-out"></output></div>`)}
+        <div class="range" style="margin-top:12px"><input type="range" id="lux" min="0" max="${Math.log10(LUX_MAX).toFixed(3)}" step="0.01" aria-label="Light level in lux"><output id="lux-out"></output></div>
+        <div style="margin-top:10px">${seg('surface', SURFACES)}</div>`)}
     </section>
     <section class="group" aria-labelledby="g-eyes">
       <h2 id="g-eyes">Eyes</h2>
@@ -86,8 +86,8 @@ function buildPanel() {
         <p class="fact-note" id="checks-note" hidden>Checks work on the sample only; they can't change a screenshot.</p>
         <p class="fact-note">Click any text in the sample to check its contrast.</p>`)}
     </section>
-    <div class="readout" aria-live="polite"><div class="big"><b id="ratio">∞ : 1</b><span>contrast on this screen right now</span></div>
-      <div class="band" aria-hidden="true"><div class="fill" id="band-fill"></div><div class="mark" style="left:50%"></div></div>
+    <div class="readout" aria-live="polite"><div class="big"><b id="ratio">21 : 1</b><span>black on white, on this screen in this light</span></div>
+      <div class="band" aria-hidden="true"><div class="fill" id="band-fill"></div><div class="mark" id="band-mark"></div></div>
       <small id="ratio-note"></small></div>`;
   $('device').innerHTML = Object.entries(DEVICES).map(([v, d]) => `<span class="opt"><input type="radio" name="device" id="device-${v}" value="${v}"><label for="device-${v}">${d.name}</label></span>`).join('');
 
@@ -110,7 +110,7 @@ function buildPanel() {
 }
 
 const nearestRoom = (lux) => Object.entries(ROOMS).reduce((best, [k, r]) => (Math.abs(Math.log10(r.lux + 1) - Math.log10(lux + 1)) < Math.abs(Math.log10(ROOMS[best].lux + 1) - Math.log10(lux + 1)) ? k : best), 'asis');
-const fmtLux = (l) => (l === 0 ? 'none added' : `${l.toLocaleString('en-IN')} lux`);
+const fmtLux = (l) => (l === 0 ? 'none added' : `${l.toLocaleString('en-GB')} lux`);
 
 // ------------------------------------------------------------ sync UI ← S
 function sync() {
@@ -133,16 +133,21 @@ function sync() {
   $('planted').hidden = !S.checks.where || !$('shot').hidden;
   syncDay();
 
+  const ct = TRUST[S.eyes.cvd === 'achromatopsia' ? 'approx' : SETTINGS.cvd.trust];
+  $('trust-cvd').innerHTML = `${TRUST_ICON[ct.shape]}${ct.label}`; $('trust-cvd').title = ct.label;
   const scr = SCREENS[S.screen.preset];
   $('facts').innerHTML = `<div class="fact"><b>${Math.round(scr.peakNits * S.screen.brightness)}</b><span>nits now</span></div><div class="fact"><b>${Number.isFinite(scr.contrast) ? scr.contrast + ':1' : 'ideal'}</b><span>native contrast</span></div><div class="fact"><b>${scr.gamut < 1 ? '≈' + Math.round(scr.gamut * 100) + '%' : 'full'}</b><span>sRGB coverage</span></div>`;
   $('fact-note').textContent = scr.note;
-  const sr = screenRoom(S);
-  const r = sr.contrastRatio;
-  $('ratio').textContent = !Number.isFinite(r) ? '∞ : 1' : r >= 1000 ? '1000+ : 1' : `${r < 10 ? r.toFixed(1) : Math.round(r)} : 1`;
-  // band: log scale, 1:1 at the left, 5:1 in the middle, 25:1+ at the right
-  const pos = Number.isFinite(r) ? Math.min(1, Math.max(0, Math.log(r) / Math.log(25))) : 1;
-  $('band-fill').style.width = `${(pos * 100).toFixed(1)}%`;
-  $('ratio-note').textContent = !Number.isFinite(r) ? 'No light added, so nothing washes the screen out.' : r >= 5 ? 'Above the usual 5 : 1 rule of thumb for comfortable reading.' : 'Below the usual 5 : 1 rule of thumb: expect squinting.';
+  // One metric everywhere: the WCAG contrast formula on simulated colours
+  // (the same one click-to-check uses). Black on white is the most any
+  // colours can reach on this screen in this light.
+  const r = ratio(engine.simulateColour([0, 0, 0], S), engine.simulateColour([255, 255, 255], S));
+  $('ratio').textContent = `${r < 10 ? r.toFixed(1) : Math.round(r)} : 1`;
+  // band: log scale from 1 : 1 to 21 : 1, with WCAG's 4.5 : 1 marked
+  const pos = (v) => Math.min(1, Math.max(0, Math.log(v) / Math.log(21)));
+  $('band-fill').style.width = `${(pos(r) * 100).toFixed(1)}%`;
+  $('band-mark').style.left = `${(pos(4.5) * 100).toFixed(1)}%`;
+  $('ratio-note').textContent = r > 20.5 ? 'The full 21 : 1. Nothing is washing the screen out.' : `Down from 21 : 1. Every colour pair loses contrast too; WCAG asks 4.5 : 1 for body text (the mark). Click text in the sample to check it.`;
   const dev = DEVICES[S.device];
   $('distance-note').textContent = `Assumes ${dev.distanceCm} cm from a ${dev.name.toLowerCase()} screen. Blur here: ${blurSigmaPx(S).toFixed(1)} px.`;
 }
@@ -323,13 +328,12 @@ function checkElement(el, ev) {
   const after = ratio(engine.simulateColour(fg, S), engine.simulateColour(bg, S));
   const size = parseFloat(win.getComputedStyle(el).fontSize), bold = +win.getComputedStyle(el).fontWeight >= 700;
   const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
-  const word = (r) => (r >= need ? 'passes' : 'falls short of');
   const pop = $('check');
   const sw = (rgb) => `<i style="background:rgb(${rgb.join(',')})"></i>`;
   const simFg = engine.simulateColour(fg, S).map((v) => Math.round(v * 255)), simBg = engine.simulateColour(bg, S).map((v) => Math.round(v * 255));
   pop.innerHTML = `<div class="check-row">${sw(fg)}${sw(bg)}<b>${before.toFixed(1)} : 1</b><span>on a good day</span></div>
     <div class="check-row">${sw(simFg)}${sw(simBg)}<b>${after.toFixed(1)} : 1</b><span>with these settings</span></div>
-    <p>${need === 3 ? 'Large text needs 3 : 1' : 'Body text needs 4.5 : 1'} (WCAG AA). Right now it ${word(after)} that.</p>
+    <p>WCAG AA asks ${need === 3 ? '3 : 1 for large text' : '4.5 : 1 for body text'}. On a good day this ${before >= need ? 'meets' : "doesn't meet"} it; with these settings it measures ${after.toFixed(1)} : 1. WCAG doesn't define lighting, so treat this as a yardstick.</p>
     <p class="muted">Colour and light only: blur and contrast sensitivity aren't included.</p>`;
   const fr = $('sample').getBoundingClientRect();
   const x = fr.left + ev.clientX * previewScale, y = fr.top + ev.clientY * previewScale;

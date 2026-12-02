@@ -16,9 +16,9 @@ export const SOURCES = {
   srgb: 'IEC 61966-2-1:1999, sRGB transfer function and Rec. 709 luminance coefficients.',
   wcag: 'W3C WCAG 2.2: relative luminance, contrast ratio, success criteria 1.4.4 and 1.4.12.',
   brief: "Sumeet Rana's research brief (Dec 2026), summarising published reviews and measurements; individual reviewer measurements not re-checked from this sandbox.",
-  xiongLegge2021: 'Xiong & Legge (2021), on digital blur as a stand-in for optical blur in low vision, valid up to roughly logMAR 1.5–2.0 (per the brief).',
+  xiongLegge2021: 'Xiong, Lei, Calabrèse & Legge (2021). Simulating visibility and reading performance in low vision. Frontiers in Neuroscience 15. Digital blur as a stand-in for optical blur, valid up to roughly logMAR 1.5–2.0 (per the brief).',
+  kang2002: 'Kang, Moon, Hong, Lee, Cho & Kim (2002). Design of advanced color temperature control system for HDTV applications. J. Korean Physical Society 41(6), 865–871. Cubic fit of the Planckian locus.',
   statcounter: 'StatCounter Global Stats, India, 2026 screen resolutions (per the brief).',
-  phonearena: 'PhoneArena display lab: Samsung Galaxy A36 measured at up to 1,700 nits (2025). https://www.phonearena.com/news/Move-over-Pixel-and-Galaxy-this-is-the-phone-with-the-brightest-display-weve-tested_id168499',
   tomsguide: "Tom's Guide lab: Pixel 9a measured at 2,076 nits; most cheap phones measured under 1,500 nits (2025). https://www.tomsguide.com/phones/google-pixel-phones/google-pixel-9a-display-tested-this-blows-away-the-iphone-16e",
   assumption: "Author's assumption.",
 };
@@ -27,33 +27,33 @@ export const SOURCES = {
 export const SETTINGS = {
   screen: {
     trust: 'approx',
-    model: 'Peak luminance and native contrast (black level = peak ÷ contrast), plus a gamut pull towards grey, applied in linear light.',
-    cant: "Your own screen shows this. It can lift blacks and cut contrast, but it can't get brighter than your display, and gamut coverage is an area overlap, not a saturation percentage.",
+    model: 'Peak luminance and native contrast (black level = peak ÷ contrast), a gamut pull towards grey, and night-light warmth (Kang 2002 Planckian locus), applied in linear light to the light the screen emits.',
+    cant: "Your own screen shows this. It can lift blacks and cut contrast, but it can't get brighter than your display. Gamut coverage is an area overlap, not a saturation percentage. Eyes adapt to a warm night light within minutes; this shows the unadapted colour, so warm settings look more orange than they feel.",
   },
   room: {
     trust: 'approx',
     model: 'Ambient contrast ratio: reflected luminance E·ρ/π is added as a neutral veil, then white is re-normalised.',
-    cant: "Ignores pupil adaptation and glare sources in your view. Reflectance values are assumptions.",
+    cant: "Only diffuse reflection is modelled. Mirror-like reflections of the sun or lamps in a glossy screen, often the worst part, are not. Ignores pupil adaptation. Reflectance values are assumptions.",
   },
   cvd: {
     trust: 'standard',
-    model: 'Machado (2009) for anomalous trichromacy with severity; Viénot (1999) for protanopia and deuteranopia; Brettel (1997) for tritanopia; achromatopsia as luminance only. All in linear light.',
-    cant: "People vary. A simulation shows a typical case, not what any one person sees.",
+    model: 'Machado (2009) for anomalous trichromacy with severity; Viénot (1999) for protanopia and deuteranopia; Brettel (1997) for tritanopia. All in linear light. Achromatopsia is shown as luminance only and is labelled an approximation.',
+    cant: "People vary. A simulation shows a typical case, not what any one person sees. Chrome DevTools uses Machado at full severity for all three missing-cone types, so its protanopia, deuteranopia and tritanopia look a little different from these. Achromatopsia here shows only the loss of colour, not the light sensitivity and low acuity that usually come with it.",
   },
   sharpness: {
     trust: 'approx',
     model: 'Gaussian blur sized from the acuity, the device\'s pixels per degree and the viewing distance.',
-    cant: "Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The acuity-to-blur constant is not yet verified against the source.",
+    cant: "Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The acuity-to-blur constant is an author's assumption, not yet verified against the source. Small acuity losses make very little blur at desktop distance.",
   },
   contrastSens: {
     trust: 'approx',
-    model: 'Contrast scaled towards mid-grey in linear light.',
-    cant: "Real contrast-sensitivity loss depends on detail size. This is a single, global reduction.",
+    model: 'Contrast scaled towards a local average (over about 1° of visual angle) in a gamma-2.2 perceptual space.',
+    cant: "Real contrast-sensitivity loss depends on detail size in a way this single setting doesn't capture. The space and radius are author's assumptions.",
   },
   hazy: {
     trust: 'approx',
-    model: 'Blur, contrast loss and a slight yellowing together.',
-    cant: "Cataract-like haze varies a great deal from person to person. Veiling glare is not modelled yet.",
+    model: 'Veiling glare (a wide, faint scatter of light), blur, contrast loss and a slight yellowing of the lens, together.',
+    cant: "Cataract-like haze varies a great deal from person to person. Every amount here is an author's assumption.",
   },
   day: {
     trust: 'approx',
@@ -84,9 +84,9 @@ export const SCREENS = {
   },
   phone: {
     name: 'Phone outdoors', trust: 'approx',
-    peakNits: 1700, contrast: Infinity, whiteK: 6500, gamut: 1,
-    sources: { peakNits: 'phonearena', contrast: 'assumption', gamut: 'assumption' },
-    note: 'A budget OLED phone at full outdoor brightness: 1,700 nits as measured in a review lab. Reached only outdoors with auto-brightness on. Black level and gamut are assumptions.',
+    peakNits: 1500, contrast: Infinity, whiteK: 6500, gamut: 1,
+    sources: { peakNits: 'tomsguide', contrast: 'assumption', gamut: 'assumption' },
+    note: "A budget phone at full outdoor brightness. 1,500 nits is a best case: a review lab found most cheap phones measure under that, and a full white screen is usually dimmer than the lab peak. Black level and gamut are assumptions.",
   },
 };
 
@@ -97,14 +97,17 @@ export const ROOMS = {
   indoor: { name: 'Indoor', lux: 300, source: 'assumption' },
   overcast: { name: 'Overcast', lux: 2000, source: 'brief' }, // 1,000–4,000
   daylight: { name: 'Daylight', lux: 20000, source: 'brief' }, // 8,000–30,000
-  sun: { name: 'Direct sun', lux: 100000, source: 'brief' }, // 80,000–200,000
+  sun: { name: 'Direct sun', lux: 100000, source: 'brief' }, // brief: 80,000+; clear-sky peak at ground level is about 120,000
 };
 
-// Diffuse reflectance of the screen surface (fraction). Assumptions.
+// Diffuse (Lambertian) reflectance of the screen surface (fraction).
+// Assumptions. A glossy panel scatters less light diffusely than a matte one
+// but mirrors bright sources (specular reflection, not modelled).
 export const SURFACES = {
-  glossy: { name: 'Glossy', rho: 0.04, source: 'assumption' },
-  matte: { name: 'Matte', rho: 0.02, source: 'assumption' },
+  glossy: { name: 'Glossy', rho: 0.01, source: 'assumption' },
+  matte: { name: 'Matte', rho: 0.03, source: 'assumption' },
 };
+export const LUX_MAX = 120000; // slider cap: about the clear-sky peak at ground level
 
 // Devices: viewport in CSS px; pixels per inch in CSS px and viewing distance
 // are author's assumptions (used for pixels per degree).

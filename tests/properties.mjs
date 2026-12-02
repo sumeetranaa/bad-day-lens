@@ -1,5 +1,5 @@
 // Property tests on the reference engine (brief, section 5).
-import { DEFAULTS, simulate, screenRoom, buildPlan, kelvinToXy } from '../src/engine/core.js';
+import { DEFAULTS, simulate, simulateColour, screenRoom, buildPlan, kelvinToXy } from '../src/engine/core.js';
 import { ROOMS, SCREENS, SURFACES } from '../src/engine/methods.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -64,8 +64,15 @@ check('kang2002-vs-colour-science', kWorst < 1e-6, { maxAbsError: kWorst });
 
 // 8. the plan follows light order: SCREEN → ROOM → EYES
 { const s = clone(DEFAULTS); s.screen.preset = 'budget'; s.room.lux = 20000; s.room.kelvin = 3400; s.eyes.hazy = true; s.eyes.cvd = 'deuteranomaly';
-  const labels = buildPlan(s).ops.map((o) => o.op);
-  check('light-order', labels.join(',') === 'matrix,affine,matrix,glare,blur,localContrast,matrix,matrix', { ops: labels.join(',') }); }
+  const labels = buildPlan(s).ops.map((o) => o.label.replace(/ \d+ K$/, '').replace(/ \(.*\)$/, ''));
+  const want = ['screen gamut', 'warmth', 'screen + room', 'veiling glare', 'acuity blur', 'contrast sensitivity', 'lens yellowing'];
+  check('light-order', labels.slice(0, 7).join(',') === want.join(',') && labels.length === 8, { ops: labels.join(',') }); }
+
+// 9. night-light warmth tints only what the screen emits: the reflected room
+//    light (seen on a black pixel) stays neutral grey
+{ const s = clone(DEFAULTS); s.room.lux = 20000; s.room.kelvin = 3000;
+  const k = simulateColour([0, 0, 0], s);
+  check('warmth-leaves-veil-neutral', Math.abs(k[0] - k[1]) < 1e-9 && Math.abs(k[1] - k[2]) < 1e-9 && k[0] > 0.05, { black: k }); }
 
 const pass = results.every((r) => r.pass);
 console.log(JSON.stringify({ test: 'properties', pass, results }, null, 1));
