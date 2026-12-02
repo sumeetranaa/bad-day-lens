@@ -1,12 +1,15 @@
 // Bad Day Lens — the app shell. One settings object drives everything.
 
 import { DEFAULTS, screenRoom, svgFilter, blurSigmaPx } from '../engine/core.js';
+import * as engine from '../engine/core.js';
+window.__bdlEngine = engine; // for tests and the curious
 import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX } from '../engine/methods.js';
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let S = clone(DEFAULTS);
 let peeking = false;
+let previewScale = 1;
 
 // ------------------------------------------------------------ small builders
 const TRUST_ICON = {
@@ -41,6 +44,7 @@ function buildPanel() {
       <p class="why">What the display does to your design.</p>
       ${setting('screen', 'Screen', `${seg('screen', SCREENS)}
         <div class="range" style="margin-top:12px"><input type="range" id="brightness" min="0.2" max="1" step="0.05" aria-label="Brightness"><output id="brightness-out"></output></div>
+        <p class="fact-note" id="brightness-note"></p>
         <div class="facts" id="facts"></div><p class="fact-note" id="fact-note"></p>`)}
     </section>
     <section class="group" aria-labelledby="g-room">
@@ -102,6 +106,8 @@ function sync() {
   check('device', S.device); check('screen', S.screen.preset); check('light', S.room.light); check('surface', S.room.surface); check('cvd', S.eyes.cvd);
   const acu = Object.entries(ACUITY).find(([, a]) => Math.abs(a.logmar - S.eyes.logmar) < 0.01);
   check('acuity', acu ? acu[0] : '');
+  $('brightness-note').textContent = S.room.lux > 0 ? '' : 'Brightness only matters once there is light in the room: in the dark, eyes adapt to a dimmer screen.';
+  $('brightness-note').hidden = S.room.lux > 0;
   $('brightness').value = S.screen.brightness; $('brightness-out').textContent = `${Math.round(S.screen.brightness * 100)}% bright`;
   $('lux').value = S.room.lux ? Math.log10(S.room.lux) : 0; $('lux-out').textContent = fmtLux(S.room.lux);
   $('kelvin').value = S.room.kelvin; $('kelvin-out').textContent = S.room.kelvin >= 6500 ? 'off' : `${S.room.kelvin} K`;
@@ -140,6 +146,7 @@ function layout() {
   const availW = stage.clientWidth - 48, availH = stage.clientHeight - 48 - 48;
   const s = Math.min(1, availW / fw, availH / fh);
   frame.style.transform = `scale(${s})`;
+  previewScale = s;
   $('slot').style.width = `${fw * s}px`;
   $('slot').style.height = `${fh * s}px`;
 }
@@ -155,7 +162,9 @@ function applyChecks() {
 }
 
 function update() {
-  $('filters').innerHTML = svgFilter(S, 'bdl');
+  layout();
+  // blur sizes are chosen in device pixels: the preview's scale × the display's pixel ratio
+  $('filters').innerHTML = svgFilter(S, 'bdl', { pxScale: previewScale * (window.devicePixelRatio || 1) });
   const target = $('shot').hidden ? $('sample') : $('shot');
   for (const el of [$('sample'), $('shot')]) el.classList.toggle('filtered', el === target && !peeking);
   applyChecks();
@@ -172,12 +181,55 @@ function setPeek(on) {
 }
 
 // ------------------------------------------------------------ upload
-function loadImage(file) {
-  if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) return;
-  const url = URL.createObjectURL(file);
+// Screenshots never leave the device: they are decoded locally, downscaled
+// on a canvas if needed, and shown from an in-memory object URL.
+export const MAX_SIDE = 4096; // longest side kept, in pixels (aspect ratio preserved)
+const MAX_BYTES = 40 * 1024 * 1024;
+const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
+function toast(msg, kind = 'info') {
+  const el = $('toast');
+  el.textContent = msg;
+  el.dataset.kind = kind;
+  el.classList.add('show');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+async function loadImage(file, how = 'added') {
+  if (!file) return toast("That didn't contain an image. Try a PNG, JPG or WebP screenshot.", 'error');
+  if (!TYPES.includes(file.type)) return toast(`${file.type ? file.type.replace('image/', '').toUpperCase() : 'That file'} isn't supported. Use a PNG, JPG or WebP screenshot.`, 'error');
+  if (file.size > MAX_BYTES) return toast('That image is over 40 MB. Try a smaller screenshot.', 'error');
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch { return toast("That image couldn't be opened. It may be damaged.", 'error'); }
+  let url;
+  const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  if (scale < 1) {
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    url = URL.createObjectURL(blob);
+    toast(`Scaled down to ${c.width} × ${c.height} to keep things quick. It stays on your device.`);
+  } else {
+    url = URL.createObjectURL(file);
+    toast(`Screenshot ${how}. It stays on your device.`);
+  }
+  bmp.close?.();
   const img = $('shot');
-  img.onload = () => { img.hidden = false; $('sample').hidden = true; update(); };
+  if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+  img.dataset.url = url;
+  img.onload = () => { img.hidden = false; $('sample').hidden = true; $('remove').hidden = false; document.body.classList.add('has-shot'); update(); };
   img.src = url;
+}
+
+function removeImage() {
+  const img = $('shot');
+  if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+  img.removeAttribute('src'); delete img.dataset.url;
+  img.hidden = true; $('sample').hidden = false; $('remove').hidden = true;
+  document.body.classList.remove('has-shot');
+  update();
 }
 
 // ------------------------------------------------------------ boot
@@ -188,11 +240,27 @@ $('peek').addEventListener('click', () => setPeek(!peeking));
 window.addEventListener('keydown', (e) => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setPeek(true); });
 window.addEventListener('keyup', (e) => { if (e.key === 'p' || e.key === 'P') setPeek(false); });
 $('upload').addEventListener('click', () => $('file').click());
-$('file').addEventListener('change', (e) => loadImage(e.target.files[0]));
+$('file').addEventListener('change', (e) => { if (e.target.files[0]) loadImage(e.target.files[0]); e.target.value = ''; });
+$('remove').addEventListener('click', removeImage);
+// drag and drop anywhere on the stage
+const stageEl = $('stage');
+stageEl.addEventListener('dragover', (e) => { e.preventDefault(); stageEl.classList.add('drop'); });
+stageEl.addEventListener('dragleave', (e) => { if (e.target === stageEl) stageEl.classList.remove('drop'); });
+stageEl.addEventListener('drop', (e) => { e.preventDefault(); stageEl.classList.remove('drop'); const f = [...(e.dataTransfer?.files || [])][0]; loadImage(f, 'dropped in'); });
+// paste (Ctrl/Cmd + V)
+window.addEventListener('paste', (e) => {
+  const item = [...(e.clipboardData?.items || [])].find((i) => i.kind === 'file' && i.type.startsWith('image/'));
+  if (!item) return toast("Your clipboard doesn't hold an image yet. Copy a screenshot, then paste.", 'error');
+  e.preventDefault();
+  loadImage(item.getAsFile(), 'pasted');
+});
 update();
 
 window.__bdl = {
   ready: true,
   apply(next) { S = Object.assign(clone(DEFAULTS), clone(next)); update(); },
   get: () => clone(S),
+  loadImage: (file) => loadImage(file),
+  removeImage,
+  scale: () => previewScale,
 };

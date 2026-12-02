@@ -16,6 +16,7 @@
   <div class="seg devices" id="device" role="radiogroup" aria-label="Device"></div>
   <div class="actions">
     <button type="button" class="btn" id="upload"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="m3.5 14 4-4 3 3 2-2 4 4"/><circle cx="13" cy="8" r="1.3"/></svg>Your screenshot</button>
+    <button type="button" class="btn quiet" id="remove" hidden>Back to the sample</button>
     <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
   </div>
 </header>
@@ -33,11 +34,12 @@
     </div>
     <div class="peek">
       <button type="button" class="btn quiet" id="peek" aria-pressed="false"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Show original</span></button>
-      <span class="hint" id="peek-hint">or hold <kbd>P</kbd></span>
+      <span class="hint" id="peek-hint">or hold <kbd>P</kbd> · drop or paste a screenshot anywhere</span>
     </div>
   </section>
 </main>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer class="foot">Approximations, not a diagnostic or medical tool. Nothing you add leaves your device.</footer>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="filters"></defs></svg>
 <script type="module" src="assets/app.js"></script>
