@@ -1,0 +1,181 @@
+{
+  "G7": {
+    "pass": true,
+    "threshold": "> 0.2% of preview pixels change by > 12/255 (reduced motion: animation stops)",
+    "sample": {
+      "screen": 0.02,
+      "brightness": 0.0318,
+      "light": 0.0974,
+      "surface": 0.0318,
+      "warmth": 0.8282,
+      "cvd": 0.0214,
+      "severity": 0.0196,
+      "sharpness": 0.0353,
+      "distance": 0.0246,
+      "contrast": 0.0944,
+      "hazy": 0.827,
+      "text200": 0.4324,
+      "where": 0.0116,
+      "time": 0.0998,
+      "spacing": 0.1886,
+      "dark": 0.8085,
+      "reducedMotion": 1
+    },
+    "image": {
+      "cvd": 0.3683,
+      "room": 0.3697,
+      "sharpness": 0.0899,
+      "warmth": 0.3697
+    }
+  },
+  "G8": {
+    "pass": true,
+    "pixelsDifferent": 0,
+    "permalink": "not built yet (M2)"
+  },
+  "G10": {
+    "pass": true,
+    "chips": [
+      {
+        "name": "Screen",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Time of day",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Light",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Colour vision",
+        "trust": "Standard model"
+      },
+      {
+        "name": "Sharpness",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Contrast sensitivity",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Hazy lens",
+        "trust": "Approximation"
+      },
+      {
+        "name": "On the sample",
+        "trust": "Checks only"
+      }
+    ],
+    "licensesMd": true
+  },
+  "G11": {
+    "pass": true,
+    "found": null
+  },
+  "G5": {
+    "pass": true,
+    "expectedAxeFindings": 5,
+    "matchedAxeFindings": 5,
+    "axeTool": [],
+    "missingFromTabOrder": [],
+    "focusRingVisible": true,
+    "sampleFindings": [
+      {
+        "id": "color-contrast",
+        "target": ".updated",
+        "planted": true
+      },
+      {
+        "id": "color-contrast",
+        "target": "span[data-mark=\"1\"]",
+        "planted": true
+      },
+      {
+        "id": "color-contrast",
+        "target": "li:nth-child(2) > .late.chip[data-planted=\"chips\"]",
+        "planted": true
+      },
+      {
+        "id": "color-contrast",
+        "target": "li:nth-child(3) > .ok.chip[data-planted=\"chips\"]",
+        "planted": true
+      },
+      {
+        "id": "color-contrast",
+        "target": "li:nth-child(4) > .late.chip[data-planted=\"chips\"]",
+        "planted": true
+      }
+    ],
+    "sampleFindingsNotPlanted": []
+  },
+  "G12": {
+    "pass": true,
+    "wrongType": {
+      "text": "TEXT/PLAIN isn't supported. Use a PNG, JPG or WebP screenshot.",
+      "kind": "error"
+    },
+    "emptyPaste": {
+      "text": "Your clipboard doesn't hold an image yet. Copy a screenshot, then paste.",
+      "kind": "error"
+    },
+    "huge": {
+      "text": "Scaled down to 4096 × 1024 to keep things quick. It stays on your device.",
+      "kind": "info"
+    },
+    "downscaledTo": {
+      "w": 4096,
+      "h": 1024,
+      "shown": true
+    },
+    "backToSample": true
+  },
+  "G6": {
+    "390": true,
+    "1440": true,
+    "1920": true,
+    "pass": true
+  },
+  "G14": {
+    "pass": true,
+    "evidence": [
+      "self-deuteranopia.png",
+      "self-direct-sun.png",
+      "self-text-200.png"
+    ],
+    "note": "Usability judged by looking at the evidence; automated part: no horizontal scroll at 200% zoom."
+  },
+  "G4": {
+    "pass": true,
+    "switchTransitionUnderReduce": "0s"
+  },
+  "G1": {
+    "pass": true,
+    "logs": [],
+    "note": "SwiftShader \"GPU stall due to ReadPixels\" filtered (headless software GL artefact)"
+  },
+  "G2": {
+    "pass": true,
+    "external": [],
+    "requestsWhileAddingImages": 0
+  },
+  "G3": {
+    "pass": true,
+    "note": "served by a plain static file server from docs/"
+  },
+  "G13": {
+    "pass": true,
+    "note": "Not applicable as written: the fast path is an SVG filter, not WebGL2, so there is no WebGL dependency to fall back from."
+  },
+  "G9": {
+    "pass": true,
+    "source": "accuracy.json"
+  },
+  "perf": {
+    "transferredBytesOnLoad": 176880,
+    "jsBytes": 36602,
+    "budget1MB": true
+  }
+}

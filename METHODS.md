@@ -50,6 +50,12 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 
 **What this can't tell you.** Cataract-like haze varies a great deal from person to person. Veiling glare is not modelled yet.
 
+### day — Approximation
+
+**Model.** A curve from 06:00 to 22:00 sets light level (log lux), screen brightness and night-light warmth for someone out by day and at home in the evening.
+
+**What this can't tell you.** Days differ. The curve is an author's assumption, not measured light; set Light and Warmth yourself for a specific place.
+
 ### checks — Checks only
 
 **Model.** Real CSS rules applied to the sample's own styles.
@@ -83,8 +89,9 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 | --- | --- | --- | --- | --- |
 | Reference screen | 300 | ideal (∞) | full | peakNits: author's assumption; contrast: author's assumption; whiteK: srgb |
 | Budget laptop | 262 | 350:1 | 50% | peakNits: brief; contrast: brief; gamut: brief |
+| Phone outdoors | 1700 | ideal (∞) | full | peakNits: phonearena; contrast: author's assumption; gamut: author's assumption |
 
-No phone screen preset is included: no measured phone data was available to source one.
+The phone preset uses a measured peak only; no published contrast or gamut measurement was found, so those are assumptions. Peak brightness is reached only outdoors with auto-brightness.
 
 ### Room light
 
@@ -131,6 +138,8 @@ No phone screen preset is included: no measured phone data was available to sour
 - **brief**: Sumeet Rana's research brief (Dec 2026), summarising published reviews and measurements; individual reviewer measurements not re-checked from this sandbox.
 - **xiongLegge2021**: Xiong & Legge (2021), on digital blur as a stand-in for optical blur in low vision, valid up to roughly logMAR 1.5–2.0 (per the brief).
 - **statcounter**: StatCounter Global Stats, India, 2026 screen resolutions (per the brief).
+- **phonearena**: PhoneArena display lab: Samsung Galaxy A36 measured at up to 1,700 nits (2025). https://www.phonearena.com/news/Move-over-Pixel-and-Galaxy-this-is-the-phone-with-the-brightest-display-weve-tested_id168499
+- **tomsguide**: Tom's Guide lab: Pixel 9a measured at 2,076 nits; most cheap phones measured under 1,500 nits (2025). https://www.tomsguide.com/phones/google-pixel-phones/google-pixel-9a-display-tested-this-blows-away-the-iphone-16e
 
 ## Limits
 

@@ -6,6 +6,7 @@
 ## Where things stand
 - M0 done: engine core, Ridebell sample, tool shell in the Payment Motion Studio treatment, personas (`_build/PERSONAS.md`), design spec.
 - Engine done (`src/engine/`): `methods.js` (all constants + trust labels, single source) → `plan.js` (settings → ordered ops) → executed by `reference.js` (CPU ground truth) and `svg.js` (fast path). METHODS.md is generated: `node scripts/gen-methods.mjs`.
+- M2 features built (see next actions). Gates + accuracy PASS on m2-01.
 - Accuracy tests PASS (pass m1-01, see `_build/passes/m1-01/`): properties, CIEDE2000 vs colour-science, fast path vs reference (all 16 groups), Chrome DevTools CVD comparison (Machado 1.0 vs Chrome: 0.021 mean ΔE2000), blur calibration (≤2.5%).
 
 ## How to run everything
@@ -19,12 +20,13 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 ```
 
 ## Next actions, in order (tick in git as you go)
-1. [ ] Gate harness `scripts/pass.cjs` (copy pattern from payment-motion-studio/scripts/pass.cjs): screenshots at 1440/1920/390, device modes, setting groups low/mid/high, six report situations, 2× crops; gates G1–G14; axe on tool + sample planted list; contact sheets (`scripts/sheets.py`).
-2. [ ] Upload robustness (G12): drop, paste (Ctrl/Cmd+V), picker; wrong type / empty clipboard / huge image messages; downscale cap (document it); remove-image returns to sample; prove no network request.
-3. [ ] Pass the preview scale to `svgFilter(s, id, { pxScale })` in `src/app/main.js` (layout scale × devicePixelRatio) so blurs are exact in the scaled preview.
-4. [ ] M2: day slider (6:00–22:00, curve in METHODS as Approximation), click-to-check (simulateColour), Share report (6 tiles, reference engine on pixels; clipboard + PNG), permalink (settings in URL hash), "Show me where" (data-planted outlines + one-line notes), hold-to-peek 120 ms cross-fade.
+1. [x] Gate harness `scripts/pass.cjs` — G1–G14 all PASS (last: `_build/passes/m2-01`).
+2. [x] Upload robustness: drop, paste, picker; type/size/empty-clipboard messages; 4096 px downscale; "Back to the sample".
+3. [x] pxScale passed to `svgFilter` (preview scale × devicePixelRatio).
+4. [~] M2: day slider, click-to-check, permalink (`#s=`), Show me where, hold-to-peek — DONE. Contrast readout is a sticky panel footer. **Still to do: Share report** (6 tiles: Typical, Deuteranomaly, Noon sun on a bus, Tired eyes, Dim evening, Budget laptop; reference engine on rasterised pixels; trust chips + settings per tile; footer with Pages URL and "approximations, not a diagnostic"; clipboard copy with fallback + PNG download). Then add a permalink determinism check to G8.
 5. [ ] Independent design reviewer + accuracy auditor (brief §15); fix lowest scores; repeat.
-6. [ ] README (real screenshots), LICENSES.md, final METHODS.
+6. [ ] Debug/robustness pass (keyboard-only run, 320 px width, huge screenshots, rapid slider drags).
+7. [ ] README (live link, three real screenshots, plain-words models, limits).
 
 ## Open decisions / notes for Sumeet
 - Repository was created **private** (the only kind this session can create). For GitHub Pages: Settings → General → Danger zone → Change visibility → Public; then Settings → Pages → branch `build`, folder `/docs` (or root: a root index.html also works).

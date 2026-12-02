@@ -3,7 +3,8 @@
 import { DEFAULTS, screenRoom, svgFilter, blurSigmaPx } from '../engine/core.js';
 import * as engine from '../engine/core.js';
 window.__bdlEngine = engine; // for tests and the curious
-import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX } from '../engine/methods.js';
+import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY } from '../engine/methods.js';
+import { PLANTED, DONE_WELL } from './planted.js';
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -42,7 +43,7 @@ function buildPanel() {
     <section class="group" aria-labelledby="g-screen">
       <h2 id="g-screen">Screen</h2>
       <p class="why">What the display does to your design.</p>
-      ${setting('screen', 'Screen', `${seg('screen', SCREENS)}
+      ${setting('screen', 'Screen', `${seg('screen', SCREENS, true, ' grid3 wrap')}
         <div class="range" style="margin-top:12px"><input type="range" id="brightness" min="0.2" max="1" step="0.05" aria-label="Brightness"><output id="brightness-out"></output></div>
         <p class="fact-note" id="brightness-note"></p>
         <div class="facts" id="facts"></div><p class="fact-note" id="fact-note"></p>`)}
@@ -50,13 +51,15 @@ function buildPanel() {
     <section class="group" aria-labelledby="g-room">
       <h2 id="g-room">Room</h2>
       <p class="why">The light that falls on the screen.</p>
+      ${setting('day', 'Time of day', `<div class="day" id="day-wrap">
+          <svg class="arc" viewBox="0 0 300 70" aria-hidden="true"><path d="M10 64 Q150 -18 290 64" class="arc-path"/><line x1="0" y1="64" x2="300" y2="64" class="horizon"/><g id="sunmoon"><circle r="7" class="sun"/></g></svg>
+          <input type="range" id="time" min="6" max="22" step="0.25" aria-label="Time of day" aria-describedby="day-caption">
+          <div class="day-row"><output id="time-out"></output><span id="day-caption" class="caption"></span></div>
+        </div>`)}
       ${setting('room', 'Light', `${seg('light', ROOMS, true, ' grid3')}
         <div class="range" style="margin-top:12px"><input type="range" id="lux" min="0" max="5.3" step="0.01" aria-label="Light level in lux"><output id="lux-out"></output></div>
         <div style="margin-top:10px">${seg('surface', SURFACES)}</div>
-        <div class="range" style="margin-top:12px"><span class="lbl">Warmth</span><input type="range" id="kelvin" min="2700" max="6500" step="100" aria-label="Screen warmth (night light), in kelvin"><output id="kelvin-out"></output></div>
-        <div class="readout" aria-live="polite"><div class="big"><b id="ratio">∞ : 1</b><span>contrast on this screen right now</span></div>
-        <div class="band" aria-hidden="true"><div class="fill" id="band-fill"></div><div class="mark" style="left:50%"></div></div>
-        <small id="ratio-note"></small></div>`)}
+        <div class="range" style="margin-top:12px"><span class="lbl">Warmth</span><input type="range" id="kelvin" min="2700" max="6500" step="100" aria-label="Screen warmth (night light), in kelvin"><output id="kelvin-out"></output></div>`)}
     </section>
     <section class="group" aria-labelledby="g-eyes">
       <h2 id="g-eyes">Eyes</h2>
@@ -76,25 +79,33 @@ function buildPanel() {
         <label class="toggle"><span>Text at 200%</span><input type="checkbox" class="switch" id="text200" role="switch"></label>
         <label class="toggle"><span>Text spacing (WCAG 1.4.12)</span><input type="checkbox" class="switch" id="spacing" role="switch"></label>
         <label class="toggle"><span>Reduced motion</span><input type="checkbox" class="switch" id="reducedMotion" role="switch"></label>
-        <label class="toggle"><span>Dark mode</span><input type="checkbox" class="switch" id="dark" role="switch"></label>`)}
-    </section>`;
+        <label class="toggle"><span>Dark mode</span><input type="checkbox" class="switch" id="dark" role="switch"></label>
+        <label class="toggle"><span>Show me where</span><input type="checkbox" class="switch" id="where" role="switch"></label>
+        <ol class="planted" id="planted" hidden>${PLANTED.map((p) => `<li><b>${p.n}</b><span><strong>${p.title}.</strong> ${p.text}${p.axe ? '' : ' <em>An automated checker misses this one.</em>'}</span></li>`).join('')}<li class="well"><span>${DONE_WELL}</span></li></ol>
+        <p class="fact-note" id="checks-note" hidden>Checks work on the sample only; they can't change a screenshot.</p>
+        <p class="fact-note">Click any text in the sample to check its contrast.</p>`)}
+    </section>
+    <div class="readout" aria-live="polite"><div class="big"><b id="ratio">∞ : 1</b><span>contrast on this screen right now</span></div>
+      <div class="band" aria-hidden="true"><div class="fill" id="band-fill"></div><div class="mark" style="left:50%"></div></div>
+      <small id="ratio-note"></small></div>`;
   $('device').innerHTML = Object.entries(DEVICES).map(([v, d]) => `<span class="opt"><input type="radio" name="device" id="device-${v}" value="${v}"><label for="device-${v}">${d.name}</label></span>`).join('');
 
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach((el) => el.addEventListener(ev, () => { fn(el); update(); }));
   on('input[name=device]', 'change', (el) => (S.device = el.value));
   on('input[name=screen]', 'change', (el) => (S.screen.preset = el.value));
   on('#brightness', 'input', (el) => (S.screen.brightness = +el.value));
-  on('input[name=light]', 'change', (el) => { S.room.light = el.value; S.room.lux = ROOMS[el.value].lux; });
-  on('#lux', 'input', (el) => { const v = +el.value; S.room.lux = v < 0.05 ? 0 : Math.round(10 ** v); S.room.light = nearestRoom(S.room.lux); });
+  on('input[name=light]', 'change', (el) => { S.room.light = el.value; S.room.lux = ROOMS[el.value].lux; S.room.time = null; });
+  on('#lux', 'input', (el) => { S.room.time = null; const v = +el.value; S.room.lux = v < 0.05 ? 0 : Math.round(10 ** v); S.room.light = nearestRoom(S.room.lux); });
   on('input[name=surface]', 'change', (el) => (S.room.surface = el.value));
-  on('#kelvin', 'input', (el) => (S.room.kelvin = +el.value));
+  on('#kelvin', 'input', (el) => { S.room.kelvin = +el.value; S.room.time = null; });
   on('input[name=cvd]', 'change', (el) => (S.eyes.cvd = el.value));
   on('#severity', 'input', (el) => (S.eyes.severity = +el.value));
   on('input[name=acuity]', 'change', (el) => (S.eyes.logmar = ACUITY[el.value].logmar));
   on('#logmar', 'input', (el) => (S.eyes.logmar = +el.value));
   on('#contrast', 'input', (el) => (S.eyes.contrast = +el.value));
   on('#hazy', 'change', (el) => (S.eyes.hazy = el.checked));
-  for (const k of ['text200', 'spacing', 'reducedMotion', 'dark']) on('#' + k, 'change', (el) => (S.checks[k] = el.checked));
+  for (const k of ['text200', 'spacing', 'reducedMotion', 'dark', 'where']) on('#' + k, 'change', (el) => (S.checks[k] = el.checked));
+  on('#time', 'input', (el) => setTime(+el.value));
 }
 
 const nearestRoom = (lux) => Object.entries(ROOMS).reduce((best, [k, r]) => (Math.abs(Math.log10(r.lux + 1) - Math.log10(lux + 1)) < Math.abs(Math.log10(ROOMS[best].lux + 1) - Math.log10(lux + 1)) ? k : best), 'asis');
@@ -116,14 +127,17 @@ function sync() {
   $('logmar').value = S.eyes.logmar; $('logmar-out').textContent = `logMAR ${S.eyes.logmar.toFixed(2)}`;
   $('contrast').value = S.eyes.contrast; $('contrast-out').textContent = S.eyes.contrast >= 1 ? 'typical' : `${Math.round(S.eyes.contrast * 100)}%`;
   $('hazy').checked = S.eyes.hazy;
-  for (const k of ['text200', 'spacing', 'reducedMotion', 'dark']) $(k).checked = S.checks[k];
+  for (const k of ['text200', 'spacing', 'reducedMotion', 'dark', 'where']) { $(k).checked = !!S.checks[k]; $(k).disabled = !$('shot').hidden; }
+  $('checks-note').hidden = $('shot').hidden;
+  $('planted').hidden = !S.checks.where || !$('shot').hidden;
+  syncDay();
 
   const scr = SCREENS[S.screen.preset];
   $('facts').innerHTML = `<div class="fact"><b>${Math.round(scr.peakNits * S.screen.brightness)}</b><span>nits now</span></div><div class="fact"><b>${Number.isFinite(scr.contrast) ? scr.contrast + ':1' : 'ideal'}</b><span>native contrast</span></div><div class="fact"><b>${scr.gamut < 1 ? '≈' + Math.round(scr.gamut * 100) + '%' : 'full'}</b><span>sRGB coverage</span></div>`;
   $('fact-note').textContent = scr.note;
   const sr = screenRoom(S);
   const r = sr.contrastRatio;
-  $('ratio').textContent = Number.isFinite(r) ? `${r < 10 ? r.toFixed(1) : Math.round(r)} : 1` : '∞ : 1';
+  $('ratio').textContent = !Number.isFinite(r) ? '∞ : 1' : r >= 1000 ? '1000+ : 1' : `${r < 10 ? r.toFixed(1) : Math.round(r)} : 1`;
   // band: log scale, 1:1 at the left, 5:1 in the middle, 25:1+ at the right
   const pos = Number.isFinite(r) ? Math.min(1, Math.max(0, Math.log(r) / Math.log(25))) : 1;
   $('band-fill').style.width = `${(pos * 100).toFixed(1)}%`;
@@ -152,28 +166,34 @@ function layout() {
 }
 
 function applyChecks() {
-  const doc = $('sample').contentDocument;
-  if (!doc || !doc.documentElement) return;
-  const c = doc.documentElement.classList;
-  c.toggle('bdl-text200', S.checks.text200);
-  c.toggle('bdl-spacing', S.checks.spacing);
-  c.toggle('bdl-reduced', S.checks.reducedMotion);
-  c.toggle('bdl-dark', S.checks.dark);
+  for (const id of ['sample', 'sample-orig']) {
+    const doc = $(id).contentDocument;
+    if (!doc || !doc.documentElement) continue;
+    const c = doc.documentElement.classList;
+    c.toggle('bdl-text200', S.checks.text200);
+    c.toggle('bdl-spacing', S.checks.spacing);
+    c.toggle('bdl-reduced', S.checks.reducedMotion);
+    c.toggle('bdl-dark', S.checks.dark);
+    c.toggle('bdl-where', !!S.checks.where && id === 'sample');
+  }
 }
 
 function update() {
   layout();
   // blur sizes are chosen in device pixels: the preview's scale × the display's pixel ratio
   $('filters').innerHTML = svgFilter(S, 'bdl', { pxScale: previewScale * (window.devicePixelRatio || 1) });
-  const target = $('shot').hidden ? $('sample') : $('shot');
-  for (const el of [$('sample'), $('shot')]) el.classList.toggle('filtered', el === target && !peeking);
+  $('sample').classList.add('filtered');
+  $('shot').classList.add('filtered');
+  $('screen').classList.toggle('peeking', peeking);
   applyChecks();
+  writeHash();
   sync();
   layout();
 }
 
 // ------------------------------------------------------------ peek
 function setPeek(on) {
+  if (on === peeking) return;
   peeking = on;
   $('peek').setAttribute('aria-pressed', String(on));
   $('peek').querySelector('span').textContent = on ? 'Showing original' : 'Show original';
@@ -219,7 +239,7 @@ async function loadImage(file, how = 'added') {
   const img = $('shot');
   if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
   img.dataset.url = url;
-  img.onload = () => { img.hidden = false; $('sample').hidden = true; $('remove').hidden = false; document.body.classList.add('has-shot'); update(); };
+  img.onload = () => { img.hidden = false; $('shot-orig').src = url; $('shot-orig').hidden = false; $('sample').hidden = true; $('sample-orig').hidden = true; $('remove').hidden = false; document.body.classList.add('has-shot'); update(); };
   img.src = url;
 }
 
@@ -227,14 +247,118 @@ function removeImage() {
   const img = $('shot');
   if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
   img.removeAttribute('src'); delete img.dataset.url;
-  img.hidden = true; $('sample').hidden = false; $('remove').hidden = true;
+  img.hidden = true; $('shot-orig').hidden = true; $('shot-orig').removeAttribute('src'); $('sample').hidden = false; $('sample-orig').hidden = false; $('remove').hidden = true;
   document.body.classList.remove('has-shot');
   update();
 }
 
+// ------------------------------------------------------------ day slider
+// Time of day sets light, brightness and warmth through an assumed curve
+// (DAY in methods.js; Approximation). Light is interpolated in log lux.
+function dayAt(t) {
+  const k = DAY.keys;
+  let i = k.findIndex((p) => p.t >= t);
+  if (i <= 0) return { ...k[Math.max(0, i)], caption: k[Math.max(0, i)].caption };
+  const a = k[i - 1], b = k[i], f = (t - a.t) / (b.t - a.t);
+  const lux = Math.round(10 ** (Math.log10(a.lux) + (Math.log10(b.lux) - Math.log10(a.lux)) * f));
+  return { lux, brightness: +(a.brightness + (b.brightness - a.brightness) * f).toFixed(2), kelvin: Math.round((a.kelvin + (b.kelvin - a.kelvin) * f) / 100) * 100, caption: (f < 0.5 ? a : b).caption };
+}
+function setTime(t) {
+  const d = dayAt(t);
+  S.room.time = t; S.room.lux = d.lux; S.room.light = nearestRoom(d.lux); S.room.kelvin = d.kelvin; S.screen.brightness = d.brightness;
+}
+function syncDay() {
+  const t = S.room.time;
+  $('time').value = t ?? 12;
+  $('day-wrap').classList.toggle('off', t == null);
+  $('time-out').textContent = t == null ? 'Drag to set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}`;
+  $('day-caption').textContent = t == null ? 'Light, brightness and warmth follow the day.' : dayAt(t).caption;
+  const p = ((t ?? 12) - 6) / 16; // 0..1 across the arc
+  // point on the quadratic arc M10 64 Q150 -18 290 64
+  const x = 10 + 280 * p, y = 64 - 164 * p * (1 - p);
+  const night = t != null && (t < 6.75 || t > 19);
+  $('sunmoon').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  $('sunmoon').innerHTML = night ? '<path d="M3 -7a7 7 0 1 0 4 12.5 5.5 5.5 0 1 1 -4 -12.5Z" class="moon"/>' : '<circle r="7" class="sun"/>';
+}
+
+// ------------------------------------------------------------ permalink
+// Settings (never images) live in the URL hash, so a setup can be shared.
+const toB64 = (str) => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64 = (b) => decodeURIComponent(escape(atob(b.replace(/-/g, '+').replace(/_/g, '/'))));
+let hashTimer = 0;
+function writeHash() {
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(() => history.replaceState(null, '', `#s=${toB64(JSON.stringify(S))}`), 150);
+}
+function readHash() {
+  const m = location.hash.match(/#s=([\w-]+)/);
+  if (!m) return null;
+  try {
+    const o = JSON.parse(fromB64(m[1]));
+    if (o.v !== DEFAULTS.v) return null;
+    const d = clone(DEFAULTS);
+    return { ...d, ...o, screen: { ...d.screen, ...o.screen }, room: { ...d.room, ...o.room }, eyes: { ...d.eyes, ...o.eyes }, checks: { ...d.checks, ...o.checks } };
+  } catch { return null; }
+}
+
+// ------------------------------------------------------------ click to check
+// Click text in the sample: its colours run through the same engine
+// (colour and light only — spatial effects like blur are not included).
+const lum = (rgb) => rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const parseRgb = (str) => { const m = str.match(/[\d.]+/g); return m ? { rgb: m.slice(0, 3).map(Number), a: m[3] === undefined ? 1 : +m[3] } : null; };
+function bgOf(el, win) {
+  for (let n = el; n; n = n.parentElement) { const c = parseRgb(win.getComputedStyle(n).backgroundColor); if (c && c.a > 0.5) return c.rgb; }
+  return [255, 255, 255];
+}
+function checkElement(el, ev) {
+  const win = $('sample').contentWindow;
+  const fg = parseRgb(win.getComputedStyle(el).color).rgb, bg = bgOf(el, win);
+  const before = ratio(fg.map((v) => v / 255), bg.map((v) => v / 255));
+  const after = ratio(engine.simulateColour(fg, S), engine.simulateColour(bg, S));
+  const size = parseFloat(win.getComputedStyle(el).fontSize), bold = +win.getComputedStyle(el).fontWeight >= 700;
+  const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
+  const word = (r) => (r >= need ? 'passes' : 'falls short of');
+  const pop = $('check');
+  const sw = (rgb) => `<i style="background:rgb(${rgb.join(',')})"></i>`;
+  const simFg = engine.simulateColour(fg, S).map((v) => Math.round(v * 255)), simBg = engine.simulateColour(bg, S).map((v) => Math.round(v * 255));
+  pop.innerHTML = `<div class="check-row">${sw(fg)}${sw(bg)}<b>${before.toFixed(1)} : 1</b><span>on a good day</span></div>
+    <div class="check-row">${sw(simFg)}${sw(simBg)}<b>${after.toFixed(1)} : 1</b><span>with these settings</span></div>
+    <p>${need === 3 ? 'Large text needs 3 : 1' : 'Body text needs 4.5 : 1'} (WCAG AA). Right now it ${word(after)} that.</p>
+    <p class="muted">Colour and light only: blur and contrast sensitivity aren't included.</p>`;
+  const fr = $('sample').getBoundingClientRect();
+  const x = fr.left + ev.clientX * previewScale, y = fr.top + ev.clientY * previewScale;
+  pop.hidden = false;
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  pop.style.left = `${Math.min(innerWidth - w - 12, Math.max(12, x - w / 2))}px`;
+  pop.style.top = `${y + 14 + h > innerHeight - 40 ? y - h - 14 : y + 14}px`;
+}
+function wireSample() {
+  const doc = $('sample').contentDocument;
+  if (!doc || doc.__bdlWired) return;
+  doc.__bdlWired = true;
+  let timer = 0, held = false;
+  doc.addEventListener('pointerdown', () => { held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; setPeek(true); }, 280); });
+  const end = () => { clearTimeout(timer); if (held) { setPeek(false); } };
+  doc.addEventListener('pointerup', end);
+  doc.addEventListener('pointercancel', end);
+  doc.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (held) { held = false; return; }
+    const el = e.target.closest('p, span, b, a, h1, h2, li, button, strong, text') || e.target;
+    if (el && el.textContent.trim()) checkElement(el, e);
+  });
+  // keep the original layer scrolled with the condition layer
+  const orig = $('sample-orig');
+  doc.addEventListener('scroll', () => { orig.contentWindow?.scrollTo(0, $('sample').contentWindow.scrollY); }, { passive: true });
+}
+
 // ------------------------------------------------------------ boot
 buildPanel();
-$('sample').addEventListener('load', applyChecks);
+$('sample').addEventListener('load', () => { applyChecks(); wireSample(); });
+$('sample-orig').addEventListener('load', applyChecks);
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#check')) $('check').hidden = true; });
+const fromHash = readHash(); if (fromHash) S = fromHash;
 window.addEventListener('resize', layout);
 $('peek').addEventListener('click', () => setPeek(!peeking));
 window.addEventListener('keydown', (e) => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setPeek(true); });
@@ -260,6 +384,8 @@ window.__bdl = {
   ready: true,
   apply(next) { S = Object.assign(clone(DEFAULTS), clone(next)); update(); },
   get: () => clone(S),
+  setTime: (t) => { setTime(t); update(); },
+  check: (selector) => { const el = $('sample').contentDocument.querySelector(selector); const r = el.getBoundingClientRect(); checkElement(el, { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); return $('check').innerText; },
   loadImage: (file) => loadImage(file),
   removeImage,
   scale: () => previewScale,

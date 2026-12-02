@@ -18,6 +18,8 @@ export const SOURCES = {
   brief: "Sumeet Rana's research brief (Dec 2026), summarising published reviews and measurements; individual reviewer measurements not re-checked from this sandbox.",
   xiongLegge2021: 'Xiong & Legge (2021), on digital blur as a stand-in for optical blur in low vision, valid up to roughly logMAR 1.5–2.0 (per the brief).',
   statcounter: 'StatCounter Global Stats, India, 2026 screen resolutions (per the brief).',
+  phonearena: 'PhoneArena display lab: Samsung Galaxy A36 measured at up to 1,700 nits (2025). https://www.phonearena.com/news/Move-over-Pixel-and-Galaxy-this-is-the-phone-with-the-brightest-display-weve-tested_id168499',
+  tomsguide: "Tom's Guide lab: Pixel 9a measured at 2,076 nits; most cheap phones measured under 1,500 nits (2025). https://www.tomsguide.com/phones/google-pixel-phones/google-pixel-9a-display-tested-this-blows-away-the-iphone-16e",
   assumption: "Author's assumption.",
 };
 
@@ -53,6 +55,11 @@ export const SETTINGS = {
     model: 'Blur, contrast loss and a slight yellowing together.',
     cant: "Cataract-like haze varies a great deal from person to person. Veiling glare is not modelled yet.",
   },
+  day: {
+    trust: 'approx',
+    model: 'A curve from 06:00 to 22:00 sets light level (log lux), screen brightness and night-light warmth for someone out by day and at home in the evening.',
+    cant: "Days differ. The curve is an author's assumption, not measured light; set Light and Warmth yourself for a specific place.",
+  },
   checks: {
     trust: 'checks',
     model: "Real CSS rules applied to the sample's own styles.",
@@ -74,6 +81,12 @@ export const SCREENS = {
     peakNits: 262, contrast: 350, whiteK: 6500, gamut: 0.5,
     sources: { peakNits: 'brief', contrast: 'brief', gamut: 'brief' },
     note: '1366 × 768 TN class, e.g. a reviewer-measured 15.6" panel: 262 nits, 350:1, about 50% sRGB coverage.',
+  },
+  phone: {
+    name: 'Phone outdoors', trust: 'approx',
+    peakNits: 1700, contrast: Infinity, whiteK: 6500, gamut: 1,
+    sources: { peakNits: 'phonearena', contrast: 'assumption', gamut: 'assumption' },
+    note: 'A budget OLED phone at full outdoor brightness: 1,700 nits as measured in a review lab. Reached only outdoors with auto-brightness on. Black level and gamut are assumptions.',
   },
 };
 
@@ -123,3 +136,20 @@ export const GLARE = { amount: 0.15, sigmaDeg: 3, source: 'assumption' };
 // Contrast sensitivity: contrast is scaled about a local mean taken over
 // about one degree of visual angle, in a gamma-2.2 perceptual space.
 export const CONTRAST_SIGMA_DEG = 1;
+
+// Day curve (author's assumption): someone out and about by day, at home in
+// the evening. Light is interpolated in log lux between keys.
+export const DAY = {
+  source: 'assumption',
+  keys: [
+    { t: 6, lux: 400, brightness: 0.7, kelvin: 6500, caption: 'Dawn, waiting at the stop' },
+    { t: 8, lux: 4000, brightness: 1, kelvin: 6500, caption: 'Morning commute' },
+    { t: 10, lux: 15000, brightness: 1, kelvin: 6500, caption: 'Mid-morning, by a window' },
+    { t: 12.5, lux: 30000, brightness: 1, kelvin: 6500, caption: 'Noon, on a bus' },
+    { t: 15, lux: 20000, brightness: 1, kelvin: 6500, caption: 'Afternoon, outside a café' },
+    { t: 17.5, lux: 3000, brightness: 1, kelvin: 6500, caption: 'Late afternoon, clouding over' },
+    { t: 19, lux: 300, brightness: 0.8, kelvin: 5000, caption: 'Evening, lights on indoors' },
+    { t: 21, lux: 30, brightness: 0.5, kelvin: 3800, caption: 'Late evening, night light on' },
+    { t: 22, lux: 1, brightness: 0.35, kelvin: 3400, caption: 'Bedtime, in the dark' },
+  ],
+};

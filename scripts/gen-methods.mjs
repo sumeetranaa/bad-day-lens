@@ -36,7 +36,7 @@ L.push('- Colour vision: Machado (2009) 3×3 matrices for protanomaly, deuterano
 L.push('## Constants', '');
 L.push('### Screens', '', row('Preset', 'Peak (nits)', 'Native contrast', 'sRGB coverage', 'Sources'), row('---', '---', '---', '---', '---'));
 for (const s of Object.values(SCREENS)) L.push(row(s.name, s.peakNits, Number.isFinite(s.contrast) ? `${s.contrast}:1` : 'ideal (∞)', s.gamut < 1 ? `${s.gamut * 100}%` : 'full', Object.entries(s.sources).map(([k, v]) => `${k}: ${v === 'assumption' ? "author's assumption" : v}`).join('; ')));
-L.push('', 'No phone screen preset is included: no measured phone data was available to source one.', '');
+L.push('', 'The phone preset uses a measured peak only; no published contrast or gamut measurement was found, so those are assumptions. Peak brightness is reached only outdoors with auto-brightness.', '');
 L.push('### Room light', '', row('Preset', 'Lux', 'Source'), row('---', '---', '---'));
 for (const r of Object.values(ROOMS)) L.push(row(r.name, r.lux.toLocaleString('en-IN'), r.source === 'assumption' ? "Author's assumption" : 'Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000–200,000)'));
 L.push('', '### Screen surface reflectance', '', row('Surface', 'ρ', 'Source'), row('---', '---', '---'));

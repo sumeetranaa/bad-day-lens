@@ -27,7 +27,7 @@ const merge = (p) => ({ ...D, ...p, screen: { ...D.screen, ...(p.screen || {}) }
 const SITUATIONS = {
   typical: {},
   deuteranomaly: { eyes: { cvd: 'deuteranomaly', severity: 0.6 } },
-  'noon-sun-on-a-bus': { device: 'mobile', screen: { preset: 'budget' }, room: { light: 'sun', lux: 100000 } },
+  'noon-sun-on-a-bus': { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'daylight', lux: 30000 } },
   'tired-eyes': { eyes: { logmar: 0.3, contrast: 0.7 } },
   'dim-evening': { screen: { brightness: 0.35 }, room: { light: 'dark', lux: 1, kelvin: 3400 } },
   'budget-laptop': { screen: { preset: 'budget' }, room: { light: 'indoor', lux: 300 } },
@@ -79,7 +79,7 @@ function makePng(w, h) {
     surface: { room: { light: 'daylight', lux: 20000, surface: 'matte' } }, warmth: { room: { kelvin: 3000 } },
     cvd: { eyes: { cvd: 'protanopia' } }, severity: { eyes: { cvd: 'deuteranomaly', severity: 1 } }, sharpness: { eyes: { logmar: 0.6 } },
     distance: { eyes: { logmar: 0.6, distanceCm: 90 } }, contrast: { eyes: { contrast: 0.5 } }, hazy: { eyes: { hazy: true } },
-    text200: { checks: { text200: true } }, spacing: { checks: { spacing: true } }, dark: { checks: { dark: true } },
+    text200: { checks: { text200: true } }, where: { checks: { where: true } }, time: { room: { time: 12.5, lux: 30000, light: 'daylight', kelvin: 6500 } }, spacing: { checks: { spacing: true } }, dark: { checks: { dark: true } },
   };
   const baseFor = { brightness: { room: { light: 'daylight', lux: 20000 } }, surface: { room: { light: 'daylight', lux: 20000 } }, severity: { eyes: { cvd: 'deuteranomaly', severity: 0.3 } }, distance: { eyes: { logmar: 0.6 } } };
   for (const [k, v] of Object.entries(variants)) {
@@ -101,7 +101,7 @@ function makePng(w, h) {
   // G10: trust labels in the interface match METHODS data
   const { SETTINGS, TRUST } = await import('../src/engine/methods.js');
   const chips = await page.evaluate(() => [...document.querySelectorAll('.setting')].map((el) => ({ name: el.querySelector('.name').textContent, trust: el.querySelector('.trust').textContent.trim() })));
-  const expectedTrust = ['screen', 'room', 'cvd', 'sharpness', 'contrastSens', 'hazy', 'checks'].map((k) => TRUST[SETTINGS[k].trust].label);
+  const expectedTrust = ['screen', 'day', 'room', 'cvd', 'sharpness', 'contrastSens', 'hazy', 'checks'].map((k) => TRUST[SETTINGS[k].trust].label);
   const methods = fs.readFileSync(path.join(__dirname, '..', 'METHODS.md'), 'utf8');
   gates.G10 = { pass: chips.length === expectedTrust.length && chips.every((c, i) => c.trust === expectedTrust[i]) && !/TODO|TBD/.test(methods) && fs.existsSync(path.join(__dirname, '..', 'LICENSES.md')), chips, licensesMd: fs.existsSync(path.join(__dirname, '..', 'LICENSES.md')) };
 
@@ -130,7 +130,7 @@ function makePng(w, h) {
     reached.add(info.key); if (!info.ring && !['BODY', 'sample'].includes(info.key)) ringOk = false;
   }
   await page.screenshot({ path: path.join(out, 'focus.png'), clip: { x: 0, y: 64, width: 360, height: 400 } });
-  const needed = ['device', 'upload', 'screen', 'brightness', 'light', 'lux', 'surface', 'kelvin', 'cvd', 'acuity', 'logmar', 'contrast', 'hazy', 'text200', 'spacing', 'reducedMotion', 'dark', 'peek'];
+  const needed = ['device', 'upload', 'screen', 'brightness', 'light', 'lux', 'surface', 'kelvin', 'time', 'cvd', 'acuity', 'logmar', 'contrast', 'hazy', 'text200', 'spacing', 'reducedMotion', 'dark', 'where', 'peek'];
   const missing = needed.filter((k) => !reached.has(k));
   const serious = axeTool.filter((v) => ['serious', 'critical'].includes(v.impact));
   const unplanted = axeSample.filter((v) => !v.planted);

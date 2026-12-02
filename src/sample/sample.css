@@ -10,7 +10,7 @@
   --brand: #F2B705; --brand-ink: #1D1B16;
   --tram: #0F6E63; --bus: #2E4B9E;
   --ok: #3E9B57; --late: #C8513F;          /* similar lightness: planted (red vs green only) */
-  --faint: #A9A69E;                        /* ~2.5:1 on white: planted */
+  --faint: #9F9C94;                        /* 2.5:1 on the page background: planted */
   --today: #D2683A; --usual: #3E8E8A;      /* chart series by hue only: planted */
   --map: #ECE8DD; --street: #FFFFFF;
   font-size: 100%;
@@ -123,3 +123,8 @@ html.bdl-spacing * { line-height: 1.5 !important; letter-spacing: 0.12em !import
 html.bdl-spacing p { margin-bottom: 2em !important; }
 html.bdl-reduced *, html.bdl-reduced *::before { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .live { animation: none; } }
+
+/* "Show me where": outline each planted weakness with a numbered marker */
+html.bdl-where [data-planted] { outline: 2px dashed #111; outline-offset: 3px; border-radius: 4px; position: relative; }
+html.bdl-where [data-mark]::after { content: attr(data-mark); position: absolute; top: -.7rem; right: -.7rem; z-index: 5; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: #111; color: #fff; font: 700 .72rem/1 'Manrope', sans-serif; letter-spacing: 0; }
+html.bdl-where svg[data-planted] { outline-offset: 0; }
