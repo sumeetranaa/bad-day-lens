@@ -1,1 +1,30 @@
-{"milestone":"M0","passes":[]}
+{
+ "milestone": "M3-review",
+ "passes": [
+  {
+   "pass": "review-1",
+   "date": "2026-12-02",
+   "reviewer": "independent agent",
+   "scores": {
+    "A": 3,
+    "B": 3,
+    "C": 3,
+    "D": 3,
+    "E": 3,
+    "F": 4,
+    "G": 3,
+    "H": 4,
+    "I": 4,
+    "J": 3
+   },
+   "mean": 3.3,
+   "report": "_build/REVIEW-1.md",
+   "fixedIn": [
+    "4464a10",
+    "d7856a6",
+    "042c09e",
+    "59d1099"
+   ]
+  }
+ ]
+}

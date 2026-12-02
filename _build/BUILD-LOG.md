@@ -46,3 +46,17 @@ Shell, Ridebell sample, engine core; still at 1440×900 with Budget laptop + Day
 2. **The browser's blur is not a Gaussian.** First comparison: blur groups failed (p99 up to 5.1 ΔE2000; edge widths 6–18% off). Cause: the SVG spec lets browsers approximate feGaussianBlur with three box blurs of whole-pixel width. Fix: large blurs are split into box widths whose variances add to the exact target (chosen in device pixels); small blurs use an explicit-kernel convolution. Blur calibration now within 2.5%.
 3. **Edges and 8-bit steps.** With very wide blurs the browser and the reference treat the outside of the image differently, and the browser keeps 8 bits between filter steps (faint contour banding after the perceptual round-trip). Comparisons for spatial operations now exclude a 2σ border, recorded in the test report.
 4. **My Machado "0.6" was the published 0.5 row.** Two copies (colour-science, DaltonLens) agree; they share one lineage (DaltonLens copied colour-science), so the independent check is Chrome's own emulation — which matches at 0.021 ΔE2000.
+
+## 2 Dec 2026: M2 complete, review round 1 and fixes
+- M2 finished: day slider, click-to-check, permalink, Show me where, peek, Share report (reference engine on rasterised pixels).
+- Independent review 1 (`_build/REVIEW-1.md`): A3 B3 C3 D3 E3 F4 G3 H4 I4 J3, mean 3.3.
+- Fixes, in four commits:
+  - one WCAG-formula contrast metric for both the readout and the popover;
+  - honest copy and presets: phone 1,500 nits as a best case, diffuse reflectance, lux capped at 120,000, achromatopsia labelled Approximation, Kang and Xiong references added;
+  - order of operations: night light before the room veil, lens yellowing before colour vision;
+  - situation chips, an active summary with Reset and Copy link, a readable phone layout;
+  - report close-up view;
+  - equal-lightness chart colours;
+  - keyboard contrast check and named radio groups;
+  - hand-computed blur checks, plus a METHODS-vs-plan text test.
+- Gates and accuracy pass on `_build/passes/r1-04`. Review round 2 started.
