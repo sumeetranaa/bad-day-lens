@@ -23,6 +23,13 @@ export const SOURCES = {
   assumption: "Author's assumption.",
 };
 
+// Trust label for one setting under given settings: achromatopsia is an
+// approximation even though the other colour-vision models are standard.
+export function trustFor(key, s) {
+  if (key === 'cvd' && s?.eyes?.cvd === 'achromatopsia') return 'approx';
+  return SETTINGS[key].trust;
+}
+
 // Settings shown in the panel, in the order light travels.
 export const SETTINGS = {
   screen: {
@@ -47,13 +54,13 @@ export const SETTINGS = {
   },
   contrastSens: {
     trust: 'approx',
-    model: 'Contrast scaled towards a local average (over about 1° of visual angle) in a gamma-2.2 perceptual space.',
-    cant: "Real contrast-sensitivity loss depends on detail size in a way this single setting doesn't capture. The space and radius are author's assumptions.",
+    model: 'Contrast kept, as a fraction: contrast is scaled towards a local average (over about 1° of visual angle) in a gamma-2.2 perceptual space.',
+    cant: "Real contrast-sensitivity loss depends on detail size in a way this single setting doesn't capture, and clinics measure it in log units, not percentages. The space and radius are author's assumptions.",
   },
   hazy: {
     trust: 'approx',
     model: 'Veiling glare (a wide, faint scatter of light), blur, contrast loss and a slight yellowing of the lens, together.',
-    cant: "Cataract-like haze varies a great deal from person to person. Every amount here is an author's assumption.",
+    cant: "Cataract-like haze varies a great deal from person to person. Every amount here is an author's assumption, and the glare spread is a short-range stand-in: real glare reaches much further from bright areas.",
   },
   day: {
     trust: 'approx',
@@ -86,7 +93,7 @@ export const SCREENS = {
     name: 'Phone outdoors', trust: 'approx',
     peakNits: 1500, contrast: Infinity, whiteK: 6500, gamut: 1,
     sources: { peakNits: 'tomsguide', contrast: 'assumption', gamut: 'assumption' },
-    note: "A budget phone at full outdoor brightness. 1,500 nits is a best case: a review lab found most cheap phones measure under that, and a full white screen is usually dimmer than the lab peak. Black level and gamut are assumptions.",
+    note: "A budget phone at full outdoor brightness. 1,500 nits is a best case: per the brief, a Tom's Guide lab test found most cheap phones measure under that, and a full white screen is usually dimmer than the lab peak. Black level and gamut are assumptions.",
   },
 };
 
@@ -107,7 +114,7 @@ export const SURFACES = {
   glossy: { name: 'Glossy', rho: 0.01, source: 'assumption' },
   matte: { name: 'Matte', rho: 0.03, source: 'assumption' },
 };
-export const LUX_MAX = 120000; // slider cap: about the clear-sky peak at ground level
+export const LUX_MAX = 120000; // slider cap: author's assumption, roughly the clear-sky peak at ground level
 
 // Devices: viewport in CSS px; pixels per inch in CSS px and viewing distance
 // are author's assumptions (used for pixels per degree).

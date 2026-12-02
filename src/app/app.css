@@ -236,7 +236,7 @@ body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 .trust.quiet { padding: 3px; border-color: transparent; }
 .trust.quiet .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .panel > .readout::before { content: ''; position: absolute; left: 0; right: 0; top: -20px; height: 20px; background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
-.day.off .arc g { opacity: 0; }
+.day.off .arc g { opacity: .3; }
 .day.off input { opacity: .5; }
 .day.off input:hover, .day.off input:focus-visible { opacity: 1; }
 .scroll-cue { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 64px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.9)); font-size: 12px; font-weight: 600; color: var(--ink-2); pointer-events: none; opacity: 0; transition: opacity .2s var(--ease); }
@@ -256,3 +256,9 @@ body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 .scroll-cue { color: transparent; }
 .scroll-cue::before { content: 'Scroll for more ↓'; color: var(--ink-2); background: #fff; border: 1px solid var(--line-2); border-radius: 99px; padding: 4px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
 .check .close-check { margin: 6px 0 0; }
+
+/* short windows (e.g. 200% browser zoom): the preview scrolls away instead of
+   pinning itself over the controls */
+@media (max-width: 900px) and (max-height: 600px) {
+  .stage { position: static; height: 92vh; }
+}

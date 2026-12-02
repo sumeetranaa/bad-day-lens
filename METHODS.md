@@ -40,15 +40,15 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 
 ### contrastSens — Approximation
 
-**Model.** Contrast scaled towards a local average (over about 1° of visual angle) in a gamma-2.2 perceptual space.
+**Model.** Contrast kept, as a fraction: contrast is scaled towards a local average (over about 1° of visual angle) in a gamma-2.2 perceptual space.
 
-**What this can't tell you.** Real contrast-sensitivity loss depends on detail size in a way this single setting doesn't capture. The space and radius are author's assumptions.
+**What this can't tell you.** Real contrast-sensitivity loss depends on detail size in a way this single setting doesn't capture, and clinics measure it in log units, not percentages. The space and radius are author's assumptions.
 
 ### hazy — Approximation
 
 **Model.** Veiling glare (a wide, faint scatter of light), blur, contrast loss and a slight yellowing of the lens, together.
 
-**What this can't tell you.** Cataract-like haze varies a great deal from person to person. Every amount here is an author's assumption.
+**What this can't tell you.** Cataract-like haze varies a great deal from person to person. Every amount here is an author's assumption, and the glare spread is a short-range stand-in: real glare reaches much further from bright areas.
 
 ### day — Approximation
 
@@ -70,9 +70,9 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 - Black level fraction: *b* = 1 ÷ native contrast (0 for the ideal reference screen).
 - Reflected ambient luminance: *L*<sub>amb</sub> = *E* · ρ ÷ π (*E* in lux, ρ the surface reflectance).
 - On-screen value: out = (*W*·(*b* + (1 − *b*)·*v*) + *L*<sub>amb</sub>) ÷ (*W* + *L*<sub>amb</sub>), so white stays at 1 on your display.
-- Contrast readout: black and white are run through the same colour pipeline as the preview, then compared with the WCAG 2 contrast formula, (*L*<sub>1</sub> + 0.05) ÷ (*L*<sub>2</sub> + 0.05). Click-to-check uses the same formula on the clicked text, so the two numbers always agree. The 4.5 : 1 mark is WCAG AA for body text; WCAG does not define lighting, so it is shown as a yardstick, not a pass or fail.
+- Contrast readout: black and white are run through the same colour pipeline as the preview, then compared with the WCAG 2 contrast formula, (*L*<sub>1</sub> + 0.05) ÷ (*L*<sub>2</sub> + 0.05). Click-to-check uses the same formula on the clicked text, so the two numbers always agree. The 4.5 : 1 mark is WCAG AA for body text; WCAG does not define lighting, so it is shown as a yardstick, not a pass or fail. WCAG's 0.05 term already stands for some ambient flare; here it is added on top of the modelled reflection, so the numbers are conservative (a little low). The readout uses the Screen and Room steps only; eye settings are left out of it.
 - Gamut (approximation): each colour is pulled towards its own Rec. 709 luminance, keeping a fraction √*k* of its chroma, where *k* is the preset's sRGB area coverage (area grows roughly with chroma squared). Coverage is an area overlap, not a saturation percentage, so this is only a stand-in.
-- Warmth (night light): Kang et al. (2002) cubic fit of the Planckian locus gives the chromaticity of a *K*-kelvin white; converted to linear sRGB and divided by the 6500 K result, then scaled so the largest gain is 1. Applied to the light the screen emits, before the room's reflected light is added, so the reflected light stays neutral. Chromatic adaptation is not modelled.
+- Warmth (night light): Kang et al. (2002) cubic fit of the Planckian locus gives the chromaticity of a *K*-kelvin white; converted to linear sRGB and divided by the 6500 K blackbody result (not D65; the two differ by Δuv ≈ 0.003), then scaled so the largest gain is 1. Applied to the light the screen emits, before the room's reflected light is added, so the reflected light stays neutral. Chromatic adaptation is not modelled.
 
 **Eyes**:
 
@@ -100,9 +100,9 @@ The phone preset uses a measured peak only; no published contrast or gamut measu
 | As you are | 0 | Author's assumption |
 | Dark room | 1 | Author's assumption |
 | Indoor | 300 | Author's assumption |
-| Overcast | 2,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000 and up). Clear-sky sun at ground level peaks at about 120,000, so the light slider stops there. |
-| Daylight | 20,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000 and up). Clear-sky sun at ground level peaks at about 120,000, so the light slider stops there. |
-| Direct sun | 100,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000 and up). Clear-sky sun at ground level peaks at about 120,000, so the light slider stops there. |
+| Overcast | 2,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000 and up). The light slider stops at 120,000 (author's assumption: roughly the clear-sky peak at ground level). |
+| Daylight | 20,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000 and up). The light slider stops at 120,000 (author's assumption: roughly the clear-sky peak at ground level). |
+| Direct sun | 100,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000 and up). The light slider stops at 120,000 (author's assumption: roughly the clear-sky peak at ground level). |
 
 ### Screen surface reflectance
 

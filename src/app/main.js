@@ -3,6 +3,7 @@
 import { DEFAULTS, screenRoom, svgFilter, blurSigmaPx } from '../engine/core.js';
 import * as engine from '../engine/core.js';
 window.__bdlEngine = engine; // for tests and the curious
+import { trustFor } from '../engine/methods.js';
 import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY, LUX_MAX } from '../engine/methods.js';
 import { PLANTED, DONE_WELL } from './planted.js';
 import { SITUATIONS, DEFAULT_TILES, renderTile, trustOf, composite, descFor, settingsFor } from './report.js';
@@ -72,7 +73,7 @@ function buildPanel() {
       ${setting('sharpness', 'Sharpness', `${seg('acuity', ACUITY)}
         <div class="range" style="margin-top:10px"><input type="range" id="logmar" min="0" max="${LOGMAR_MAX}" step="0.05" aria-label="Acuity in logMAR"><output id="logmar-out"></output></div>
         <p class="fact-note" id="distance-note"></p>`)}
-      ${setting('contrastSens', 'Contrast sensitivity', `<div class="range"><input type="range" id="contrast" min="0.3" max="1" step="0.05" aria-label="Contrast sensitivity"><output id="contrast-out"></output></div>`)}
+      ${setting('contrastSens', 'Contrast sensitivity', `<div class="range"><span class="lbl">Contrast kept</span><input type="range" id="contrast" min="0.3" max="1" step="0.05" aria-label="Contrast kept"><output id="contrast-out"></output></div>`)}
       ${setting('hazy', 'Hazy lens', `<label class="toggle"><span>Blur, lower contrast and a slight yellowing together</span><input type="checkbox" class="switch" id="hazy" role="switch"></label>`)}
     </section>
     <section class="group" aria-labelledby="g-checks">
@@ -120,7 +121,7 @@ function sync() {
   check('device', S.device); check('screen', S.screen.preset); check('light', S.room.light); check('surface', S.room.surface); check('cvd', S.eyes.cvd);
   const acu = Object.entries(ACUITY).find(([, a]) => Math.abs(a.logmar - S.eyes.logmar) < 0.01);
   check('acuity', acu ? acu[0] : '');
-  $('brightness-note').textContent = S.room.lux > 0 ? '' : 'Brightness only matters once there is light in the room: in the dark, eyes adapt to a dimmer screen.';
+  $('brightness-note').textContent = S.room.lux > 0 ? '' : 'With no light on the screen, brightness doesn\'t change contrast in this model (the preview is shown relative to white).';
   $('brightness-note').hidden = S.room.lux > 0;
   $('brightness').value = S.screen.brightness; $('brightness-out').textContent = `${Math.round(S.screen.brightness * 100)}% bright`;
   $('lux').value = S.room.lux ? Math.log10(S.room.lux) : 0; $('lux-out').textContent = fmtLux(S.room.lux);
@@ -135,7 +136,7 @@ function sync() {
   $('planted').hidden = !S.checks.where || !$('shot').hidden;
   syncDay();
 
-  const ct = TRUST[S.eyes.cvd === 'achromatopsia' ? 'approx' : SETTINGS.cvd.trust];
+  const ct = TRUST[trustFor('cvd', S)];
   $('trust-cvd').innerHTML = `${TRUST_ICON[ct.shape]}<span class="t">${ct.label}</span>`; $('trust-cvd').title = ct.label; $('trust-cvd').classList.toggle('quiet', ct.shape === 'half');
   const scr = SCREENS[S.screen.preset];
   $('facts').innerHTML = `<div class="fact"><b>${Math.round(scr.peakNits * S.screen.brightness)}</b><span>nits now</span></div><div class="fact"><b>${Number.isFinite(scr.contrast) ? scr.contrast + ':1' : 'ideal'}</b><span>native contrast</span></div><div class="fact"><b>${scr.gamut < 1 ? '≈' + Math.round(scr.gamut * 100) + '%' : 'full'}</b><span>sRGB coverage</span></div>`;
@@ -143,7 +144,8 @@ function sync() {
   // One metric everywhere: the WCAG contrast formula on simulated colours
   // (the same one click-to-check uses). Black on white is the most any
   // colours can reach on this screen in this light.
-  const r = ratio(engine.simulateColour([0, 0, 0], S), engine.simulateColour([255, 255, 255], S));
+  const sr = { ...clone(S), eyes: clone(DEFAULTS.eyes) }; // screen and room only: eye settings aren't part of this number
+  const r = ratio(engine.simulateColour([0, 0, 0], sr), engine.simulateColour([255, 255, 255], sr));
   $('ratio').textContent = `${r < 10 ? r.toFixed(1) : Math.round(r)} : 1`;
   // band: log scale from 1 : 1 to 21 : 1, with WCAG's 4.5 : 1 marked
   const pos = (v) => Math.min(1, Math.max(0, Math.log(v) / Math.log(21)));
@@ -287,11 +289,11 @@ function setTime(t) {
 }
 function syncDay() {
   const t = S.room.time;
-  $('time').value = t ?? 12;
+  $('time').value = t ?? 6;
   $('day-wrap').classList.toggle('off', t == null);
   $('time-out').textContent = t == null ? 'Not set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}`;
   $('day-caption').textContent = t == null ? 'Drag to let light, brightness and warmth follow a day.' : dayAt(t).caption;
-  const p = ((t ?? 12) - 6) / 16; // 0..1 across the arc
+  const p = ((t ?? 6) - 6) / 16; // 0..1 across the arc (not set: a ghost sun waits at dawn)
   // point on the quadratic arc M10 64 Q150 -18 290 64
   const x = 10 + 280 * p, y = 64 - 164 * p * (1 - p);
   const night = t != null && (t < 6.75 || t > 19);
@@ -372,7 +374,18 @@ function wireSample() {
   doc.addEventListener('pointercancel', end);
   // keyboard route to click-to-check: text in the sample becomes focusable here
   // (in the tool only); Enter or Space on it runs the check
-  doc.querySelectorAll('h1, h2, .stop-meta, .updated, .dest b, .dest span, .chip, .when, .note, .legend, .balance, .sub, .fine').forEach((n) => { if (!n.hasAttribute('tabindex')) n.tabIndex = 0; });
+  // One tab stop for all of them (roving tabindex): arrow keys move between texts.
+  const texts = [...doc.querySelectorAll('h1, .stop-meta, .updated, h2, .dest b, .dest span, .chip, .when, .note, .legend, .balance, .sub, .fine')];
+  texts.forEach((n, i) => { n.tabIndex = i === 0 ? 0 : -1; n.dataset.bdlText = i; });
+  doc.addEventListener('keydown', (e) => {
+    const i = e.target?.dataset?.bdlText;
+    if (i !== undefined && /^Arrow(Down|Right|Up|Left)$/.test(e.key)) {
+      e.preventDefault();
+      const j = Math.max(0, Math.min(texts.length - 1, +i + (/Down|Right/.test(e.key) ? 1 : -1)));
+      texts[+i].tabIndex = -1; texts[j].tabIndex = 0; texts[j].focus();
+      return;
+    }
+  });
   doc.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const el = e.target; if (!el || el === doc.body || !el.textContent.trim()) return;
@@ -394,8 +407,8 @@ function wireSample() {
 
 // ------------------------------------------------------------ situations
 // The same named situations as the report, one click each.
-const QUICK = ['typical', 'noon-bus', 'budget', 'dim-evening', 'deuteranomaly', 'tired', 'hazy', 'blurry'];
-const same = (a, b) => { const x = clone(a), y = clone(b); x.room.time = y.room.time = null; return JSON.stringify(x) === JSON.stringify(y); };
+const QUICK = ['typical', 'noon-bus', 'direct-sun', 'budget', 'dim-evening', 'deuteranomaly', 'tired', 'hazy'];
+const same = (a, b) => { const x = clone(a), y = clone(b); x.room.time = y.room.time = null; x.checks.where = y.checks.where = false; return JSON.stringify(x) === JSON.stringify(y); };
 function buildSituations() {
   $('situations').innerHTML = QUICK.map((id) => { const sit = SITUATIONS.find((s) => s.id === id); return `<button type="button" class="sit" data-id="${id}" aria-pressed="false" title="${sit.desc}">${sit.name}</button>`; }).join('');
   $('situations').addEventListener('click', (e) => {
@@ -414,7 +427,7 @@ function activeSummary() {
   else if (S.room.lux > 0) parts.push(fmtLux(S.room.lux));
   if (S.eyes.cvd !== 'typical') parts.push(`${CVD.find(([v]) => v === S.eyes.cvd)[1].toLowerCase()}${['protanomaly', 'deuteranomaly', 'tritanomaly'].includes(S.eyes.cvd) ? ' ' + S.eyes.severity.toFixed(1) : ''}`);
   if (S.eyes.logmar > 0) parts.push(`logMAR ${S.eyes.logmar.toFixed(2)}`);
-  if (S.eyes.contrast < 1) parts.push(`${Math.round(S.eyes.contrast * 100)}% contrast sensitivity`);
+  if (S.eyes.contrast < 1) parts.push(`${Math.round(S.eyes.contrast * 100)}% contrast kept`);
   if (S.eyes.hazy) parts.push('hazy lens');
   const ck = { text200: 'text 200%', spacing: 'text spacing', reducedMotion: 'reduced motion', dark: 'dark mode' };
   for (const [k, v] of Object.entries(ck)) if (S.checks[k]) parts.push(v);
@@ -467,7 +480,7 @@ async function drawTile(i) {
   const sit = SITUATIONS.find((s) => s.id === report.ids[i]);
   const checksOn = Object.entries(S.checks).some(([k, v]) => v && k !== 'where');
   fig.querySelector('.desc').textContent = descFor(sit, !!report.ctx.shot);
-  fig.querySelector('.chips').innerHTML = trustOf(sit, checksOn).map((t) => `<span class="trust">${TRUST_ICON[t.shape]}${t.label}</span>`).join('');
+  fig.querySelector('.chips').innerHTML = trustOf(sit, checksOn, S).map((t) => `<span class="trust">${TRUST_ICON[t.shape]}${t.label}</span>`).join('');
   fig.classList.add('working');
   const job = (report.jobs[i] = Symbol(i));
   await new Promise((r) => setTimeout(r, 30)); // let the label paint first
@@ -477,7 +490,7 @@ async function drawTile(i) {
     const cv = fig.querySelector('canvas');
     cv.width = img.width; cv.height = img.height;
     cv.getContext('2d').putImageData(img, 0, 0);
-    report.tiles[i] = { sit, img, device: settings.device, trust: trustOf(sit, checksOn) };
+    report.tiles[i] = { sit, img, device: settings.device, trust: trustOf(sit, checksOn, S) };
   } catch (err) {
     console.warn(err);
     fig.querySelector('.busy').textContent = "This tile couldn't be drawn in this browser.";
@@ -544,7 +557,7 @@ $('sample-orig').addEventListener('load', applyChecks);
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#check')) $('check').hidden = true; });
 $('check').addEventListener('click', (e) => { if (e.target.id === 'check-close') closeCheck(); });
 $('check').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCheck(); });
-const fromHash = readHash(); if (fromHash) S = fromHash; else if (innerWidth < 700) S.device = 'mobile';
+const fromHash = readHash(); if (fromHash) S = fromHash; else if (innerWidth < 900) S.device = 'mobile';
 window.addEventListener('resize', layout);
 $('peek').addEventListener('click', () => setPeek(!peeking));
 window.addEventListener('keydown', (e) => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setPeek(true); });
@@ -590,5 +603,16 @@ window.__bdl = {
   loadImage: (file) => loadImage(file),
   removeImage,
   scale: () => previewScale,
+  // every situation: the report's trust labels must match the panel's chips
+  trustAudit() {
+    const keep = clone(S), bad = [];
+    for (const sit of SITUATIONS) {
+      S = normalise(settingsFor(sit, keep)); update();
+      const rep = trustOf(sit, false, S).map((t) => t.label);
+      for (const k of sit.keys) { const panel = $(`trust-${k}`)?.title; if (!rep.includes(panel)) bad.push(`${sit.id}: panel ${k} = ${panel}, report = ${rep.join('/')}`); }
+    }
+    S = keep; update();
+    return bad;
+  },
   openReport, reportCanvas, reportState: () => report && { ids: report.ids, done: report.tiles.filter(Boolean).length, working: $('tiles').querySelectorAll('.working').length },
 };

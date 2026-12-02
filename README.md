@@ -12,8 +12,8 @@ Bad Day Lens shows a design the way it might arrive on a worse day than the one 
 
 Settings follow the path light takes, in this order:
 
-1. **Screen.** A reference screen, a budget laptop or a phone outdoors, plus brightness. The panel shows peak brightness, native contrast and sRGB coverage, and says which figures are measured and which are assumptions.
-2. **Room.** The light falling on the screen, from a dark room to direct sun, with a glossy or matte surface and a night-light warmth control. A **time of day** slider moves through a typical day, from waiting at the stop at dawn to bedtime in the dark. The contrast actually left on the screen is always shown at the foot of the panel.
+1. **Screen.** A reference screen, a budget laptop or a phone outdoors, plus brightness and a night-light warmth control. The panel shows peak brightness, native contrast and sRGB coverage, and says which figures are measured and which are assumptions.
+2. **Room.** The light falling on the screen, from a dark room to direct sun, with a glossy or matte surface. A **time of day** slider moves through a typical day, from waiting at the stop at dawn to bedtime in the dark. The contrast black text on white has left on this screen in this light is always shown at the foot of the panel.
 3. **Eyes.** Colour vision (seven types, with severity), sharpness, contrast sensitivity and a hazy lens.
 4. **Checks.** Real rules applied to the sample's own CSS: text at 200%, WCAG 1.4.12 text spacing, reduced motion and dark mode. "Show me where" outlines the six weaknesses deliberately built into the sample.
 
@@ -30,12 +30,13 @@ Other things you can do:
 - **Hold to compare.** Hold `P`, or press and hold the preview, to see the original.
 - **Click to check.** Click any text in the sample to see its WCAG contrast ratio on a good day and with your current settings.
 - **Use your own design.** Drop, paste or pick a PNG, JPG or WebP screenshot. It is decoded on your device and never stored or sent.
-- **Share a report.** Get six bad days side by side, each worked out pixel by pixel. You can swap any tile, then copy the result as an image or download it as a PNG.
+- **Try a situation.** One click sets up a whole situation, such as "Noon sun on a bus" or "Dim evening". The line under the preview always says what is active, with Reset and Copy link.
+- **Share a report.** See six situations side by side (a good day and five bad ones by default), each worked out pixel by pixel. The close-up view shows part of the design near full size. You can swap any tile, then copy the result as an image or download it as a PNG.
 - **Share a link.** The settings live in the page address, so a link opens the same view.
 
-![Noon sun on a bus: the phone preset at 30,000 lux](media/noon-sun.png)
+![Noon sun on a bus: a phone at full brightness in 30,000 lux of daylight](media/noon-sun.png)
 
-![Share report: the sample on six bad days](media/report.png)
+![Share report, close-up: the departures on a good day and five bad ones](media/report.png)
 
 ## The models, in plain words
 

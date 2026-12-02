@@ -27,7 +27,7 @@ const merge = (p) => ({ ...D, ...p, screen: { ...D.screen, ...(p.screen || {}) }
 const SITUATIONS = {
   typical: {},
   deuteranomaly: { eyes: { cvd: 'deuteranomaly', severity: 0.6 } },
-  'noon-sun-on-a-bus': { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'sun', lux: 100000 } },
+  'noon-sun-on-a-bus': { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'daylight', lux: 30000 } },
   'tired-eyes': { eyes: { logmar: 0.5, contrast: 0.7 } },
   'dim-evening': { screen: { brightness: 0.35 }, room: { light: 'dark', lux: 1, kelvin: 3400 } },
   'budget-laptop': { screen: { preset: 'budget' }, room: { light: 'indoor', lux: 300 } },
@@ -119,7 +119,8 @@ function makePng(w, h) {
   if (rep.png) fs.writeFileSync(path.join(out, 'report.png'), Buffer.from(rep.png.split(',')[1], 'base64'));
   await page.screenshot({ path: path.join(out, 'report-dialog.png') });
   await page.keyboard.press('Escape');
-  gates.report = { pass: rep.st?.done === 6 && rep.w > 0 && s.external.length === extBefore, ms: Date.now() - tR, tiles: rep.st, size: [rep.w, rep.h] };
+  const trustMismatch = await page.evaluate(() => window.__bdl.trustAudit());
+  gates.report = { pass: rep.st?.done === 6 && rep.w > 0 && s.external.length === extBefore && trustMismatch.length === 0, trustMismatch, ms: Date.now() - tR, tiles: rep.st, size: [rep.w, rep.h] };
 
   // G10: trust labels in the interface match METHODS data
   const { SETTINGS, TRUST } = await import('../src/engine/methods.js');
@@ -147,7 +148,7 @@ function makePng(w, h) {
   const matchedAxe = axeSample.filter((v) => v.planted).length;
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   const reached = new Set(); let ringOk = true;
-  for (let i = 0; i < 140; i++) {
+  for (let i = 0; i < 80; i++) {
     await page.keyboard.press('Tab');
     const info = await page.evaluate(() => { const el = document.activeElement; const t = el.matches('input[type=radio]') ? el.nextElementSibling : el; const cs = getComputedStyle(t); return { key: el.name || el.id || el.tagName, ring: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2 }; });
     reached.add(info.key); if (!info.ring && !['BODY', 'sample'].includes(info.key)) ringOk = false;
@@ -229,15 +230,35 @@ function makePng(w, h) {
   s = await openStudio(browser, url, { width: 720, height: 450, dsf: 2, query: '' }); // 200% browser zoom on a 1440 × 900 window
   await s.page.waitForTimeout(500);
   await s.page.screenshot({ path: path.join(out, 'self-text-200.png'), fullPage: true });
-  const zoomOk = await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  await s.page.screenshot({ path: path.join(out, 'tool-zoom200.png') });
+  const zoom = await s.page.evaluate(() => ({ noHScroll: document.documentElement.scrollWidth <= innerWidth, scale: window.__bdl.scale(), device: window.__bdl.get().device, stage: getComputedStyle(document.getElementById('stage')).position }));
+  const zoomOk = zoom.noHScroll && zoom.scale >= 0.5 && zoom.stage !== 'sticky';
   await s.page.close();
-  gates.G14 = { pass: zoomOk, evidence: ['self-deuteranopia.png', 'self-direct-sun.png', 'self-text-200.png'], note: 'Usability judged by looking at the evidence; automated part: no horizontal scroll at 200% zoom.' };
+  gates.G14 = { pass: zoomOk, zoom, evidence: ['self-deuteranopia.png', 'self-direct-sun.png', 'self-text-200.png', 'tool-zoom200.png'], note: 'Usability judged by looking at the evidence; automated part: at 200% zoom, no horizontal scroll, preview at least half size, preview not pinned over the controls.' };
 
   // ---------------------------------------------------------------- G4
   s = await openStudio(browser, url, { width: 1440, height: 900, query: '', reducedMotion: 'reduce' });
   const rm = await s.page.evaluate(() => getComputedStyle(document.querySelector('.switch')).transitionDuration);
   gates.G4 = { pass: rm === '0s', switchTransitionUnderReduce: rm };
   await s.page.close();
+
+  // README images come from this very run, so they can never show withdrawn claims
+  try {
+    const media = path.join(__dirname, '..', 'media');
+    fs.mkdirSync(media, { recursive: true });
+    require('child_process').execFileSync('python3', ['-c', `
+from PIL import Image
+import sys
+o, m = sys.argv[1], sys.argv[2]
+Image.open(o + '/tool-1440.png').save(m + '/tool.png', optimize=True)
+Image.open(o + '/situation-noon-sun-on-a-bus.png').save(m + '/noon-sun.png', optimize=True)
+r = Image.open(o + '/report.png'); w = 1424
+r.resize((w, int(r.height * w / r.width)), Image.LANCZOS).convert('RGB').save(m + '/report.png', optimize=True)
+`, out, media]);
+    const appT = fs.statSync(path.join(__dirname, '..', 'docs', 'assets', 'app.js')).mtimeMs;
+    const stale = ['tool.png', 'noon-sun.png', 'report.png'].filter((f) => fs.statSync(path.join(media, f)).mtimeMs < appT);
+    gates.media = { pass: stale.length === 0, stale };
+  } catch (e) { gates.media = { pass: false, error: String(e).slice(0, 200) }; }
 
   gates.G1 = { pass: allLogs.length === 0, logs: allLogs, note: 'SwiftShader "GPU stall due to ReadPixels" filtered (headless software GL artefact)' };
   gates.G2 = { pass: allExternal.length === 0 && reqDuringUpload === 0, external: allExternal, requestsWhileAddingImages: reqDuringUpload };

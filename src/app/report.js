@@ -4,7 +4,7 @@
 // screenshot is read straight from the image. Nothing leaves the device.
 
 import { DEFAULTS, simulate } from '../engine/core.js';
-import { SETTINGS, TRUST, DEVICES } from '../engine/methods.js';
+import { SETTINGS, TRUST, DEVICES, trustFor } from '../engine/methods.js';
 
 export const PAGES_URL = 'https://sumeetranaa.github.io/bad-day-lens/';
 // Set to true once the repository is public and GitHub Pages is on, so the
@@ -18,11 +18,12 @@ export const CLOSE = { w: 600, h: 369 }; // default size and aspect; the sample 
 export const SITUATIONS = [
   { id: 'typical', name: 'Typical', desc: 'Reference screen, no extra light, typical eyes', keys: [], p: {} },
   { id: 'deuteranomaly', name: 'Deuteranomaly', desc: 'Greens weaker, severity 0.6', keys: ['cvd'], p: { eyes: { cvd: 'deuteranomaly', severity: 0.6 } } },
-  { id: 'noon-bus', name: 'Noon sun on a bus', desc: 'Phone at full brightness, sun on the screen (100,000 lux)', keys: ['screen', 'room'], p: { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'sun', lux: 100000 } } },
-  { id: 'tired', name: 'Tired eyes', desc: 'Assumed: logMAR 0.5 and 70% contrast sensitivity', keys: ['sharpness', 'contrastSens'], p: { eyes: { logmar: 0.5, contrast: 0.7 } } },
+  { id: 'noon-bus', name: 'Noon sun on a bus', desc: 'Phone at full brightness, daylight by the window (30,000 lux)', keys: ['screen', 'room'], p: { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'daylight', lux: 30000 } } },
+  { id: 'tired', name: 'Tired eyes', desc: 'A stand-in (assumed): logMAR 0.5, 70% contrast kept', keys: ['sharpness', 'contrastSens'], p: { eyes: { logmar: 0.5, contrast: 0.7 } } },
   { id: 'dim-evening', name: 'Dim evening', desc: 'Dark room, night light at 3400 K (unadapted colour)', keys: ['screen', 'room'], p: { screen: { brightness: 0.35 }, room: { light: 'dark', lux: 1, kelvin: 3400 } } },
   { id: 'budget', name: 'Budget laptop', desc: 'Budget laptop panel, indoor light 300 lux', keys: ['screen', 'room'], p: { screen: { preset: 'budget' }, room: { light: 'indoor', lux: 300 } } },
   // extra choices for swapping a tile
+  { id: 'direct-sun', name: 'Phone in direct sun', desc: 'Phone at full brightness, sun straight on the screen (100,000 lux; a worst case)', keys: ['screen', 'room'], p: { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'sun', lux: 100000 } } },
   { id: 'protanopia', name: 'Protanopia', desc: 'No red cones', keys: ['cvd'], p: { eyes: { cvd: 'protanopia', severity: 1 } } },
   { id: 'tritanopia', name: 'Tritanopia', desc: 'No blue cones', keys: ['cvd'], p: { eyes: { cvd: 'tritanopia', severity: 1 } } },
   { id: 'achromatopsia', name: 'Achromatopsia', desc: 'No colour', keys: ['cvd'], p: { eyes: { cvd: 'achromatopsia', severity: 1 } } },
@@ -109,7 +110,8 @@ export async function sourcePixels(ctx, device) {
     px = await rasterSample(frame.contentWindow, dev.w, dev.h);
     // close-up: the departures list, where the planted status chips are
     const r = frame.contentDocument.querySelector('.rows')?.getBoundingClientRect();
-    if (r) { const w = Math.min(dev.w, r.width + 16); px.focus = { x: r.left - 8, y: r.top - 8, w, h: Math.round((w * CLOSE.h) / CLOSE.w) }; }
+    // the same rows on every device, at the same scale, starting just below the button above them
+    if (r) { const w = Math.min(dev.w, r.width + 16); px.focus = { x: r.left - 8, y: r.top - 2, w, h: Math.min(dev.h - r.top + 2, Math.round(r.height + 4), CLOSE.h * 1.6) }; }
   }
   if (!px.focus) { const w = Math.min(dev.w, CLOSE.w); px.focus = { x: (dev.w - w) / 2, y: Math.min(dev.h - CLOSE.h, 120), w, h: CLOSE.h }; }
   return (ctx.cache[key] = px);
@@ -133,8 +135,9 @@ function crop(img, at, w, h) {
 }
 
 // trust labels for every model a tile uses (plus "Checks only" if any check is on)
-export function trustOf(sit, checksOn = false) {
-  const set = new Set(sit.keys.map((k) => SETTINGS[k].trust));
+export function trustOf(sit, checksOn = false, current = null) {
+  const s = current ? settingsFor(sit, current) : sit.p;
+  const set = new Set(sit.keys.map((k) => trustFor(k, s)));
   if (checksOn) set.add('checks');
   return [...set].map((t) => TRUST[t]);
 }
@@ -142,7 +145,9 @@ export function trustOf(sit, checksOn = false) {
 // ------------------------------------------------------------ composite PNG
 // 3 × 2 grid at 2× density, labels drawn with the app's own font.
 export function composite(tiles, { source, close = false }) {
-  const D = 2, TW = 440, TH = 280, GAP = 20, M = 32, LABEL = 62, HEAD = 76, FOOT = 46;
+  // close-ups share one scale so every tile shows the same size of text
+  const common = close ? Math.min(...tiles.map((t) => Math.min((440 - 24) / t.img.width, (280 - 24) / t.img.height))) : null;
+  const D = 2, TW = 440, TH = 280, GAP = 20, M = 32, LABEL = 62, HEAD = 76, FOOT = 64;
   const cols = 3, rows = Math.ceil(tiles.length / cols);
   const W = M * 2 + cols * TW + (cols - 1) * GAP;
   const H = HEAD + rows * (TH + LABEL) + (rows - 1) * GAP + FOOT + M;
@@ -161,12 +166,14 @@ export function composite(tiles, { source, close = false }) {
     const x = M + (i % cols) * (TW + GAP), y = HEAD + Math.floor(i / cols) * (TH + LABEL + GAP);
     g.fillStyle = '#F3F3F1';
     roundRect(g, x, y, TW, TH, 12); g.fill();
-    const iw = t.img.width, ih = t.img.height, k = Math.min((TW - 24) / iw, (TH - 24) / ih);
+    const iw = t.img.width, ih = t.img.height, k = common ?? Math.min((TW - 24) / iw, (TH - 24) / ih);
     const dw = iw * k, dh = ih * k;
     const tmp = document.createElement('canvas'); tmp.width = iw; tmp.height = ih; tmp.getContext('2d').putImageData(t.img, 0, 0);
     g.save(); g.imageSmoothingQuality = 'high';
     g.shadowColor = 'rgba(0,0,0,.12)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
-    g.drawImage(tmp, x + (TW - dw) / 2, y + (TH - dh) / 2, dw, dh);
+    g.save(); roundRect(g, x + 12, y + 12, TW - 24, TH - 24, 4); g.clip();
+    g.drawImage(tmp, x + (TW - dw) / 2, y + Math.max(12, (TH - dh) / 2), dw, dh);
+    g.restore();
     g.restore();
     g.fillStyle = '#111'; g.font = font(620, 15);
     g.fillText(t.sit.name, x, y + TH + 22);
@@ -185,6 +192,7 @@ export function composite(tiles, { source, close = false }) {
     }
   });
   g.fillStyle = '#6B6A65'; g.font = font(450, 12);
+  g.fillText(`To recreate: Share report → ${close ? 'Close-up' : 'Whole screen'} → ${tiles.map((t) => t.sit.name).join(', ')}.`, M, H - M - 12);
   g.fillText(`Approximations, not a diagnostic or medical tool. ${PAGES_LIVE ? `Models and sources: ${PAGES_URL}` : 'Models and sources are listed in METHODS.md in the Bad Day Lens repository.'}`, M, H - M + 6);
   return c;
 }

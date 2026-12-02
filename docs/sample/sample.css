@@ -128,4 +128,5 @@ html.bdl-reduced *, html.bdl-reduced *::before { animation: none !important; tra
 html.bdl-where [data-planted] { outline: 2px dashed #111; outline-offset: 3px; border-radius: 4px; position: relative; }
 html.bdl-where [data-mark]::after { content: attr(data-mark); position: absolute; top: -.7rem; right: -.7rem; z-index: 5; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: #111; color: #fff; font: 700 .72rem/1 'Manrope', sans-serif; letter-spacing: 0; }
 html.bdl-where svg[data-planted] { outline-offset: 0; }
-html.bdl-where a[data-planted] { display: inline-block; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+html.bdl-where a[data-planted] { display: inline-block; box-decoration-break: clone; -webkit-box-decoration-break: clone; margin-right: .9rem; }
+html.bdl-where a[data-mark]::after { top: -1.1rem; right: -1.1rem; }
