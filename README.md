@@ -1,2 +1,92 @@
-# bad-day-lens
-Check how a design holds up on a bad day: weak screens, bright rooms, tired or different eyes. Runs entirely in the browser.
+# Bad Day Lens
+
+Everyone has bad days. See how your design holds up on one.
+
+Bad Day Lens shows a design the way it might arrive on a worse day than the one it was made on: a weaker screen, a bright room, tired or different eyes. Pick a setting on the left and the preview on the right changes straight away. It runs entirely in your browser. There is no server and no AI, and nothing you add is uploaded.
+
+**Live:** https://sumeetranaa.github.io/bad-day-lens/ (once the repository is public and GitHub Pages is on; see below)
+
+![The tool: settings on the left, the Ridebell sample in a desktop frame on the right](media/tool.png)
+
+## What it does
+
+Settings follow the path light takes, in this order:
+
+1. **Screen.** A reference screen, a budget laptop or a phone outdoors, plus brightness. The panel shows peak brightness, native contrast and sRGB coverage, and says which figures are measured and which are assumptions.
+2. **Room.** The light falling on the screen, from a dark room to direct sun, with a glossy or matte surface and a night-light warmth control. A **time of day** slider moves through a typical day, from waiting at the stop at dawn to bedtime in the dark. The contrast actually left on the screen is always shown at the foot of the panel.
+3. **Eyes.** Colour vision (seven types, with severity), sharpness, contrast sensitivity and a hazy lens.
+4. **Checks.** Real rules applied to the sample's own CSS: text at 200%, WCAG 1.4.12 text spacing, reduced motion and dark mode. "Show me where" outlines the six weaknesses deliberately built into the sample.
+
+Every setting carries a trust label:
+
+| Label | Meaning |
+| --- | --- |
+| ● Standard model | A published, widely used model, applied as published. |
+| ◐ Approximation | A reasonable model with known gaps, or built on an author's assumption. |
+| ▢ Checks only | Not a simulation: a real rule applied to the sample's own CSS. |
+
+Other things you can do:
+
+- **Hold to compare.** Hold `P`, or press and hold the preview, to see the original.
+- **Click to check.** Click any text in the sample to see its WCAG contrast ratio on a good day and with your current settings.
+- **Use your own design.** Drop, paste or pick a PNG, JPG or WebP screenshot. It is decoded on your device and never stored or sent.
+- **Share a report.** Get six bad days side by side, each worked out pixel by pixel. You can swap any tile, then copy the result as an image or download it as a PNG.
+- **Share a link.** The settings live in the page address, so a link opens the same view.
+
+![Noon sun on a bus: the phone preset at 30,000 lux](media/noon-sun.png)
+
+![Share report: the sample on six bad days](media/report.png)
+
+## The models, in plain words
+
+- **Colour vision** uses published matrices: Machado et al. (2009) for weaker red, green or blue cones; Viénot et al. (1999) for missing red or green cones; Brettel et al. (1997) for missing blue cones. Achromatopsia is shown as luminance only. All of these work in linear light.
+- **Screen and room.** Light reflected off the screen adds to every pixel, so blacks lift and contrast falls. The screen's own black level does the same. The formula and every constant are in [METHODS.md](METHODS.md).
+- **Warmth** shifts the white point along the Planckian locus (Kang et al., 2002).
+- **Sharpness** blurs by an amount worked out from visual acuity (logMAR), the device's pixel density and the viewing distance. The blur scale is an author's assumption and is labelled as one.
+- **Contrast sensitivity and hazy lens** are approximations built on stated assumptions.
+
+[METHODS.md](METHODS.md) is generated from the same data the interface reads its labels from, so the two can't disagree.
+
+## How it is tested
+
+- A CPU **reference engine** is the ground truth. The fast SVG-filter path that drives the live preview is compared against it at every setting group.
+- Colour differences are measured in CIEDE2000, and our implementation is checked against colour-science on 3,005 pairs.
+- At full severity, our Machado matrices match Chrome DevTools' own vision-deficiency emulation, which uses the same model (mean ΔE2000 0.02 for all three types). The Viénot and Brettel models the tool uses for missing cones are different models, so they differ from Chrome by design (mean 3.0–6.0); the tests report this rather than hide it.
+- 14 hard gates run in a real browser on every pass. They include:
+  - no console errors;
+  - no third-party requests;
+  - keyboard access, and axe-core on the tool;
+  - every control visibly changes the output;
+  - same settings give the same pixels, and a link restores them exactly;
+  - upload robustness;
+  - the tool passing its own checks.
+
+```bash
+npm install
+node scripts/build.mjs                       # builds docs/ and the root index.html
+node tests/accuracy.cjs _build/passes/local  # accuracy tests
+node scripts/pass.cjs _build/passes/local    # all gates, with screenshots
+```
+
+## Limits
+
+- These are approximations, not a diagnostic or medical tool. They don't tell anyone what condition they have.
+- People vary. Each eye setting shows one typical case, not what any particular person sees.
+- The preview runs on your own display. It can lift blacks and cut contrast, but it can't make your screen brighter than it is.
+- Pupil adaptation, field loss (such as glaucoma or tunnel vision) and anything that needs eye tracking are not simulated.
+- Reflectance, indoor light levels, device sizes and viewing distances are assumptions, and are listed as such in METHODS.md.
+
+## Publishing
+
+The repository was created private. To put it online:
+
+1. Make it public: Settings → General → Change visibility.
+2. Turn on Pages: Settings → Pages, branch `build`. Either `/docs` or the root works, because the root `index.html` is the app itself.
+
+## Case study
+
+TODO: a write-up of how this was designed and built, as was done for Payment Motion Studio.
+
+## Licence
+
+MIT. Third-party fonts and libraries are listed in [LICENSES.md](LICENSES.md).
