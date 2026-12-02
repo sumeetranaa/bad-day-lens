@@ -5,6 +5,7 @@ import * as engine from '../engine/core.js';
 window.__bdlEngine = engine; // for tests and the curious
 import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY } from '../engine/methods.js';
 import { PLANTED, DONE_WELL } from './planted.js';
+import { SITUATIONS, DEFAULT_TILES, renderTile, trustOf, composite } from './report.js';
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -296,9 +297,13 @@ function readHash() {
   try {
     const o = JSON.parse(fromB64(m[1]));
     if (o.v !== DEFAULTS.v) return null;
-    const d = clone(DEFAULTS);
-    return { ...d, ...o, screen: { ...d.screen, ...o.screen }, room: { ...d.room, ...o.room }, eyes: { ...d.eyes, ...o.eyes }, checks: { ...d.checks, ...o.checks } };
+    return normalise(o);
   } catch { return null; }
+}
+// fill any missing field from the defaults, so every settings object has the same shape
+function normalise(o) {
+  const d = clone(DEFAULTS);
+  return { ...d, ...o, v: d.v, screen: { ...d.screen, ...o.screen }, room: { ...d.room, ...o.room }, eyes: { ...d.eyes, ...o.eyes }, checks: { ...d.checks, ...o.checks } };
 }
 
 // ------------------------------------------------------------ click to check
@@ -353,6 +358,98 @@ function wireSample() {
   doc.addEventListener('scroll', () => { orig.contentWindow?.scrollTo(0, $('sample').contentWindow.scrollY); }, { passive: true });
 }
 
+// ------------------------------------------------------------ share report
+// Six situations rendered with the reference engine. The sample is laid out
+// at each device's width in a hidden frame, then rasterised.
+let report = null;
+const tileHtml = (i, id) => `<figure class="tile" data-i="${i}">
+  <div class="tile-img"><canvas aria-hidden="true"></canvas><span class="busy">Working it out…</span></div>
+  <figcaption><select aria-label="Situation for tile ${i + 1}">${SITUATIONS.map((s) => `<option value="${s.id}"${s.id === id ? ' selected' : ''}>${s.name}</option>`).join('')}</select>
+  <span class="desc"></span><span class="chips"></span></figcaption></figure>`;
+
+function hiddenFrame(w, h) {
+  return new Promise((resolve) => {
+    const f = document.createElement('iframe');
+    f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    f.style.cssText = `position:fixed;left:-20000px;top:0;width:${w}px;height:${h}px;border:0;visibility:hidden`;
+    f.onload = () => {
+      const c = f.contentDocument.documentElement.classList;
+      c.toggle('bdl-text200', S.checks.text200); c.toggle('bdl-spacing', S.checks.spacing);
+      c.toggle('bdl-reduced', true); c.toggle('bdl-dark', S.checks.dark);
+      f.contentDocument.fonts.ready.then(() => resolve(f));
+    };
+    f.src = $('sample').src;
+    document.body.appendChild(f);
+    report.frames.push(f);
+  });
+}
+
+async function drawTile(i) {
+  const fig = $('tiles').children[i];
+  const sit = SITUATIONS.find((s) => s.id === report.ids[i]);
+  const checksOn = Object.entries(S.checks).some(([k, v]) => v && k !== 'where');
+  fig.querySelector('.desc').textContent = sit.desc;
+  fig.querySelector('.chips').innerHTML = trustOf(sit, checksOn).map((t) => `<span class="trust">${TRUST_ICON[t.shape]}${t.label}</span>`).join('');
+  fig.classList.add('working');
+  const job = (report.jobs[i] = Symbol(i));
+  await new Promise((r) => setTimeout(r, 30)); // let the label paint first
+  try {
+    const { img } = await renderTile(report.ctx, sit, S);
+    if (report.jobs[i] !== job) return;
+    const cv = fig.querySelector('canvas');
+    cv.width = img.width; cv.height = img.height;
+    cv.getContext('2d').putImageData(img, 0, 0);
+    report.tiles[i] = { sit, img, trust: trustOf(sit, checksOn) };
+  } catch (err) {
+    console.warn(err);
+    fig.querySelector('.busy').textContent = "This tile couldn't be drawn in this browser.";
+    return;
+  }
+  fig.classList.remove('working');
+}
+
+async function openReport() {
+  report = { ids: [...DEFAULT_TILES], tiles: [], jobs: [], frames: [],
+    ctx: { cache: {}, shot: $('shot').hidden ? null : $('shot'), frameFor: (w, h) => hiddenFrame(w, h) } };
+  $('report-sub').textContent = `${report.ctx.shot ? 'Your screenshot' : 'The sample'}, worked out pixel by pixel with the reference engine. Swap any tile.`;
+  $('tiles').innerHTML = report.ids.map((id, i) => tileHtml(i, id)).join('');
+  $('tiles').querySelectorAll('select').forEach((sel, i) => sel.addEventListener('change', () => { report.ids[i] = sel.value; drawTile(i); }));
+  $('report').showModal();
+  for (let i = 0; i < report.ids.length; i++) await drawTile(i);
+}
+
+function closeReport() {
+  report?.frames.forEach((f) => f.remove());
+  report = null;
+}
+
+async function reportCanvas() {
+  if (!report || report.tiles.filter(Boolean).length < report.ids.length || $('tiles').querySelector('.working')) { toast('Still working out the tiles. One moment.'); return null; }
+  return composite(report.tiles, { source: report.ctx.shot ? 'Your screenshot' : 'The Ridebell sample' });
+}
+
+async function copyReport() {
+  const c = await reportCanvas(); if (!c) return;
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    toast('Report copied. Paste it into a message or a doc.');
+  } catch {
+    downloadBlob(blob);
+    toast("Your browser wouldn't let us copy an image, so it was downloaded instead.");
+  }
+}
+function downloadBlob(blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'bad-day-lens-report.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function downloadReport() {
+  const c = await reportCanvas(); if (!c) return;
+  downloadBlob(await new Promise((r) => c.toBlob(r, 'image/png')));
+}
+
 // ------------------------------------------------------------ boot
 buildPanel();
 $('sample').addEventListener('load', () => { applyChecks(); wireSample(); });
@@ -366,6 +463,11 @@ window.addEventListener('keyup', (e) => { if (e.key === 'p' || e.key === 'P') se
 $('upload').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) loadImage(e.target.files[0]); e.target.value = ''; });
 $('remove').addEventListener('click', removeImage);
+$('share').addEventListener('click', openReport);
+$('report-close').addEventListener('click', () => $('report').close());
+$('report').addEventListener('close', closeReport);
+$('report-copy').addEventListener('click', copyReport);
+$('report-png').addEventListener('click', downloadReport);
 // drag and drop anywhere on the stage
 const stageEl = $('stage');
 stageEl.addEventListener('dragover', (e) => { e.preventDefault(); stageEl.classList.add('drop'); });
@@ -382,11 +484,12 @@ update();
 
 window.__bdl = {
   ready: true,
-  apply(next) { S = Object.assign(clone(DEFAULTS), clone(next)); update(); },
+  apply(next) { S = normalise(clone(next)); update(); },
   get: () => clone(S),
   setTime: (t) => { setTime(t); update(); },
   check: (selector) => { const el = $('sample').contentDocument.querySelector(selector); const r = el.getBoundingClientRect(); checkElement(el, { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); return $('check').innerText; },
   loadImage: (file) => loadImage(file),
   removeImage,
   scale: () => previewScale,
+  openReport, reportCanvas, reportState: () => report && { ids: report.ids, done: report.tiles.filter(Boolean).length, working: $('tiles').querySelectorAll('.working').length },
 };

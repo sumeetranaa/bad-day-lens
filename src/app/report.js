@@ -1,0 +1,175 @@
+// Share report: the same design on six bad days, side by side.
+// Each tile runs the reference engine (reference.js, the CPU ground truth)
+// on real pixels: the sample is rasterised through SVG foreignObject; a
+// screenshot is read straight from the image. Nothing leaves the device.
+
+import { DEFAULTS, simulate } from '../engine/core.js';
+import { SETTINGS, TRUST, DEVICES } from '../engine/methods.js';
+
+export const PAGES_URL = 'https://sumeetranaa.github.io/bad-day-lens/';
+
+// `keys` name the settings a situation changes, so each tile can show the
+// trust label of every model it uses.
+export const SITUATIONS = [
+  { id: 'typical', name: 'Typical', desc: 'Reference screen, no extra light, typical eyes', keys: [], p: {} },
+  { id: 'deuteranomaly', name: 'Deuteranomaly', desc: 'Greens weaker, severity 0.6', keys: ['cvd'], p: { eyes: { cvd: 'deuteranomaly', severity: 0.6 } } },
+  { id: 'noon-bus', name: 'Noon sun on a bus', desc: 'Phone outdoors, 30,000 lux, mobile', keys: ['screen', 'room'], p: { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'daylight', lux: 30000 } } },
+  { id: 'tired', name: 'Tired eyes', desc: 'Sharpness logMAR 0.3, contrast sensitivity 0.7', keys: ['sharpness', 'contrastSens'], p: { eyes: { logmar: 0.3, contrast: 0.7 } } },
+  { id: 'dim-evening', name: 'Dim evening', desc: '35% brightness, dark room, night light 3400 K', keys: ['screen', 'room'], p: { screen: { brightness: 0.35 }, room: { light: 'dark', lux: 1, kelvin: 3400 } } },
+  { id: 'budget', name: 'Budget laptop', desc: 'Budget laptop panel, indoor light 300 lux', keys: ['screen', 'room'], p: { screen: { preset: 'budget' }, room: { light: 'indoor', lux: 300 } } },
+  // extra choices for swapping a tile
+  { id: 'protanopia', name: 'Protanopia', desc: 'No red cones', keys: ['cvd'], p: { eyes: { cvd: 'protanopia', severity: 1 } } },
+  { id: 'tritanopia', name: 'Tritanopia', desc: 'No blue cones', keys: ['cvd'], p: { eyes: { cvd: 'tritanopia', severity: 1 } } },
+  { id: 'achromatopsia', name: 'Achromatopsia', desc: 'No colour', keys: ['cvd'], p: { eyes: { cvd: 'achromatopsia', severity: 1 } } },
+  { id: 'hazy', name: 'Hazy lens', desc: 'Glare, blur, lower contrast, slight yellowing', keys: ['hazy'], p: { eyes: { hazy: true } } },
+  { id: 'overcast-laptop', name: 'Laptop by a window', desc: 'Budget laptop, overcast daylight 2,000 lux', keys: ['screen', 'room'], p: { screen: { preset: 'budget' }, room: { light: 'overcast', lux: 2000 } } },
+  { id: 'blurry', name: 'Without glasses', desc: 'Sharpness logMAR 0.7', keys: ['sharpness'], p: { eyes: { logmar: 0.7 } } },
+];
+export const DEFAULT_TILES = SITUATIONS.slice(0, 6).map((s) => s.id);
+
+const merge = (a, b) => {
+  const o = JSON.parse(JSON.stringify(a));
+  for (const [k, v] of Object.entries(b)) o[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...o[k], ...v } : v;
+  return o;
+};
+
+// A situation starts from the neutral defaults, keeps the current device and
+// checks (so the report shows the design you are looking at), then applies
+// its own changes.
+export function settingsFor(sit, current) {
+  return merge(merge(DEFAULTS, { device: current.device, checks: { ...current.checks, where: false } }), sit.p);
+}
+
+// ------------------------------------------------------------ rasterising
+const blobToDataUrl = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+let cssCache = null;
+async function inlineCss(doc) {
+  if (cssCache) return cssCache;
+  let css = '';
+  for (const sheet of doc.styleSheets) for (const rule of sheet.cssRules) css += rule.cssText + '\n';
+  const urls = [...new Set([...css.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:')))];
+  for (const u of urls) {
+    const blob = await (await fetch(new URL(u, doc.baseURI))).blob();
+    css = css.split(u).join(await blobToDataUrl(blob));
+  }
+  return (cssCache = css);
+}
+
+async function rasterSample(win, w, h) {
+  const doc = win.document;
+  await doc.fonts?.ready;
+  const css = await inlineCss(doc);
+  const html = doc.documentElement.cloneNode(true);
+  html.querySelectorAll('script, link[rel="stylesheet"]').forEach((n) => n.remove());
+  html.classList.remove('bdl-where');
+  const style = doc.createElement('style');
+  style.textContent = css;
+  html.querySelector('head').appendChild(style);
+  html.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+  const body = new XMLSerializer().serializeToString(html);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject x="0" y="0" width="${w}" height="${h}">${body}</foreignObject></svg>`;
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode();
+  return toPixels(img, w, h, w);
+}
+
+// draws `src` at width `drawW` (CSS px of the simulated device), top-aligned
+function toPixels(src, w, h, drawW) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+  g.drawImage(src, 0, 0, drawW, (sh * drawW) / sw);
+  return g.getImageData(0, 0, w, h); // throws if the canvas is tainted
+}
+
+// One source per device size, cached per report.
+export async function sourcePixels(ctx, device) {
+  const key = device;
+  if (ctx.cache[key]) return ctx.cache[key];
+  const dev = DEVICES[device];
+  let px;
+  if (ctx.shot) px = toPixels(ctx.shot, dev.w, dev.h, dev.w);
+  else {
+    // lay the sample out at this device's width in a hidden frame
+    const frame = await ctx.frameFor(dev.w, dev.h);
+    px = await rasterSample(frame.contentWindow, dev.w, dev.h);
+  }
+  return (ctx.cache[key] = px);
+}
+
+export async function renderTile(ctx, sit, current) {
+  const s = settingsFor(sit, current);
+  const src = await sourcePixels(ctx, s.device);
+  const out = simulate(src.data, src.width, src.height, s, 1);
+  const img = new ImageData(out instanceof Uint8ClampedArray ? out : new Uint8ClampedArray(out), src.width, src.height);
+  return { img, settings: s };
+}
+
+// trust labels for every model a tile uses (plus "Checks only" if any check is on)
+export function trustOf(sit, checksOn = false) {
+  const set = new Set(sit.keys.map((k) => SETTINGS[k].trust));
+  if (checksOn) set.add('checks');
+  return [...set].map((t) => TRUST[t]);
+}
+
+// ------------------------------------------------------------ composite PNG
+// 3 × 2 grid at 2× density, labels drawn with the app's own font.
+export function composite(tiles, { source }) {
+  const D = 2, TW = 440, TH = 280, GAP = 20, M = 32, LABEL = 62, HEAD = 76, FOOT = 46;
+  const cols = 3, rows = Math.ceil(tiles.length / cols);
+  const W = M * 2 + cols * TW + (cols - 1) * GAP;
+  const H = HEAD + rows * (TH + LABEL) + (rows - 1) * GAP + FOOT + M;
+  const c = document.createElement('canvas');
+  c.width = W * D; c.height = H * D;
+  const g = c.getContext('2d');
+  g.scale(D, D);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const font = (wgt, px) => `${wgt} ${px}px "Inter Tight", system-ui, sans-serif`;
+  g.fillStyle = '#111'; g.font = font(650, 20); g.textBaseline = 'alphabetic';
+  g.fillText('Bad Day Lens', M, M + 18);
+  g.fillStyle = '#55544F'; g.font = font(450, 14);
+  g.fillText(`${source} on ${tiles.length} bad days`, M, M + 40);
+  tiles.forEach((t, i) => {
+    const x = M + (i % cols) * (TW + GAP), y = HEAD + Math.floor(i / cols) * (TH + LABEL + GAP);
+    g.fillStyle = '#F3F3F1';
+    roundRect(g, x, y, TW, TH, 12); g.fill();
+    const iw = t.img.width, ih = t.img.height, k = Math.min((TW - 24) / iw, (TH - 24) / ih);
+    const dw = iw * k, dh = ih * k;
+    const tmp = document.createElement('canvas'); tmp.width = iw; tmp.height = ih; tmp.getContext('2d').putImageData(t.img, 0, 0);
+    g.save(); g.imageSmoothingQuality = 'high';
+    g.shadowColor = 'rgba(0,0,0,.12)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
+    g.drawImage(tmp, x + (TW - dw) / 2, y + (TH - dh) / 2, dw, dh);
+    g.restore();
+    g.fillStyle = '#111'; g.font = font(620, 15);
+    g.fillText(t.sit.name, x, y + TH + 22);
+    g.fillStyle = '#55544F'; g.font = font(450, 12.5);
+    g.fillText(t.sit.desc, x, y + TH + 41);
+    // trust labels, right-aligned on the title line
+    let tx = x + TW;
+    for (const tr of [...t.trust].reverse()) {
+      g.font = font(540, 11.5);
+      const tw = g.measureText(tr.label).width + 26;
+      tx -= tw;
+      g.strokeStyle = '#D9D8D3'; g.lineWidth = 1; roundRect(g, tx, y + TH + 8, tw, 20, 10); g.stroke();
+      trustIcon(g, tr.shape, tx + 11, y + TH + 18);
+      g.fillStyle = '#33322E'; g.fillText(tr.label, tx + 19, y + TH + 22);
+      tx -= 6;
+    }
+  });
+  g.fillStyle = '#6B6A65'; g.font = font(450, 12);
+  g.fillText(`Approximations, not a diagnostic or medical tool. Models and sources: ${PAGES_URL}`, M, H - M + 6);
+  return c;
+}
+
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function trustIcon(g, shape, cx, cy) {
+  g.fillStyle = g.strokeStyle = '#33322E'; g.lineWidth = 1.2;
+  if (shape === 'circle') { g.beginPath(); g.arc(cx, cy, 4, 0, Math.PI * 2); g.fill(); }
+  else if (shape === 'half') { g.beginPath(); g.arc(cx, cy, 3.8, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(cx, cy, 3.8, -Math.PI / 2, Math.PI / 2); g.closePath(); g.fill(); }
+  else { g.strokeRect(cx - 3.6, cy - 3.6, 7.2, 7.2); }
+}

@@ -6,7 +6,7 @@
 ## Where things stand
 - M0 done: engine core, Ridebell sample, tool shell in the Payment Motion Studio treatment, personas (`_build/PERSONAS.md`), design spec.
 - Engine done (`src/engine/`): `methods.js` (all constants + trust labels, single source) → `plan.js` (settings → ordered ops) → executed by `reference.js` (CPU ground truth) and `svg.js` (fast path). METHODS.md is generated: `node scripts/gen-methods.mjs`.
-- M2 features built (see next actions). Gates + accuracy PASS on m2-01.
+- M2 complete (see next actions). Gates + accuracy PASS on m2-02.
 - Accuracy tests PASS (pass m1-01, see `_build/passes/m1-01/`): properties, CIEDE2000 vs colour-science, fast path vs reference (all 16 groups), Chrome DevTools CVD comparison (Machado 1.0 vs Chrome: 0.021 mean ΔE2000), blur calibration (≤2.5%).
 
 ## How to run everything
@@ -23,7 +23,7 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 1. [x] Gate harness `scripts/pass.cjs` — G1–G14 all PASS (last: `_build/passes/m2-01`).
 2. [x] Upload robustness: drop, paste, picker; type/size/empty-clipboard messages; 4096 px downscale; "Back to the sample".
 3. [x] pxScale passed to `svgFilter` (preview scale × devicePixelRatio).
-4. [~] M2: day slider, click-to-check, permalink (`#s=`), Show me where, hold-to-peek — DONE. Contrast readout is a sticky panel footer. **Still to do: Share report** (6 tiles: Typical, Deuteranomaly, Noon sun on a bus, Tired eyes, Dim evening, Budget laptop; reference engine on rasterised pixels; trust chips + settings per tile; footer with Pages URL and "approximations, not a diagnostic"; clipboard copy with fallback + PNG download). Then add a permalink determinism check to G8.
+4. [x] M2 complete: day slider, click-to-check, permalink (`#s=`, checked in G8: same settings + same pixels in a fresh page), Show me where, hold-to-peek, sticky contrast readout, **Share report** (`src/app/report.js`: 6 swappable tiles from 12 situations, reference engine on pixels — sample rasterised via SVG foreignObject in a hidden frame at device width; Copy image with download fallback; Download PNG; ~7 s for six tiles in SwiftShader; gate `report` in pass.cjs). Last full pass: `_build/passes/m2-02`, all gates + accuracy PASS.
 5. [ ] Independent design reviewer + accuracy auditor (brief §15); fix lowest scores; repeat.
 6. [ ] Debug/robustness pass (keyboard-only run, 320 px width, huge screenshots, rapid slider drags).
 7. [ ] README (live link, three real screenshots, plain-words models, limits).

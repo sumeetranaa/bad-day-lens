@@ -96,7 +96,30 @@ function makePng(w, h) {
   await apply(page, merge(SITUATIONS['tired-eyes'])); const d1 = await page.screenshot({ clip });
   await apply(page, merge({ eyes: { cvd: 'tritanopia' } }));
   await apply(page, merge(SITUATIONS['tired-eyes'])); const d2 = await page.screenshot({ clip });
-  gates.G8 = { pass: diff(d1, d2, 0) === 0, pixelsDifferent: diff(d1, d2, 0), permalink: 'not built yet (M2)' };
+  // permalink: the URL hash restores the exact settings and pixels in a fresh page
+  const hash = await page.evaluate(() => location.hash);
+  const want = await page.evaluate(() => window.__bdl.get());
+  const p2 = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await p2.goto(`${url}/index.html${hash}`);
+  await p2.waitForFunction(() => window.__bdl && window.__bdl.ready, null, { timeout: 180000 });
+  await p2.evaluate(() => new Promise((r) => { const f = document.getElementById('sample'); if (f.contentDocument?.readyState === 'complete') r(); else f.addEventListener('load', r); }));
+  await p2.evaluate(() => document.fonts.ready); await p2.waitForTimeout(400);
+  const got = await p2.evaluate(() => window.__bdl.get());
+  const d3 = await p2.screenshot({ clip });
+  await p2.close();
+  const linkSame = JSON.stringify(got) === JSON.stringify(want);
+  gates.G8 = { pass: diff(d1, d2, 0) === 0 && linkSame && diff(d1, d3, 0) === 0, pixelsDifferent: diff(d1, d2, 0), permalink: { hash, settingsMatch: linkSame, pixelsDifferent: diff(d1, d3, 0) } };
+
+  // Share report: six tiles from the reference engine, image builds, nothing sent anywhere
+  const extBefore = s.external.length;
+  const tR = Date.now();
+  page.evaluate(() => window.__bdl.openReport());
+  await page.waitForFunction(() => { const r = window.__bdl.reportState(); return r && r.done === 6 && r.working === 0; }, null, { timeout: 120000 }).catch(() => {});
+  const rep = await page.evaluate(async () => { const st = window.__bdl.reportState(); const c = await window.__bdl.reportCanvas(); return { st, w: c && c.width, h: c && c.height, png: c && c.toDataURL('image/png') }; });
+  if (rep.png) fs.writeFileSync(path.join(out, 'report.png'), Buffer.from(rep.png.split(',')[1], 'base64'));
+  await page.screenshot({ path: path.join(out, 'report-dialog.png') });
+  await page.keyboard.press('Escape');
+  gates.report = { pass: rep.st?.done === 6 && rep.w > 0 && s.external.length === extBefore, ms: Date.now() - tR, tiles: rep.st, size: [rep.w, rep.h] };
 
   // G10: trust labels in the interface match METHODS data
   const { SETTINGS, TRUST } = await import('../src/engine/methods.js');
