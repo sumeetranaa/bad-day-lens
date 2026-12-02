@@ -33,6 +33,16 @@ _None yet._
 
 ## Pass log
 
+### M0 — first real screen (commit 2caac70)
+Shell, Ridebell sample, engine core; still at 1440×900 with Budget laptop + Daylight + deuteranomaly (`passes/m0/`). Contrast readout 2.0:1 in daylight on the budget laptop, consistent with the brief's "below 2:1 in strong sun".
+
+### M1 pass 1 — engine and accuracy tests
+- One plan, two executors (reference JS, SVG filter). Viénot 1999 and Brettel 1997 constants extracted from DaltonLens; Brettel re-expressed in linear RGB (max difference 1.4e-15). Warmth via Kang 2002 (matches colour-science to 2.5e-9).
+- **Accuracy results** (`passes/m1-01/accuracy.json`): fast path vs reference, all 16 groups pass (worst p99 1.43 ΔE2000; spatial groups exclude a 2σ border); Chrome DevTools emulation vs our Machado severity 1.0: mean 0.021 ΔE2000 (protan, deutan, tritan); our Viénot/Brettel vs Chrome's Machado: 3.0–6.0 mean (different published models, as expected); achromatopsia 0.004; blur calibration within 2.5% for σ ≥ 2 px.
+
 ## Honest failures
 
 1. **A remembered constant was wrong.** The deuteranomaly matrix at severity 0.6 I recalled (first row 0.547…) does not match the published table (0.498864…). The source site was unreachable from the sandbox, so every model table is now generated from the colour-science package, with a script to regenerate it.
+2. **The browser's blur is not a Gaussian.** First comparison: blur groups failed (p99 up to 5.1 ΔE2000; edge widths 6–18% off). Cause: the SVG spec lets browsers approximate feGaussianBlur with three box blurs of whole-pixel width. Fix: large blurs are split into box widths whose variances add to the exact target (chosen in device pixels); small blurs use an explicit-kernel convolution. Blur calibration now within 2.5%.
+3. **Edges and 8-bit steps.** With very wide blurs the browser and the reference treat the outside of the image differently, and the browser keeps 8 bits between filter steps (faint contour banding after the perceptual round-trip). Comparisons for spatial operations now exclude a 2σ border, recorded in the test report.
+4. **My Machado "0.6" was the published 0.5 row.** Two copies (colour-science, DaltonLens) agree; they share one lineage (DaltonLens copied colour-science), so the independent check is Chrome's own emulation — which matches at 0.021 ΔE2000.

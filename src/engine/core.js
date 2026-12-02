@@ -2,7 +2,7 @@
 // Light order: SCREEN → ROOM → EYES → encode, all in linear light.
 
 export { buildPlan, screenRoom, blurSigmaPx, pxPerDegree, warmthGains, kelvinToXy, cvdOp } from './plan.js';
-export { svgFilter } from './svg.js';
+export { svgFilter, blurParts } from './svg.js';
 export { runPlan, simulate, simulateColour } from './reference.js';
 
 export const SCHEMA_VERSION = 1;

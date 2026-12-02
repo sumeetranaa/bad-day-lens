@@ -1,0 +1,111 @@
+{
+ "test": "properties",
+ "pass": true,
+ "results": [
+  {
+   "name": "neutral-identity",
+   "pass": true,
+   "maxDiff": 0
+  },
+  {
+   "name": "grey-neutral:protanomaly@0.3",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:protanomaly@1",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:deuteranomaly@0.3",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:deuteranomaly@1",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:tritanomaly@0.3",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:tritanomaly@1",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:protanopia@0.3",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:protanopia@1",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:deuteranopia@0.3",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:deuteranopia@1",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:tritanopia@0.3",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:tritanopia@1",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:achromatopsia@0.3",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "grey-neutral:achromatopsia@1",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "achromatopsia-rgb-equal",
+   "pass": true,
+   "maxChannelSpread": 0
+  },
+  {
+   "name": "luminance-monotonic",
+   "pass": true,
+   "settingsTested": 101,
+   "failures": 0
+  },
+  {
+   "name": "readout-equals-formula",
+   "pass": true,
+   "maxRelativeError": 0
+  },
+  {
+   "name": "kang2002-vs-colour-science",
+   "pass": true,
+   "maxAbsError": 2.489758788026819e-9
+  },
+  {
+   "name": "determinism",
+   "pass": true
+  },
+  {
+   "name": "light-order",
+   "pass": true,
+   "ops": "matrix,affine,matrix,glare,blur,localContrast,matrix,matrix"
+  }
+ ]
+}

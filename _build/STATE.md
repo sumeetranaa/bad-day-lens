@@ -1,3 +1,31 @@
-# State
-- **Milestone:** M0 — one real screen in Sumeet's chosen look (Payment Motion Studio treatment) + sample concept (Ridebell).
-- **Next:** engine core (screen + room + Machado), sample, shell, still at 1440×900 with daylight + deuteranomaly; quick review; stop for Sumeet.
+# STATE — read this first when resuming
+
+**Project:** Bad Day Lens (sumeetranaa/bad-day-lens), branch `build`. Never push to `main`.
+**Sumeet's standing instruction (2 Dec 2026, overnight):** keep looping autonomously — build, test, review, fix — until the session ends; keep everything resumable.
+
+## Where things stand
+- M0 done: engine core, Ridebell sample, tool shell in the Payment Motion Studio treatment, personas (`_build/PERSONAS.md`), design spec.
+- Engine done (`src/engine/`): `methods.js` (all constants + trust labels, single source) → `plan.js` (settings → ordered ops) → executed by `reference.js` (CPU ground truth) and `svg.js` (fast path). METHODS.md is generated: `node scripts/gen-methods.mjs`.
+- Accuracy tests PASS (pass m1-01, see `_build/passes/m1-01/`): properties, CIEDE2000 vs colour-science, fast path vs reference (all 16 groups), Chrome DevTools CVD comparison (Machado 1.0 vs Chrome: 0.021 mean ΔE2000), blur calibration (≤2.5%).
+
+## How to run everything
+```bash
+npm install && pip install colour-science daltonlens   # once per machine
+node scripts/build.mjs                                 # builds docs/ and root index.html
+node scripts/gen-methods.mjs                           # regenerates METHODS.md
+node tests/properties.mjs                              # reference engine properties
+node tests/ciede2000-check.mjs tests/fixtures/de2000-colour-science.json
+node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chrome CVD, blur
+```
+
+## Next actions, in order (tick in git as you go)
+1. [ ] Gate harness `scripts/pass.cjs` (copy pattern from payment-motion-studio/scripts/pass.cjs): screenshots at 1440/1920/390, device modes, setting groups low/mid/high, six report situations, 2× crops; gates G1–G14; axe on tool + sample planted list; contact sheets (`scripts/sheets.py`).
+2. [ ] Upload robustness (G12): drop, paste (Ctrl/Cmd+V), picker; wrong type / empty clipboard / huge image messages; downscale cap (document it); remove-image returns to sample; prove no network request.
+3. [ ] Pass the preview scale to `svgFilter(s, id, { pxScale })` in `src/app/main.js` (layout scale × devicePixelRatio) so blurs are exact in the scaled preview.
+4. [ ] M2: day slider (6:00–22:00, curve in METHODS as Approximation), click-to-check (simulateColour), Share report (6 tiles, reference engine on pixels; clipboard + PNG), permalink (settings in URL hash), "Show me where" (data-planted outlines + one-line notes), hold-to-peek 120 ms cross-fade.
+5. [ ] Independent design reviewer + accuracy auditor (brief §15); fix lowest scores; repeat.
+6. [ ] README (real screenshots), LICENSES.md, final METHODS.
+
+## Open decisions / notes for Sumeet
+- Repository was created **private** (the only kind this session can create). For GitHub Pages: Settings → General → Danger zone → Change visibility → Public; then Settings → Pages → branch `build`, folder `/docs` (or root: a root index.html also works).
+- Fast path: one SVG-filter path serves both the live sample and screenshots (the brief also asked for WebGL2 shaders). It is proven against the reference engine by the tests; a WebGL2 path is not built yet — decide whether it is still wanted.
