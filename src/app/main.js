@@ -5,7 +5,7 @@ import * as engine from '../engine/core.js';
 window.__bdlEngine = engine; // for tests and the curious
 import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY } from '../engine/methods.js';
 import { PLANTED, DONE_WELL } from './planted.js';
-import { SITUATIONS, DEFAULT_TILES, renderTile, trustOf, composite } from './report.js';
+import { SITUATIONS, DEFAULT_TILES, renderTile, trustOf, composite, descFor } from './report.js';
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -388,7 +388,7 @@ async function drawTile(i) {
   const fig = $('tiles').children[i];
   const sit = SITUATIONS.find((s) => s.id === report.ids[i]);
   const checksOn = Object.entries(S.checks).some(([k, v]) => v && k !== 'where');
-  fig.querySelector('.desc').textContent = sit.desc;
+  fig.querySelector('.desc').textContent = descFor(sit, !!report.ctx.shot);
   fig.querySelector('.chips').innerHTML = trustOf(sit, checksOn).map((t) => `<span class="trust">${TRUST_ICON[t.shape]}${t.label}</span>`).join('');
   fig.classList.add('working');
   const job = (report.jobs[i] = Symbol(i));
@@ -399,7 +399,7 @@ async function drawTile(i) {
     const cv = fig.querySelector('canvas');
     cv.width = img.width; cv.height = img.height;
     cv.getContext('2d').putImageData(img, 0, 0);
-    report.tiles[i] = { sit, img, trust: trustOf(sit, checksOn) };
+    report.tiles[i] = { sit: { ...sit, desc: descFor(sit, !!report.ctx.shot) }, img, trust: trustOf(sit, checksOn) };
   } catch (err) {
     console.warn(err);
     fig.querySelector('.busy').textContent = "This tile couldn't be drawn in this browser.";

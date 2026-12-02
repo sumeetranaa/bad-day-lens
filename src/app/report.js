@@ -13,7 +13,7 @@ export const PAGES_URL = 'https://sumeetranaa.github.io/bad-day-lens/';
 export const SITUATIONS = [
   { id: 'typical', name: 'Typical', desc: 'Reference screen, no extra light, typical eyes', keys: [], p: {} },
   { id: 'deuteranomaly', name: 'Deuteranomaly', desc: 'Greens weaker, severity 0.6', keys: ['cvd'], p: { eyes: { cvd: 'deuteranomaly', severity: 0.6 } } },
-  { id: 'noon-bus', name: 'Noon sun on a bus', desc: 'Phone outdoors, 30,000 lux, mobile', keys: ['screen', 'room'], p: { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'daylight', lux: 30000 } } },
+  { id: 'noon-bus', name: 'Noon sun on a bus', desc: 'Phone outdoors, 30,000 lux', keys: ['screen', 'room'], p: { device: 'mobile', screen: { preset: 'phone' }, room: { light: 'daylight', lux: 30000 } } },
   { id: 'tired', name: 'Tired eyes', desc: 'Sharpness logMAR 0.3, contrast sensitivity 0.7', keys: ['sharpness', 'contrastSens'], p: { eyes: { logmar: 0.3, contrast: 0.7 } } },
   { id: 'dim-evening', name: 'Dim evening', desc: '35% brightness, dark room, night light 3400 K', keys: ['screen', 'room'], p: { screen: { brightness: 0.35 }, room: { light: 'dark', lux: 1, kelvin: 3400 } } },
   { id: 'budget', name: 'Budget laptop', desc: 'Budget laptop panel, indoor light 300 lux', keys: ['screen', 'room'], p: { screen: { preset: 'budget' }, room: { light: 'indoor', lux: 300 } } },
@@ -25,6 +25,8 @@ export const SITUATIONS = [
   { id: 'overcast-laptop', name: 'Laptop by a window', desc: 'Budget laptop, overcast daylight 2,000 lux', keys: ['screen', 'room'], p: { screen: { preset: 'budget' }, room: { light: 'overcast', lux: 2000 } } },
   { id: 'blurry', name: 'Without glasses', desc: 'Sharpness logMAR 0.7', keys: ['sharpness'], p: { eyes: { logmar: 0.7 } } },
 ];
+// the description, plus the device when the situation switches it
+export const descFor = (sit, fixedImage) => (sit.p.device && !fixedImage ? `${sit.desc}, ${DEVICES[sit.p.device].name.toLowerCase()}` : sit.desc);
 export const DEFAULT_TILES = SITUATIONS.slice(0, 6).map((s) => s.id);
 
 const merge = (a, b) => {
@@ -36,8 +38,12 @@ const merge = (a, b) => {
 // A situation starts from the neutral defaults, keeps the current device and
 // checks (so the report shows the design you are looking at), then applies
 // its own changes.
-export function settingsFor(sit, current) {
-  return merge(merge(DEFAULTS, { device: current.device, checks: { ...current.checks, where: false } }), sit.p);
+// A screenshot is a fixed image that cannot reflow, so it keeps the current
+// device (a desktop screenshot squeezed to phone width would mislead).
+export function settingsFor(sit, current, { fixedImage = false } = {}) {
+  const s = merge(merge(DEFAULTS, { device: current.device, checks: { ...current.checks, where: false } }), sit.p);
+  if (fixedImage) s.device = current.device;
+  return s;
 }
 
 // ------------------------------------------------------------ rasterising
@@ -101,7 +107,7 @@ export async function sourcePixels(ctx, device) {
 }
 
 export async function renderTile(ctx, sit, current) {
-  const s = settingsFor(sit, current);
+  const s = settingsFor(sit, current, { fixedImage: !!ctx.shot });
   const src = await sourcePixels(ctx, s.device);
   const out = simulate(src.data, src.width, src.height, s, 1);
   const img = new ImageData(out instanceof Uint8ClampedArray ? out : new Uint8ClampedArray(out), src.width, src.height);

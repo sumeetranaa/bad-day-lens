@@ -25,7 +25,8 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 3. [x] pxScale passed to `svgFilter` (preview scale × devicePixelRatio).
 4. [x] M2 complete: day slider, click-to-check, permalink (`#s=`, checked in G8: same settings + same pixels in a fresh page), Show me where, hold-to-peek, sticky contrast readout, **Share report** (`src/app/report.js`: 6 swappable tiles from 12 situations, reference engine on pixels — sample rasterised via SVG foreignObject in a hidden frame at device width; Copy image with download fallback; Download PNG; ~7 s for six tiles in SwiftShader; gate `report` in pass.cjs). Last full pass: `_build/passes/m2-02`, all gates + accuracy PASS.
 5. [ ] Independent design reviewer + accuracy auditor (brief §15); fix lowest scores; repeat.
-6. [ ] Debug/robustness pass (keyboard-only run, 320 px width, huge screenshots, rapid slider drags).
+6. [x] Debug/robustness pass (keyboard-only run, 320 px width, huge screenshots, rapid slider drags).
+6b. Robustness script: `node tests/robustness.cjs <outdir>` (screenshot report, keyboard in dialog, rapid slider drags, 320 px) — PASS.
 7. [ ] README (live link, three real screenshots, plain-words models, limits).
 
 ## Open decisions / notes for Sumeet
