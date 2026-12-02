@@ -27,7 +27,7 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 5. [~] Review round 1 done → `_build/REVIEW-1.md` (A3 B3 C3 D3 E3 F4 G3 H4 I4 J3, mean 3.3). Fix batches (tick as done):
    - [x] R1a accuracy/honesty: one WCAG-formula contrast metric for readout + popover, threshold cited (WCAG 4.5:1) no comfort verdict; fix contrastSens + hazy copy; add Kang 2002 + full Xiong-Legge ref; achromatopsia = Approximation (per-type cvd chip); glossy/matte diffuse rho swap + specular limit; gamut sqrt(k); sun cap ~120k + range text; warmth before room veil and moved to Screen group; yellowing before cvd; chromatic-adaptation limit; Dim evening desc; Tired eyes rename; phone preset honesty; en-IN vs international digits; Chrome note in cvd cant.
    - [x] R1b tool UX: situation chips above preview + "Active: … · Reset"; Copy link; mobile default on narrow + non-sticky stage; day slider off state; readout fade edge; group-level Approximation chips; scroll cue in device screen.
-   - [ ] R1c report: crop/zoom so effects visible; "Typical and 5 bad days"; permalink in footer; hide URL until live.
+   - [x] R1c report: Close-up view (default) crops the departure rows; honest title; device on every label; footer URL hidden until `PAGES_LIVE = true` in src/app/report.js (flip it once Pages is on).
    - [ ] R1d sample: avatar right on mobile; marker 6 overlap; chart hues closer in lightness.
    - [ ] R1e a11y: radiogroup names; keyboard click-to-check; #check focus + close.
    - [ ] R1f tests: replace self-comparing formulaCheck; warmth-leaves-veil-neutral test; METHODS-vs-plan text test.

@@ -454,12 +454,12 @@ async function drawTile(i) {
   const job = (report.jobs[i] = Symbol(i));
   await new Promise((r) => setTimeout(r, 30)); // let the label paint first
   try {
-    const { img } = await renderTile(report.ctx, sit, S);
+    const { img, settings } = await renderTile(report.ctx, sit, S);
     if (report.jobs[i] !== job) return;
     const cv = fig.querySelector('canvas');
     cv.width = img.width; cv.height = img.height;
     cv.getContext('2d').putImageData(img, 0, 0);
-    report.tiles[i] = { sit: { ...sit, desc: descFor(sit, !!report.ctx.shot) }, img, trust: trustOf(sit, checksOn) };
+    report.tiles[i] = { sit, img, device: settings.device, trust: trustOf(sit, checksOn) };
   } catch (err) {
     console.warn(err);
     fig.querySelector('.busy').textContent = "This tile couldn't be drawn in this browser.";
@@ -470,8 +470,8 @@ async function drawTile(i) {
 
 async function openReport() {
   report = { ids: [...DEFAULT_TILES], tiles: [], jobs: [], frames: [],
-    ctx: { cache: {}, shot: $('shot').hidden ? null : $('shot'), frameFor: (w, h) => hiddenFrame(w, h) } };
-  $('report-sub').textContent = `${report.ctx.shot ? 'Your screenshot' : 'The sample'}, worked out pixel by pixel with the reference engine. Swap any tile.`;
+    ctx: { cache: {}, close: $('view-close').checked, shot: $('shot').hidden ? null : $('shot'), frameFor: (w, h) => hiddenFrame(w, h) } };
+  $('report-sub').textContent = `${report.ctx.shot ? 'Your screenshot' : 'The sample'}, worked out pixel by pixel with the reference engine. Close-up shows one part near full size. Swap any tile.`;
   $('tiles').innerHTML = report.ids.map((id, i) => tileHtml(i, id)).join('');
   $('tiles').querySelectorAll('select').forEach((sel, i) => sel.addEventListener('change', () => { report.ids[i] = sel.value; drawTile(i); }));
   $('report').showModal();
@@ -485,7 +485,7 @@ function closeReport() {
 
 async function reportCanvas() {
   if (!report || report.tiles.filter(Boolean).length < report.ids.length || $('tiles').querySelector('.working')) { toast('Still working out the tiles. One moment.'); return null; }
-  return composite(report.tiles, { source: report.ctx.shot ? 'Your screenshot' : 'The Ridebell sample' });
+  return composite(report.tiles, { source: report.ctx.shot ? 'Your screenshot' : 'The Ridebell sample', close: report.ctx.close });
 }
 
 async function copyReport() {
@@ -542,6 +542,11 @@ $('report-close').addEventListener('click', () => $('report').close());
 $('report').addEventListener('close', closeReport);
 $('report-copy').addEventListener('click', copyReport);
 $('report-png').addEventListener('click', downloadReport);
+document.querySelectorAll('input[name=view]').forEach((el) => el.addEventListener('change', async () => {
+  if (!report) return;
+  report.ctx.close = $('view-close').checked; report.tiles = [];
+  for (let i = 0; i < report.ids.length; i++) await drawTile(i);
+}));
 // drag and drop anywhere on the stage
 const stageEl = $('stage');
 stageEl.addEventListener('dragover', (e) => { e.preventDefault(); stageEl.classList.add('drop'); });

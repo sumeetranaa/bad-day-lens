@@ -7,6 +7,11 @@ import { DEFAULTS, simulate } from '../engine/core.js';
 import { SETTINGS, TRUST, DEVICES } from '../engine/methods.js';
 
 export const PAGES_URL = 'https://sumeetranaa.github.io/bad-day-lens/';
+// Set to true once the repository is public and GitHub Pages is on, so the
+// report never prints a link that doesn't open.
+export const PAGES_LIVE = false;
+// Close-up crop, in CSS px of the simulated device
+export const CLOSE = { w: 600, h: 369 }; // default size and aspect; the sample crop widens to its departure rows
 
 // `keys` name the settings a situation changes, so each tile can show the
 // trust label of every model it uses.
@@ -102,7 +107,11 @@ export async function sourcePixels(ctx, device) {
     // lay the sample out at this device's width in a hidden frame
     const frame = await ctx.frameFor(dev.w, dev.h);
     px = await rasterSample(frame.contentWindow, dev.w, dev.h);
+    // close-up: the departures list, where the planted status chips are
+    const r = frame.contentDocument.querySelector('.rows')?.getBoundingClientRect();
+    if (r) { const w = Math.min(dev.w, r.width + 16); px.focus = { x: r.left - 8, y: r.top - 8, w, h: Math.round((w * CLOSE.h) / CLOSE.w) }; }
   }
+  if (!px.focus) { const w = Math.min(dev.w, CLOSE.w); px.focus = { x: (dev.w - w) / 2, y: Math.min(dev.h - CLOSE.h, 120), w, h: CLOSE.h }; }
   return (ctx.cache[key] = px);
 }
 
@@ -110,8 +119,17 @@ export async function renderTile(ctx, sit, current) {
   const s = settingsFor(sit, current, { fixedImage: !!ctx.shot });
   const src = await sourcePixels(ctx, s.device);
   const out = simulate(src.data, src.width, src.height, s, 1);
-  const img = new ImageData(out instanceof Uint8ClampedArray ? out : new Uint8ClampedArray(out), src.width, src.height);
+  let img = new ImageData(out instanceof Uint8ClampedArray ? out : new Uint8ClampedArray(out), src.width, src.height);
+  if (ctx.close) img = crop(img, src.focus, src.focus.w, src.focus.h);
   return { img, settings: s };
+}
+
+function crop(img, at, w, h) {
+  w = Math.round(Math.min(w, img.width)); h = Math.round(Math.min(h, img.height));
+  const x0 = Math.round(Math.max(0, Math.min(img.width - w, at.x))), y0 = Math.round(Math.max(0, Math.min(img.height - h, at.y)));
+  const out = new ImageData(w, h);
+  for (let y = 0; y < h; y++) out.data.set(img.data.subarray(((y0 + y) * img.width + x0) * 4, ((y0 + y) * img.width + x0 + w) * 4), y * w * 4);
+  return out;
 }
 
 // trust labels for every model a tile uses (plus "Checks only" if any check is on)
@@ -123,7 +141,7 @@ export function trustOf(sit, checksOn = false) {
 
 // ------------------------------------------------------------ composite PNG
 // 3 × 2 grid at 2× density, labels drawn with the app's own font.
-export function composite(tiles, { source }) {
+export function composite(tiles, { source, close = false }) {
   const D = 2, TW = 440, TH = 280, GAP = 20, M = 32, LABEL = 62, HEAD = 76, FOOT = 46;
   const cols = 3, rows = Math.ceil(tiles.length / cols);
   const W = M * 2 + cols * TW + (cols - 1) * GAP;
@@ -137,7 +155,8 @@ export function composite(tiles, { source }) {
   g.fillStyle = '#111'; g.font = font(650, 20); g.textBaseline = 'alphabetic';
   g.fillText('Bad Day Lens', M, M + 18);
   g.fillStyle = '#55544F'; g.font = font(450, 14);
-  g.fillText(`${source} on ${tiles.length} bad days`, M, M + 40);
+  const good = tiles.filter((t) => t.sit.id === 'typical').length, bad = tiles.length - good;
+  g.fillText(`${source}${close ? ', close up,' : ''} on ${good ? `a good day and ${bad} bad ${bad === 1 ? 'one' : 'ones'}` : `${bad} bad days`}`, M, M + 40);
   tiles.forEach((t, i) => {
     const x = M + (i % cols) * (TW + GAP), y = HEAD + Math.floor(i / cols) * (TH + LABEL + GAP);
     g.fillStyle = '#F3F3F1';
@@ -152,7 +171,7 @@ export function composite(tiles, { source }) {
     g.fillStyle = '#111'; g.font = font(620, 15);
     g.fillText(t.sit.name, x, y + TH + 22);
     g.fillStyle = '#55544F'; g.font = font(450, 12.5);
-    g.fillText(t.sit.desc, x, y + TH + 41);
+    g.fillText(`${t.sit.desc} · ${DEVICES[t.device].name.toLowerCase()}`, x, y + TH + 41);
     // trust labels, right-aligned on the title line
     let tx = x + TW;
     for (const tr of [...t.trust].reverse()) {
@@ -166,7 +185,7 @@ export function composite(tiles, { source }) {
     }
   });
   g.fillStyle = '#6B6A65'; g.font = font(450, 12);
-  g.fillText(`Approximations, not a diagnostic or medical tool. Models and sources: ${PAGES_URL}`, M, H - M + 6);
+  g.fillText(`Approximations, not a diagnostic or medical tool. ${PAGES_LIVE ? `Models and sources: ${PAGES_URL}` : 'Models and sources are listed in METHODS.md in the Bad Day Lens repository.'}`, M, H - M + 6);
   return c;
 }
 

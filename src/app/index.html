@@ -48,8 +48,9 @@
 
 <dialog class="report" id="report" aria-labelledby="report-h">
   <div class="report-head">
-    <div><h2 id="report-h">Six bad days</h2><p id="report-sub">The same design, worked out pixel by pixel with the reference engine. Swap any tile.</p></div>
+    <div><h2 id="report-h">Six situations, side by side</h2><p id="report-sub">The same design, worked out pixel by pixel with the reference engine. Swap any tile.</p></div>
     <div class="report-actions">
+      <div class="seg" role="radiogroup" aria-label="Report view"><span class="opt"><input type="radio" name="view" id="view-close" value="close" checked><label for="view-close">Close-up</label></span><span class="opt"><input type="radio" name="view" id="view-whole" value="whole"><label for="view-whole">Whole screen</label></span></div>
       <button type="button" class="btn" id="report-copy">Copy image</button>
       <button type="button" class="btn" id="report-png">Download PNG</button>
       <button type="button" class="btn quiet icon" id="report-close" aria-label="Close" autofocus><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
