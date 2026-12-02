@@ -24,10 +24,10 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 2. [x] Upload robustness: drop, paste, picker; type/size/empty-clipboard messages; 4096 px downscale; "Back to the sample".
 3. [x] pxScale passed to `svgFilter` (preview scale × devicePixelRatio).
 4. [x] M2 complete: day slider, click-to-check, permalink (`#s=`, checked in G8: same settings + same pixels in a fresh page), Show me where, hold-to-peek, sticky contrast readout, **Share report** (`src/app/report.js`: 6 swappable tiles from 12 situations, reference engine on pixels — sample rasterised via SVG foreignObject in a hidden frame at device width; Copy image with download fallback; Download PNG; ~7 s for six tiles in SwiftShader; gate `report` in pass.cjs). Last full pass: `_build/passes/m2-02`, all gates + accuracy PASS.
-5. [ ] Independent design reviewer + accuracy auditor (brief §15); fix lowest scores; repeat.
+5. [~] Independent review round 1 running → _build/REVIEW-1.md. Fix the lowest scores, rerun gates, then review round 2. Finish rule in QUALITY.md (every criterion ≥ 4, mean ≥ 4.3).
 6. [x] Debug/robustness pass (keyboard-only run, 320 px width, huge screenshots, rapid slider drags).
 6b. Robustness script: `node tests/robustness.cjs <outdir>` (screenshot report, keyboard in dialog, rapid slider drags, 320 px) — PASS.
-7. [ ] README (live link, three real screenshots, plain-words models, limits).
+7. [x] README (live link, three real screenshots in media/, plain-words models, limits). Case-study section is a TODO.
 
 ## Open decisions / notes for Sumeet
 - Repository was created **private** (the only kind this session can create). For GitHub Pages: Settings → General → Danger zone → Change visibility → Public; then Settings → Pages → branch `build`, folder `/docs` (or root: a root index.html also works).
