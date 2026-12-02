@@ -1,0 +1,144 @@
+# Methods
+
+How Bad Day Lens models a bad day, setting by setting. This file is generated from `src/engine/methods.js`, the same data the interface reads its trust labels from, so the two cannot disagree. Every constant is either sourced or marked as an author's assumption.
+
+Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for your display**. Every step works in linear light (sRGB decoded with the IEC 61966-2-1 transfer function), in floating point. One function (`buildPlan` in `src/engine/plan.js`) turns the settings into an ordered list of operations; the reference engine (`reference.js`) and the fast SVG filter (`svg.js`) both execute that same list.
+
+## Trust labels
+
+| Label | Meaning |
+| --- | --- |
+| Standard model (filled circle) | A published, widely used model, applied as published. |
+| Approximation (half circle) | A reasonable model with known gaps, or built on an author's assumption. |
+| Checks only (outlined square) | Not a simulation: a real rule applied to the sample's own CSS. |
+
+## Settings
+
+### screen — Approximation
+
+**Model.** Peak luminance and native contrast (black level = peak ÷ contrast), plus a gamut pull towards grey, applied in linear light.
+
+**What this can't tell you.** Your own screen shows this. It can lift blacks and cut contrast, but it can't get brighter than your display, and gamut coverage is an area overlap, not a saturation percentage.
+
+### room — Approximation
+
+**Model.** Ambient contrast ratio: reflected luminance E·ρ/π is added as a neutral veil, then white is re-normalised.
+
+**What this can't tell you.** Ignores pupil adaptation and glare sources in your view. Reflectance values are assumptions.
+
+### cvd — Standard model
+
+**Model.** Machado (2009) for anomalous trichromacy with severity; Viénot (1999) for protanopia and deuteranopia; Brettel (1997) for tritanopia; achromatopsia as luminance only. All in linear light.
+
+**What this can't tell you.** People vary. A simulation shows a typical case, not what any one person sees.
+
+### sharpness — Approximation
+
+**Model.** Gaussian blur sized from the acuity, the device's pixels per degree and the viewing distance.
+
+**What this can't tell you.** Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The acuity-to-blur constant is not yet verified against the source.
+
+### contrastSens — Approximation
+
+**Model.** Contrast scaled towards mid-grey in linear light.
+
+**What this can't tell you.** Real contrast-sensitivity loss depends on detail size. This is a single, global reduction.
+
+### hazy — Approximation
+
+**Model.** Blur, contrast loss and a slight yellowing together.
+
+**What this can't tell you.** Cataract-like haze varies a great deal from person to person. Veiling glare is not modelled yet.
+
+### checks — Checks only
+
+**Model.** Real CSS rules applied to the sample's own styles.
+
+**What this can't tell you.** These work on the sample only, not on screenshots.
+
+## Formulas
+
+**Screen and room** (per channel, linear value *v*):
+
+- Peak luminance at the chosen brightness: *W* = peak nits × brightness.
+- Black level fraction: *b* = 1 ÷ native contrast (0 for the ideal reference screen).
+- Reflected ambient luminance: *L*<sub>amb</sub> = *E* · ρ ÷ π (*E* in lux, ρ the surface reflectance).
+- On-screen value: out = (*W*·(*b* + (1 − *b*)·*v*) + *L*<sub>amb</sub>) ÷ (*W* + *L*<sub>amb</sub>), so white stays at 1 on your display.
+- Contrast readout: (*W* + *L*<sub>amb</sub>) ÷ (*W*·*b* + *L*<sub>amb</sub>).
+- Gamut (approximation): each colour is pulled towards its own Rec. 709 luminance by (1 − *k*), where *k* is the preset's sRGB coverage fraction. Coverage is an area overlap, not a saturation percentage, so this is only a stand-in.
+- Warmth: Kang et al. (2002) cubic fit of the Planckian locus gives the chromaticity of a *K*-kelvin white; converted to linear sRGB and divided by the 6500 K result, then scaled so the largest gain is 1.
+
+**Eyes**:
+
+- Acuity blur: minimum angle of resolution MAR = 10^logMAR arcmin; Gaussian σ = 0.5 × (MAR − 1) arcmin (**UNVERIFIED author's assumption**: not yet checked against Xiong & Legge 2021), converted to the simulated device's CSS px with px/degree = distance × tan(1°) ÷ 2.54 × CSS px per inch. Capped at logMAR 1.5.
+- Contrast sensitivity: values are taken to a gamma-2.2 perceptual space, mixed with a local mean (Gaussian, σ = 1° of visual angle) as out = c·p + (1 − c)·mean, then returned to linear. **Author's assumption** for the space and the radius.
+- Hazy lens (**author's assumptions**): veiling glare mixes 15% of a wide blur (σ = 3°); extra blur equivalent to logMAR 0.3; contrast × 0.75; yellowing gains 1, 0.96, 0.8 on R, G, B.
+- Colour vision: Machado (2009) 3×3 matrices for protanomaly, deuteranomaly and tritanomaly, interpolated linearly between the published 0.1 severity steps; Viénot (1999) single matrices for protanopia and deuteranopia; Brettel (1997) two half-plane projections for tritanopia; achromatopsia as Rec. 709 luminance. All applied to linear RGB.
+
+## Constants
+
+### Screens
+
+| Preset | Peak (nits) | Native contrast | sRGB coverage | Sources |
+| --- | --- | --- | --- | --- |
+| Reference screen | 300 | ideal (∞) | full | peakNits: author's assumption; contrast: author's assumption; whiteK: srgb |
+| Budget laptop | 262 | 350:1 | 50% | peakNits: brief; contrast: brief; gamut: brief |
+
+No phone screen preset is included: no measured phone data was available to source one.
+
+### Room light
+
+| Preset | Lux | Source |
+| --- | --- | --- |
+| As you are | 0 | Author's assumption |
+| Dark room | 1 | Author's assumption |
+| Indoor | 300 | Author's assumption |
+| Overcast | 2,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000–200,000) |
+| Daylight | 20,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000–200,000) |
+| Direct sun | 1,00,000 | Brief (typical ranges: overcast 1,000–4,000; daylight 8,000–30,000; direct sun 80,000–200,000) |
+
+### Screen surface reflectance
+
+| Surface | ρ | Source |
+| --- | --- | --- |
+| Glossy | 0.04 | Author's assumption |
+| Matte | 0.02 | Author's assumption |
+
+### Devices
+
+| Device | Viewport (CSS px) | CSS px per inch | Viewing distance | Source |
+| --- | --- | --- | --- | --- |
+| Desktop | 1366 × 768 | 100 (author's assumption) | 55 cm (author's assumption) | Viewport: StatCounter India 2026 (per the brief) |
+| Tablet | 820 × 1180 | 132 (author's assumption) | 40 cm (author's assumption) | Viewport by convention, not researched |
+| Mobile | 360 × 800 | 140 (author's assumption) | 32 cm (author's assumption) | Viewport: StatCounter India 2026 (per the brief) |
+
+### Sharpness presets
+
+| Preset | logMAR |
+| --- | --- |
+| Typical | 0.00 |
+| 20/40 | 0.30 |
+| 20/80 | 0.60 |
+| 20/200 | 1.00 |
+
+## Sources
+
+- **machado2009**: Machado, Oliveira & Fernandes (2009). A physiologically-based model for simulation of color vision deficiency. IEEE TVCG 15(6), 1291–1298. Table values via colour-science 0.4.7.
+- **vienot1999**: Viénot, Brettel & Mollon (1999). Digital video colourmaps for checking the legibility of displays by dichromats. Color Research & Application 24(4), 243–252.
+- **brettel1997**: Brettel, Viénot & Mollon (1997). Computerized simulation of color appearance for dichromats. JOSA A 14(10), 2647–2655.
+- **srgb**: IEC 61966-2-1:1999, sRGB transfer function and Rec. 709 luminance coefficients.
+- **wcag**: W3C WCAG 2.2: relative luminance, contrast ratio, success criteria 1.4.4 and 1.4.12.
+- **brief**: Sumeet Rana's research brief (Dec 2026), summarising published reviews and measurements; individual reviewer measurements not re-checked from this sandbox.
+- **xiongLegge2021**: Xiong & Legge (2021), on digital blur as a stand-in for optical blur in low vision, valid up to roughly logMAR 1.5–2.0 (per the brief).
+- **statcounter**: StatCounter Global Stats, India, 2026 screen resolutions (per the brief).
+
+## Limits
+
+- Pupil adaptation is ignored: in bright light real eyes adapt, which this model does not capture.
+- People vary. Every eye setting shows one typical case, not what any particular person sees.
+- The preview runs on your own display. The tool can lift blacks and cut contrast; it cannot make your screen brighter than it is.
+- Gamut coverage is an area overlap with sRGB, not a saturation percentage; the gamut step is a stand-in.
+- No field loss (glaucoma, macular scotoma, tunnel vision) is simulated: done properly it needs eye tracking and gaze-contingent rendering.
+- Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5.
+- Reflectance, indoor and dark-room light levels, device sizes and viewing distances are assumptions.
+- This is not a medical or diagnostic tool and does not tell anyone what condition they have.

@@ -28,6 +28,10 @@ const CVD = [
   ['protanomaly', 'Protanomaly', 'reds weaker'],
   ['deuteranomaly', 'Deuteranomaly', 'greens weaker'],
   ['tritanomaly', 'Tritanomaly', 'blues weaker'],
+  ['protanopia', 'Protanopia', 'no red cones'],
+  ['deuteranopia', 'Deuteranopia', 'no green cones'],
+  ['tritanopia', 'Tritanopia', 'no blue cones'],
+  ['achromatopsia', 'Achromatopsia', 'no colour'],
 ];
 
 function buildPanel() {
@@ -45,6 +49,7 @@ function buildPanel() {
       ${setting('room', 'Light', `${seg('light', ROOMS, true, ' grid3')}
         <div class="range" style="margin-top:12px"><input type="range" id="lux" min="0" max="5.3" step="0.01" aria-label="Light level in lux"><output id="lux-out"></output></div>
         <div style="margin-top:10px">${seg('surface', SURFACES)}</div>
+        <div class="range" style="margin-top:12px"><span class="lbl">Warmth</span><input type="range" id="kelvin" min="2700" max="6500" step="100" aria-label="Screen warmth (night light), in kelvin"><output id="kelvin-out"></output></div>
         <div class="readout" aria-live="polite"><div class="big"><b id="ratio">∞ : 1</b><span>contrast on this screen right now</span></div>
         <div class="band" aria-hidden="true"><div class="fill" id="band-fill"></div><div class="mark" style="left:50%"></div></div>
         <small id="ratio-note"></small></div>`)}
@@ -78,6 +83,7 @@ function buildPanel() {
   on('input[name=light]', 'change', (el) => { S.room.light = el.value; S.room.lux = ROOMS[el.value].lux; });
   on('#lux', 'input', (el) => { const v = +el.value; S.room.lux = v < 0.05 ? 0 : Math.round(10 ** v); S.room.light = nearestRoom(S.room.lux); });
   on('input[name=surface]', 'change', (el) => (S.room.surface = el.value));
+  on('#kelvin', 'input', (el) => (S.room.kelvin = +el.value));
   on('input[name=cvd]', 'change', (el) => (S.eyes.cvd = el.value));
   on('#severity', 'input', (el) => (S.eyes.severity = +el.value));
   on('input[name=acuity]', 'change', (el) => (S.eyes.logmar = ACUITY[el.value].logmar));
@@ -98,6 +104,7 @@ function sync() {
   check('acuity', acu ? acu[0] : '');
   $('brightness').value = S.screen.brightness; $('brightness-out').textContent = `${Math.round(S.screen.brightness * 100)}% bright`;
   $('lux').value = S.room.lux ? Math.log10(S.room.lux) : 0; $('lux-out').textContent = fmtLux(S.room.lux);
+  $('kelvin').value = S.room.kelvin; $('kelvin-out').textContent = S.room.kelvin >= 6500 ? 'off' : `${S.room.kelvin} K`;
   $('severity').value = S.eyes.severity; $('severity-out').textContent = `severity ${S.eyes.severity.toFixed(1)}`;
   $('sev-row').hidden = !['protanomaly', 'deuteranomaly', 'tritanomaly'].includes(S.eyes.cvd);
   $('logmar').value = S.eyes.logmar; $('logmar-out').textContent = `logMAR ${S.eyes.logmar.toFixed(2)}`;

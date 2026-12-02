@@ -25,7 +25,7 @@ export const SOURCES = {
 export const SETTINGS = {
   screen: {
     trust: 'approx',
-    model: 'Peak luminance, native contrast (black level = peak ÷ contrast), white-point gain and a gamut pull towards grey, applied in linear light.',
+    model: 'Peak luminance and native contrast (black level = peak ÷ contrast), plus a gamut pull towards grey, applied in linear light.',
     cant: "Your own screen shows this. It can lift blacks and cut contrast, but it can't get brighter than your display, and gamut coverage is an area overlap, not a saturation percentage.",
   },
   room: {
@@ -114,3 +114,12 @@ export const LOGMAR_MAX = 1.5;
 // resolution beyond 1. UNVERIFIED author's assumption until checked against
 // Xiong & Legge (2021).
 export const BLUR_K = 0.5;
+
+// Hazy lens (cataract-like) preset parts. All author's assumptions, chosen to
+// combine the effects the brief names: blur, contrast loss, yellowing, glare.
+export const HAZY = { logmar: 0.3, contrast: 0.75, yellow: [1, 0.96, 0.8], source: 'assumption' };
+// Veiling glare: a fraction of light scattered over a wide area (wide blur).
+export const GLARE = { amount: 0.15, sigmaDeg: 3, source: 'assumption' };
+// Contrast sensitivity: contrast is scaled about a local mean taken over
+// about one degree of visual angle, in a gamma-2.2 perceptual space.
+export const CONTRAST_SIGMA_DEG = 1;
