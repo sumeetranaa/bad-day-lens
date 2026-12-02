@@ -1,6 +1,6 @@
 // Property tests on the reference engine (brief, section 5).
 import { DEFAULTS, simulate, simulateColour, screenRoom, buildPlan, kelvinToXy } from '../src/engine/core.js';
-import { ROOMS, SCREENS, SURFACES } from '../src/engine/methods.js';
+import { ROOMS, SCREENS, SURFACES, SETTINGS } from '../src/engine/methods.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const results = [];
@@ -73,6 +73,22 @@ check('kang2002-vs-colour-science', kWorst < 1e-6, { maxAbsError: kWorst });
 { const s = clone(DEFAULTS); s.room.lux = 20000; s.room.kelvin = 3000;
   const k = simulateColour([0, 0, 0], s);
   check('warmth-leaves-veil-neutral', Math.abs(k[0] - k[1]) < 1e-9 && Math.abs(k[1] - k[2]) < 1e-9 && k[0] > 0.05, { black: k }); }
+
+// 10. the words match the code: every operation the plan can run is named in
+//     the model text of the setting that drives it, and no copy claims a
+//     modelled effect is missing
+{ const words = { 'screen gamut': ['screen', 'gamut'], warmth: ['screen', 'warmth'], 'screen + room': ['room', 'reflected'],
+    'veiling glare': ['hazy', 'glare'], 'acuity blur': ['sharpness', 'blur'], 'contrast sensitivity': ['contrastSens', 'local'],
+    'lens yellowing': ['hazy', 'yellowing'] };
+  const s = clone(DEFAULTS); s.screen.preset = 'budget'; s.room.lux = 20000; s.room.kelvin = 3400; s.eyes.hazy = true; s.eyes.contrast = 0.7;
+  const misses = [];
+  for (const o of buildPlan(s).ops) {
+    const key = Object.keys(words).find((k) => o.label.startsWith(k)); if (!key) continue;
+    const [setting, word] = words[key];
+    if (!SETTINGS[setting].model.toLowerCase().includes(word)) misses.push(`${key} not described in SETTINGS.${setting}.model`);
+  }
+  for (const [k, v] of Object.entries(SETTINGS)) if (/not modell?ed yet/i.test(v.cant + v.model)) misses.push(`SETTINGS.${k} says something is not modelled yet`);
+  check('methods-text-matches-plan', misses.length === 0, { misses }); }
 
 const pass = results.every((r) => r.pass);
 console.log(JSON.stringify({ test: 'properties', pass, results }, null, 1));

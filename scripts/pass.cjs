@@ -147,7 +147,7 @@ function makePng(w, h) {
   const matchedAxe = axeSample.filter((v) => v.planted).length;
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   const reached = new Set(); let ringOk = true;
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 140; i++) {
     await page.keyboard.press('Tab');
     const info = await page.evaluate(() => { const el = document.activeElement; const t = el.matches('input[type=radio]') ? el.nextElementSibling : el; const cs = getComputedStyle(t); return { key: el.name || el.id || el.tagName, ring: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2 }; });
     reached.add(info.key); if (!info.ring && !['BODY', 'sample'].includes(info.key)) ringOk = false;

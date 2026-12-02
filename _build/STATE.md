@@ -28,10 +28,10 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
    - [x] R1a accuracy/honesty: one WCAG-formula contrast metric for readout + popover, threshold cited (WCAG 4.5:1) no comfort verdict; fix contrastSens + hazy copy; add Kang 2002 + full Xiong-Legge ref; achromatopsia = Approximation (per-type cvd chip); glossy/matte diffuse rho swap + specular limit; gamut sqrt(k); sun cap ~120k + range text; warmth before room veil and moved to Screen group; yellowing before cvd; chromatic-adaptation limit; Dim evening desc; Tired eyes rename; phone preset honesty; en-IN vs international digits; Chrome note in cvd cant.
    - [x] R1b tool UX: situation chips above preview + "Active: … · Reset"; Copy link; mobile default on narrow + non-sticky stage; day slider off state; readout fade edge; group-level Approximation chips; scroll cue in device screen.
    - [x] R1c report: Close-up view (default) crops the departure rows; honest title; device on every label; footer URL hidden until `PAGES_LIVE = true` in src/app/report.js (flip it once Pages is on).
-   - [ ] R1d sample: avatar right on mobile; marker 6 overlap; chart hues closer in lightness.
-   - [ ] R1e a11y: radiogroup names; keyboard click-to-check; #check focus + close.
-   - [ ] R1f tests: replace self-comparing formulaCheck; warmth-leaves-veil-neutral test; METHODS-vs-plan text test.
-   Then rerun gates + accuracy, commit, review round 2.
+   - [x] R1d sample: avatar right on mobile; marker 6 overlap; chart hues closer in lightness.
+   - [x] R1e a11y: radiogroup names; keyboard click-to-check; #check focus + close.
+   - [x] R1f tests: replace self-comparing formulaCheck; warmth-leaves-veil-neutral test; METHODS-vs-plan text test.
+   All done; gates + accuracy PASS on `_build/passes/r1-04`. Next: review round 2 → `_build/REVIEW-2.md`.
 6. [x] Debug/robustness pass (keyboard-only run, 320 px width, huge screenshots, rapid slider drags).
 6b. Robustness script: `node tests/robustness.cjs <outdir>` (screenshot report, keyboard in dialog, rapid slider drags, 320 px) — PASS.
 7. [x] README (live link, three real screenshots in media/, plain-words models, limits). Case-study section is a TODO.

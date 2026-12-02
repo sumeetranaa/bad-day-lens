@@ -24,8 +24,9 @@ const trustChip = (key) => {
   return `<span class="trust${t.shape === 'half' ? ' quiet' : ''}" id="trust-${key}" title="${t.label}">${TRUST_ICON[t.shape]}<span class="t">${t.label}</span></span>`;
 };
 const cant = (key) => `<details class="cant"><summary>What this can't tell you</summary><p>${SETTINGS[key].cant}</p></details>`;
-const seg = (name, options, full = true, extra = '') => `<div class="seg${full ? ' full' : ''}${extra}" role="radiogroup">${Object.entries(options).map(([v, o]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${o.name}</label></span>`).join('')}</div>`;
-const list = (name, options) => `<div class="list" role="radiogroup">${options.map(([v, label, sub]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${label}${sub ? `<span class="sub">${sub}</span>` : ''}</label></span>`).join('')}</div>`;
+const GROUP_NAME = { screen: 'Screen', light: 'Room light', surface: 'Screen surface', acuity: 'Sharpness', cvd: 'Colour vision', device: 'Device' };
+const seg = (name, options, full = true, extra = '') => `<div class="seg${full ? ' full' : ''}${extra}" role="radiogroup" aria-label="${GROUP_NAME[name] || name}">${Object.entries(options).map(([v, o]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${o.name}</label></span>`).join('')}</div>`;
+const list = (name, options) => `<div class="list" role="radiogroup" aria-label="${GROUP_NAME[name] || name}">${options.map(([v, label, sub]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${label}${sub ? `<span class="sub">${sub}</span>` : ''}</label></span>`).join('')}</div>`;
 const setting = (key, name, body) => `<div class="setting"><div class="setting-head"><span class="name">${name}</span>${trustChip(key)}</div>${body}${cant(key)}</div>`;
 
 const CVD = [
@@ -345,13 +346,20 @@ function checkElement(el, ev) {
   pop.innerHTML = `<div class="check-row">${sw(fg)}${sw(bg)}<b>${before.toFixed(1)} : 1</b><span>on a good day</span></div>
     <div class="check-row">${sw(simFg)}${sw(simBg)}<b>${after.toFixed(1)} : 1</b><span>with these settings</span></div>
     <p>WCAG AA asks ${need === 3 ? '3 : 1 for large text' : '4.5 : 1 for body text'}. On a good day this ${before >= need ? 'meets' : "doesn't meet"} it; with these settings it measures ${after.toFixed(1)} : 1. WCAG doesn't define lighting, so treat this as a yardstick.</p>
-    <p class="muted">Colour and light only: blur and contrast sensitivity aren't included.</p>`;
+    <p class="muted">Colour and light only: blur and contrast sensitivity aren't included.</p>
+    <button type="button" class="link close-check" id="check-close">Close</button>`;
   const fr = $('sample').getBoundingClientRect();
   const x = fr.left + ev.clientX * previewScale, y = fr.top + ev.clientY * previewScale;
   pop.hidden = false;
   const w = pop.offsetWidth, h = pop.offsetHeight;
   pop.style.left = `${Math.min(innerWidth - w - 12, Math.max(12, x - w / 2))}px`;
   pop.style.top = `${y + 14 + h > innerHeight - 40 ? y - h - 14 : y + 14}px`;
+  if (ev.keyboard) { checkReturn = el; pop.focus(); }
+}
+let checkReturn = null;
+function closeCheck() {
+  $('check').hidden = true;
+  if (checkReturn) { checkReturn.focus(); checkReturn = null; }
 }
 function wireSample() {
   const doc = $('sample').contentDocument;
@@ -362,6 +370,16 @@ function wireSample() {
   const end = () => { clearTimeout(timer); if (held) { setPeek(false); } };
   doc.addEventListener('pointerup', end);
   doc.addEventListener('pointercancel', end);
+  // keyboard route to click-to-check: text in the sample becomes focusable here
+  // (in the tool only); Enter or Space on it runs the check
+  doc.querySelectorAll('h1, h2, .stop-meta, .updated, .dest b, .dest span, .chip, .when, .note, .legend, .balance, .sub, .fine').forEach((n) => { if (!n.hasAttribute('tabindex')) n.tabIndex = 0; });
+  doc.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target; if (!el || el === doc.body || !el.textContent.trim()) return;
+    e.preventDefault();
+    const r = el.getBoundingClientRect();
+    checkElement(el, { clientX: r.left + r.width / 2, clientY: r.bottom, keyboard: true });
+  });
   doc.addEventListener('click', (e) => {
     e.preventDefault();
     if (held) { held = false; return; }
@@ -524,6 +542,8 @@ buildSituations();
 $('sample').addEventListener('load', () => { applyChecks(); wireSample(); });
 $('sample-orig').addEventListener('load', applyChecks);
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#check')) $('check').hidden = true; });
+$('check').addEventListener('click', (e) => { if (e.target.id === 'check-close') closeCheck(); });
+$('check').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCheck(); });
 const fromHash = readHash(); if (fromHash) S = fromHash; else if (innerWidth < 700) S.device = 'mobile';
 window.addEventListener('resize', layout);
 $('peek').addEventListener('click', () => setPeek(!peeking));

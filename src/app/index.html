@@ -40,7 +40,7 @@
       <button type="button" class="btn quiet" id="peek" aria-pressed="false"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Show original</span></button>
       <div class="status">
         <p class="active" id="active" aria-live="polite"></p>
-        <span class="hint" id="peek-hint">hold <kbd>P</kbd> or press and hold the preview · drop or paste a screenshot anywhere</span>
+        <span class="hint" id="peek-hint">hold <kbd>P</kbd> or press and hold the preview · click text (or Tab to it and press Enter) to check its contrast · drop or paste a screenshot</span>
       </div>
     </div>
   </section>
@@ -60,7 +60,7 @@
   <p class="report-foot">Approximations, not a diagnostic or medical tool. The image is made on your device.</p>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="check" id="check" role="dialog" aria-label="Contrast check" hidden></div>
+<div class="check" id="check" role="dialog" aria-label="Contrast check" tabindex="-1" hidden></div>
 <footer class="foot">Approximations, not a diagnostic or medical tool. Nothing you add leaves your device.</footer>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="filters"></defs></svg>
 <script type="module" src="assets/app.js"></script>

@@ -11,7 +11,7 @@
   --tram: #0F6E63; --bus: #2E4B9E;
   --ok: #3E9B57; --late: #C8513F;          /* similar lightness: planted (red vs green only) */
   --faint: #9F9C94;                        /* 2.5:1 on the page background: planted */
-  --today: #D2683A; --usual: #3E8E8A;      /* chart series by hue only: planted */
+  --today: #D2683A; --usual: #5A9A48;      /* chart series by hue only, equal lightness (L* 56 vs 58): planted */
   --map: #ECE8DD; --street: #FFFFFF;
   font-size: 100%;
 }
@@ -128,3 +128,4 @@ html.bdl-reduced *, html.bdl-reduced *::before { animation: none !important; tra
 html.bdl-where [data-planted] { outline: 2px dashed #111; outline-offset: 3px; border-radius: 4px; position: relative; }
 html.bdl-where [data-mark]::after { content: attr(data-mark); position: absolute; top: -.7rem; right: -.7rem; z-index: 5; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: #111; color: #fff; font: 700 .72rem/1 'Manrope', sans-serif; letter-spacing: 0; }
 html.bdl-where svg[data-planted] { outline-offset: 0; }
+html.bdl-where a[data-planted] { display: inline-block; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
