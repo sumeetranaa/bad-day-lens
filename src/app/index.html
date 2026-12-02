@@ -25,18 +25,23 @@
 <main class="tool">
   <aside class="panel" id="panel" aria-label="Settings"></aside>
   <section class="stage" id="stage" aria-label="Preview">
+    <div class="situations" id="situations" role="group" aria-label="Situations"></div>
     <div class="device-slot" id="slot">
       <div class="device" id="device-frame">
         <div class="screen" id="screen">
           <iframe id="sample" title="Sample design: Ridebell, a bus and tram tracker" src="sample/index.html"></iframe>
           <img id="shot" alt="Your screenshot" hidden>
+          <div class="scroll-cue" id="scroll-cue" aria-hidden="true"></div>
           <div class="orig" aria-hidden="true"><iframe id="sample-orig" tabindex="-1" title="Original, without conditions" src="sample/index.html"></iframe><img id="shot-orig" alt="" hidden></div>
         </div>
       </div>
     </div>
     <div class="peek">
       <button type="button" class="btn quiet" id="peek" aria-pressed="false"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Show original</span></button>
-      <span class="hint" id="peek-hint">hold <kbd>P</kbd> or press and hold the preview · drop or paste a screenshot anywhere</span>
+      <div class="status">
+        <p class="active" id="active" aria-live="polite"></p>
+        <span class="hint" id="peek-hint">hold <kbd>P</kbd> or press and hold the preview · drop or paste a screenshot anywhere</span>
+      </div>
     </div>
   </section>
 </main>

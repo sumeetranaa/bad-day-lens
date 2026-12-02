@@ -5,7 +5,7 @@ import * as engine from '../engine/core.js';
 window.__bdlEngine = engine; // for tests and the curious
 import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY, LUX_MAX } from '../engine/methods.js';
 import { PLANTED, DONE_WELL } from './planted.js';
-import { SITUATIONS, DEFAULT_TILES, renderTile, trustOf, composite, descFor } from './report.js';
+import { SITUATIONS, DEFAULT_TILES, renderTile, trustOf, composite, descFor, settingsFor } from './report.js';
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -21,7 +21,7 @@ const TRUST_ICON = {
 };
 const trustChip = (key) => {
   const t = TRUST[SETTINGS[key].trust];
-  return `<span class="trust" id="trust-${key}" title="${t.label}">${TRUST_ICON[t.shape]}${t.label}</span>`;
+  return `<span class="trust${t.shape === 'half' ? ' quiet' : ''}" id="trust-${key}" title="${t.label}">${TRUST_ICON[t.shape]}<span class="t">${t.label}</span></span>`;
 };
 const cant = (key) => `<details class="cant"><summary>What this can't tell you</summary><p>${SETTINGS[key].cant}</p></details>`;
 const seg = (name, options, full = true, extra = '') => `<div class="seg${full ? ' full' : ''}${extra}" role="radiogroup">${Object.entries(options).map(([v, o]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${o.name}</label></span>`).join('')}</div>`;
@@ -41,6 +41,7 @@ const CVD = [
 
 function buildPanel() {
   $('panel').innerHTML = `
+    <p class="legend-trust">${['standard', 'approx', 'checks'].map((k) => `<span>${TRUST_ICON[TRUST[k].shape]}${TRUST[k].label}</span>`).join('')}</p>
     <section class="group" aria-labelledby="g-screen">
       <h2 id="g-screen">Screen</h2>
       <p class="why">What the display does to your design.</p>
@@ -134,7 +135,7 @@ function sync() {
   syncDay();
 
   const ct = TRUST[S.eyes.cvd === 'achromatopsia' ? 'approx' : SETTINGS.cvd.trust];
-  $('trust-cvd').innerHTML = `${TRUST_ICON[ct.shape]}${ct.label}`; $('trust-cvd').title = ct.label;
+  $('trust-cvd').innerHTML = `${TRUST_ICON[ct.shape]}<span class="t">${ct.label}</span>`; $('trust-cvd').title = ct.label; $('trust-cvd').classList.toggle('quiet', ct.shape === 'half');
   const scr = SCREENS[S.screen.preset];
   $('facts').innerHTML = `<div class="fact"><b>${Math.round(scr.peakNits * S.screen.brightness)}</b><span>nits now</span></div><div class="fact"><b>${Number.isFinite(scr.contrast) ? scr.contrast + ':1' : 'ideal'}</b><span>native contrast</span></div><div class="fact"><b>${scr.gamut < 1 ? '≈' + Math.round(scr.gamut * 100) + '%' : 'full'}</b><span>sRGB coverage</span></div>`;
   $('fact-note').textContent = scr.note;
@@ -158,13 +159,21 @@ function layout() {
   const frame = $('device-frame');
   frame.className = `device ${S.device}`;
   const scr = $('screen');
-  scr.style.width = `${dev.w}px`;
-  scr.style.height = `${dev.h}px`;
   const pad = { desktop: [28, 44], tablet: [44, 44], mobile: [24, 24] }[S.device];
-  const fw = dev.w + pad[0], fh = dev.h + pad[1];
   const stage = $('stage');
-  const availW = stage.clientWidth - 48, availH = stage.clientHeight - 48 - 48;
-  const s = Math.min(1, availW / fw, availH / fh);
+  const chrome = $('situations').offsetHeight + document.querySelector('.peek').offsetHeight + 2 * 14 + 48;
+  const availW = stage.clientWidth - 48, availH = stage.clientHeight - chrome;
+  let h = dev.h;
+  let s = Math.min(1, availW / (dev.w + pad[0]), availH / (dev.h + pad[1]));
+  if (innerWidth < 900) {
+    // narrow window: fit the width so text stays readable; the screen is cut
+    // to the stage height and scrolls inside
+    s = Math.min(1, availW / (dev.w + pad[0]));
+    h = Math.round(Math.max(200, Math.min(dev.h, availH / s - pad[1])));
+  }
+  scr.style.width = `${dev.w}px`;
+  scr.style.height = `${h}px`;
+  const fw = dev.w + pad[0], fh = h + pad[1];
   frame.style.transform = `scale(${s})`;
   previewScale = s;
   $('slot').style.width = `${fw * s}px`;
@@ -194,6 +203,8 @@ function update() {
   applyChecks();
   writeHash();
   sync();
+  syncSituations();
+  requestAnimationFrame(updateCue);
   layout();
 }
 
@@ -277,8 +288,8 @@ function syncDay() {
   const t = S.room.time;
   $('time').value = t ?? 12;
   $('day-wrap').classList.toggle('off', t == null);
-  $('time-out').textContent = t == null ? 'Drag to set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}`;
-  $('day-caption').textContent = t == null ? 'Light, brightness and warmth follow the day.' : dayAt(t).caption;
+  $('time-out').textContent = t == null ? 'Not set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}`;
+  $('day-caption').textContent = t == null ? 'Drag to let light, brightness and warmth follow a day.' : dayAt(t).caption;
   const p = ((t ?? 12) - 6) / 16; // 0..1 across the arc
   // point on the quadratic arc M10 64 Q150 -18 290 64
   const x = 10 + 280 * p, y = 64 - 164 * p * (1 - p);
@@ -359,7 +370,52 @@ function wireSample() {
   });
   // keep the original layer scrolled with the condition layer
   const orig = $('sample-orig');
-  doc.addEventListener('scroll', () => { orig.contentWindow?.scrollTo(0, $('sample').contentWindow.scrollY); }, { passive: true });
+  doc.addEventListener('scroll', () => { orig.contentWindow?.scrollTo(0, $('sample').contentWindow.scrollY); updateCue(); }, { passive: true });
+  updateCue();
+}
+
+// ------------------------------------------------------------ situations
+// The same named situations as the report, one click each.
+const QUICK = ['typical', 'noon-bus', 'budget', 'dim-evening', 'deuteranomaly', 'tired', 'hazy', 'blurry'];
+const same = (a, b) => { const x = clone(a), y = clone(b); x.room.time = y.room.time = null; return JSON.stringify(x) === JSON.stringify(y); };
+function buildSituations() {
+  $('situations').innerHTML = QUICK.map((id) => { const sit = SITUATIONS.find((s) => s.id === id); return `<button type="button" class="sit" data-id="${id}" aria-pressed="false" title="${sit.desc}">${sit.name}</button>`; }).join('');
+  $('situations').addEventListener('click', (e) => {
+    const b = e.target.closest('.sit'); if (!b) return;
+    const sit = SITUATIONS.find((s) => s.id === b.dataset.id);
+    S = normalise(settingsFor(sit, S, { fixedImage: !$('shot').hidden }));
+    update();
+  });
+}
+function activeSummary() {
+  const d = DEFAULTS, parts = [];
+  if (S.screen.preset !== d.screen.preset) parts.push(SCREENS[S.screen.preset].name);
+  if (S.screen.brightness !== 1) parts.push(`${Math.round(S.screen.brightness * 100)}% bright`);
+  if (S.room.kelvin < 6500) parts.push(`night light ${S.room.kelvin} K`);
+  if (S.room.time != null) parts.push(dayAt(S.room.time).caption.toLowerCase());
+  else if (S.room.lux > 0) parts.push(fmtLux(S.room.lux));
+  if (S.eyes.cvd !== 'typical') parts.push(`${CVD.find(([v]) => v === S.eyes.cvd)[1].toLowerCase()}${['protanomaly', 'deuteranomaly', 'tritanomaly'].includes(S.eyes.cvd) ? ' ' + S.eyes.severity.toFixed(1) : ''}`);
+  if (S.eyes.logmar > 0) parts.push(`logMAR ${S.eyes.logmar.toFixed(2)}`);
+  if (S.eyes.contrast < 1) parts.push(`${Math.round(S.eyes.contrast * 100)}% contrast sensitivity`);
+  if (S.eyes.hazy) parts.push('hazy lens');
+  const ck = { text200: 'text 200%', spacing: 'text spacing', reducedMotion: 'reduced motion', dark: 'dark mode' };
+  for (const [k, v] of Object.entries(ck)) if (S.checks[k]) parts.push(v);
+  return parts;
+}
+function syncSituations() {
+  document.querySelectorAll('.sit').forEach((b) => {
+    const sit = SITUATIONS.find((s) => s.id === b.dataset.id);
+    b.setAttribute('aria-pressed', String(same(normalise(settingsFor(sit, S, { fixedImage: !$('shot').hidden })), S)));
+  });
+  const parts = activeSummary();
+  $('active').innerHTML = parts.length
+    ? `<span class="lbl">Active</span> ${parts.join(' · ')} <button type="button" class="link" id="reset">Reset</button><button type="button" class="link" id="copy-link">Copy link</button>`
+    : `<span class="lbl">Active</span> nothing yet: a good day. <button type="button" class="link" id="copy-link">Copy link</button>`;
+}
+async function copyLink() {
+  history.replaceState(null, '', `#s=${toB64(JSON.stringify(S))}`);
+  try { await navigator.clipboard.writeText(location.href); toast('Link copied. It opens these settings (not your screenshot).'); }
+  catch { toast('Copy the address bar: it holds these settings.'); }
 }
 
 // ------------------------------------------------------------ share report
@@ -454,12 +510,21 @@ async function downloadReport() {
   downloadBlob(await new Promise((r) => c.toBlob(r, 'image/png')));
 }
 
+// "Scroll for more" until the visitor scrolls the preview (scroll bars are hidden)
+function updateCue() {
+  let more;
+  if ($('shot').hidden) { const w = $('sample').contentWindow; const d = w?.document?.documentElement; more = d && w.scrollY < 40 && d.scrollHeight > w.innerHeight + 40; }
+  else { const sc = $('screen'); more = sc.scrollTop < 40 && sc.scrollHeight > sc.clientHeight + 40; }
+  $('scroll-cue').classList.toggle('show', !!more);
+}
+
 // ------------------------------------------------------------ boot
 buildPanel();
+buildSituations();
 $('sample').addEventListener('load', () => { applyChecks(); wireSample(); });
 $('sample-orig').addEventListener('load', applyChecks);
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#check')) $('check').hidden = true; });
-const fromHash = readHash(); if (fromHash) S = fromHash;
+const fromHash = readHash(); if (fromHash) S = fromHash; else if (innerWidth < 700) S.device = 'mobile';
 window.addEventListener('resize', layout);
 $('peek').addEventListener('click', () => setPeek(!peeking));
 window.addEventListener('keydown', (e) => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setPeek(true); });
@@ -468,6 +533,11 @@ $('upload').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) loadImage(e.target.files[0]); e.target.value = ''; });
 $('remove').addEventListener('click', removeImage);
 $('share').addEventListener('click', openReport);
+$('screen').addEventListener('scroll', updateCue, { passive: true });
+$('active').addEventListener('click', (e) => {
+  if (e.target.id === 'reset') { S = normalise({ device: S.device }); update(); }
+  if (e.target.id === 'copy-link') copyLink();
+});
 $('report-close').addEventListener('click', () => $('report').close());
 $('report').addEventListener('close', closeReport);
 $('report-copy').addEventListener('click', copyReport);

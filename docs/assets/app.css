@@ -218,3 +218,40 @@ body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
   #report-close { position: absolute; top: 16px; right: 16px; }
   .report-actions { margin-right: -48px; }
 }
+
+/* ---------------------------------------------------------------- review 1: situations, status, legend, cues */
+.situations { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; }
+.sit { height: 30px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line-2); background: #fff; font-size: 12.5px; font-weight: 540; color: var(--ink-2); white-space: nowrap; transition: background-color .15s var(--ease), color .15s var(--ease); }
+.sit:hover { color: var(--ink); background: var(--well); }
+.sit[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.peek { align-items: flex-start; max-width: min(100%, 900px); }
+.status { display: grid; gap: 3px; min-width: 0; }
+.active { margin: 0; font-size: 12.5px; color: var(--ink); line-height: 1.5; }
+.active .lbl { font-size: 10.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-right: 4px; }
+.link { border: 0; background: none; padding: 0; margin-left: 10px; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.link:hover { text-decoration-thickness: 2px; }
+.legend-trust { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 12px 0 0; font-size: 11px; color: var(--ink-2); }
+.legend-trust span { display: inline-flex; align-items: center; gap: 4px; }
+.legend-trust svg { width: 10px; height: 10px; }
+.trust.quiet { padding: 3px; border-color: transparent; }
+.trust.quiet .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.panel > .readout::before { content: ''; position: absolute; left: 0; right: 0; top: -20px; height: 20px; background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
+.day.off .arc g { opacity: 0; }
+.day.off input { opacity: .5; }
+.day.off input:hover, .day.off input:focus-visible { opacity: 1; }
+.scroll-cue { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 64px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.9)); font-size: 12px; font-weight: 600; color: var(--ink-2); pointer-events: none; opacity: 0; transition: opacity .2s var(--ease); }
+.scroll-cue.show { opacity: 1; }
+.device.desktop .scroll-cue { font-size: 13px; }
+.device.mobile .scroll-cue { border-radius: 0 0 36px 36px; }
+.screen.peeking .scroll-cue { opacity: 0; }
+@media (max-width: 900px) {
+  .stage { position: sticky; top: 0; height: 58vh; min-height: 0; padding: 12px; gap: 8px; }
+  .situations { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; width: 100%; padding-bottom: 2px; }
+  .hint { display: none; }
+  .peek .btn span { white-space: nowrap; }
+}
+.day-row output { white-space: nowrap; }
+.scroll-cue { height: 48px; padding-bottom: 10px; }
+.scroll-cue::after { content: ''; }
+.scroll-cue { color: transparent; }
+.scroll-cue::before { content: 'Scroll for more ↓'; color: var(--ink-2); background: #fff; border: 1px solid var(--line-2); border-radius: 99px; padding: 4px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
