@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridebell — Harbour Street</title>
+<link rel="stylesheet" href="sample.css">
+</head>
+<body>
+<!-- Ridebell is a fictional brand made for Bad Day Lens. Elements marked
+     data-planted carry a deliberate weakness ("Show me where" outlines them). -->
+<header class="top">
+  <a class="brand" href="#" aria-label="Ridebell home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="var(--brand)"/><path d="M10 21h12M12.5 21v-6a3.5 3.5 0 0 1 7 0v6M16 9.5v2" stroke="var(--brand-ink)" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="16" cy="24" r="1.6" fill="var(--brand-ink)"/></svg>
+    <span>Ridebell</span>
+  </a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#" aria-current="page">Stops</a><a href="#">Journeys</a><a href="#">Card</a>
+  </nav>
+  <span class="me" aria-label="Signed in as Asha N.">AN</span>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div class="stop">
+      <p class="eyebrow"><span class="live" aria-hidden="true"></span> Live departures</p>
+      <h1>Harbour Street</h1>
+      <p class="stop-meta">Stop 14 · towards Old Town and Northgate</p>
+      <p class="updated" data-planted="faint-text">Updated 2 min ago</p>
+    </div>
+    <svg class="map" viewBox="0 0 320 150" aria-label="Route map around Harbour Street" role="img">
+      <rect width="320" height="150" rx="14" fill="var(--map)"/>
+      <path d="M0 108h320M70 0v150M210 0v150M0 40h320" stroke="var(--street)" stroke-width="9"/>
+      <path d="M-5 128C60 120 90 70 140 70s90 40 185 22" stroke="var(--tram)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M20 -5C40 40 100 50 140 70s60 40 80 85" stroke="var(--bus)" stroke-width="5" fill="none" stroke-dasharray="1 9" stroke-linecap="round"/>
+      <circle cx="140" cy="70" r="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>
+      <circle cx="140" cy="70" r="3.5" fill="var(--ink)"/>
+      <text x="156" y="62" class="map-label">Harbour St</text>
+    </svg>
+  </section>
+
+  <div class="grid">
+    <section class="card departures" aria-labelledby="dep-h">
+      <div class="card-head">
+        <h2 id="dep-h">Next departures</h2>
+        <button class="btn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Plan a journey</button>
+      </div>
+      <ol class="rows">
+        <li>
+          <span class="badge tram" aria-label="Tram T4">T4</span>
+          <span class="dest"><b>Old Town</b><span>Platform A · low floor</span></span>
+          <span class="chip ok" data-planted="chips">On time</span>
+          <span class="when"><b>3</b> min</span>
+        </li>
+        <li>
+          <span class="badge bus" aria-label="Bus 21">21</span>
+          <span class="dest"><b>Northgate Hospital</b><span>Bay 2 · via Mill Lane</span></span>
+          <span class="chip late" data-planted="chips">Delayed</span>
+          <span class="when"><b>8</b> min</span>
+        </li>
+        <li>
+          <span class="badge tram" aria-label="Tram T2">T2</span>
+          <span class="dest"><b>Seafront Loop</b><span>Platform B</span></span>
+          <span class="chip ok" data-planted="chips">On time</span>
+          <span class="when"><b>11</b> min</span>
+        </li>
+        <li>
+          <span class="badge bus" aria-label="Bus 7">7</span>
+          <span class="dest"><b>University</b><span>Bay 1 · last bus 23:40</span></span>
+          <span class="chip late" data-planted="chips">Delayed</span>
+          <span class="when"><b>19</b> min</span>
+        </li>
+      </ol>
+      <p class="note">Track work on line T6 this weekend. Replacement buses run every 12 minutes — see <a href="#" class="quiet-link" data-planted="link">service changes</a> before you travel.</p>
+    </section>
+
+    <section class="card crowd" aria-labelledby="crowd-h">
+      <h2 id="crowd-h">How busy is T4?</h2>
+      <svg class="chart" viewBox="0 0 300 140" role="img" aria-label="Crowding by hour: today compared with usual" data-planted="chart">
+        <g class="axis"><path d="M24 116h270"/></g>
+        <g class="today"></g><g class="usual"></g>
+      </svg>
+      <p class="legend" data-planted="chart"><span class="dot today"></span>Today <span class="dot usual"></span>Usually</p>
+    </section>
+
+    <section class="card wallet" aria-labelledby="card-h">
+      <h2 id="card-h">Travel card</h2>
+      <p class="balance" data-planted="colour-error">₹42.50</p>
+      <p class="sub">Top up before your next ride.</p>
+      <button class="btn primary" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Add money</button>
+      <p class="fine" data-planted="thin-text">Fares are capped at ₹60 a day across buses and trams. Transfers within 45 minutes are free. Concession fares apply to students and people over 60 with a registered card. Refunds for unused passes take up to five working days.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+  // Crowding chart (drawn in code). "Today" and "Usually" differ only by hue: a planted issue.
+  const hours = ['6', '8', '10', '12', '14', '16', '18', '20'];
+  const today = [22, 78, 54, 40, 46, 70, 92, 38], usual = [18, 64, 48, 42, 40, 62, 74, 30];
+  const ns = 'http://www.w3.org/2000/svg';
+  const chart = document.querySelector('.chart');
+  hours.forEach((h, i) => {
+    const x = 34 + i * 33;
+    for (const [cls, v, dx] of [['today', today[i], 0], ['usual', usual[i], 12]]) {
+      const r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', x + dx); r.setAttribute('width', 10); r.setAttribute('rx', 2);
+      r.setAttribute('y', 116 - v); r.setAttribute('height', v);
+      chart.querySelector('.' + cls).appendChild(r);
+    }
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', x + 11); t.setAttribute('y', 132); t.setAttribute('text-anchor', 'middle'); t.textContent = h;
+    chart.appendChild(t);
+  });
+</script>
+</body>
+</html>

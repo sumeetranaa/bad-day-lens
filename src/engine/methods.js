@@ -1,0 +1,116 @@
+// The single source of truth for every model, constant and trust label.
+// The interface reads trust labels from here; METHODS.md is generated from it.
+// A constant is either sourced (with a reference) or marked as an author's
+// assumption. Nothing in the interface may claim more than this file says.
+
+export const TRUST = {
+  standard: { label: 'Standard model', short: 'Standard', shape: 'circle' },
+  approx: { label: 'Approximation', short: 'Approximation', shape: 'half' },
+  checks: { label: 'Checks only', short: 'Checks only', shape: 'square' },
+};
+
+export const SOURCES = {
+  machado2009: 'Machado, Oliveira & Fernandes (2009). A physiologically-based model for simulation of color vision deficiency. IEEE TVCG 15(6), 1291–1298. Table values via colour-science 0.4.7.',
+  vienot1999: 'Viénot, Brettel & Mollon (1999). Digital video colourmaps for checking the legibility of displays by dichromats. Color Research & Application 24(4), 243–252.',
+  brettel1997: 'Brettel, Viénot & Mollon (1997). Computerized simulation of color appearance for dichromats. JOSA A 14(10), 2647–2655.',
+  srgb: 'IEC 61966-2-1:1999, sRGB transfer function and Rec. 709 luminance coefficients.',
+  wcag: 'W3C WCAG 2.2: relative luminance, contrast ratio, success criteria 1.4.4 and 1.4.12.',
+  brief: "Sumeet Rana's research brief (Dec 2026), summarising published reviews and measurements; individual reviewer measurements not re-checked from this sandbox.",
+  xiongLegge2021: 'Xiong & Legge (2021), on digital blur as a stand-in for optical blur in low vision, valid up to roughly logMAR 1.5–2.0 (per the brief).',
+  statcounter: 'StatCounter Global Stats, India, 2026 screen resolutions (per the brief).',
+  assumption: "Author's assumption.",
+};
+
+// Settings shown in the panel, in the order light travels.
+export const SETTINGS = {
+  screen: {
+    trust: 'approx',
+    model: 'Peak luminance, native contrast (black level = peak ÷ contrast), white-point gain and a gamut pull towards grey, applied in linear light.',
+    cant: "Your own screen shows this. It can lift blacks and cut contrast, but it can't get brighter than your display, and gamut coverage is an area overlap, not a saturation percentage.",
+  },
+  room: {
+    trust: 'approx',
+    model: 'Ambient contrast ratio: reflected luminance E·ρ/π is added as a neutral veil, then white is re-normalised.',
+    cant: "Ignores pupil adaptation and glare sources in your view. Reflectance values are assumptions.",
+  },
+  cvd: {
+    trust: 'standard',
+    model: 'Machado (2009) for anomalous trichromacy with severity; Viénot (1999) for protanopia and deuteranopia; Brettel (1997) for tritanopia; achromatopsia as luminance only. All in linear light.',
+    cant: "People vary. A simulation shows a typical case, not what any one person sees.",
+  },
+  sharpness: {
+    trust: 'approx',
+    model: 'Gaussian blur sized from the acuity, the device\'s pixels per degree and the viewing distance.',
+    cant: "Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The acuity-to-blur constant is not yet verified against the source.",
+  },
+  contrastSens: {
+    trust: 'approx',
+    model: 'Contrast scaled towards mid-grey in linear light.',
+    cant: "Real contrast-sensitivity loss depends on detail size. This is a single, global reduction.",
+  },
+  hazy: {
+    trust: 'approx',
+    model: 'Blur, contrast loss and a slight yellowing together.',
+    cant: "Cataract-like haze varies a great deal from person to person. Veiling glare is not modelled yet.",
+  },
+  checks: {
+    trust: 'checks',
+    model: "Real CSS rules applied to the sample's own styles.",
+    cant: "These work on the sample only, not on screenshots.",
+  },
+};
+
+// Screen presets. Values from the brief's sources; the reference screen is
+// an assumption that stands for "no degradation".
+export const SCREENS = {
+  reference: {
+    name: 'Reference screen', trust: 'approx',
+    peakNits: 300, contrast: Infinity, whiteK: 6500, gamut: 1,
+    sources: { peakNits: 'assumption', contrast: 'assumption', whiteK: 'srgb' },
+    note: 'No degradation: an idealised display.',
+  },
+  budget: {
+    name: 'Budget laptop', trust: 'approx',
+    peakNits: 262, contrast: 350, whiteK: 6500, gamut: 0.5,
+    sources: { peakNits: 'brief', contrast: 'brief', gamut: 'brief' },
+    note: '1366 × 768 TN class, e.g. a reviewer-measured 15.6" panel: 262 nits, 350:1, about 50% sRGB coverage.',
+  },
+};
+
+// Room light presets (lux). Ranges from the brief; indoor and dark are assumptions.
+export const ROOMS = {
+  asis: { name: 'As you are', lux: 0, source: 'assumption', note: 'No light added: your own room is already doing this.' },
+  dark: { name: 'Dark room', lux: 1, source: 'assumption' },
+  indoor: { name: 'Indoor', lux: 300, source: 'assumption' },
+  overcast: { name: 'Overcast', lux: 2000, source: 'brief' }, // 1,000–4,000
+  daylight: { name: 'Daylight', lux: 20000, source: 'brief' }, // 8,000–30,000
+  sun: { name: 'Direct sun', lux: 100000, source: 'brief' }, // 80,000–200,000
+};
+
+// Diffuse reflectance of the screen surface (fraction). Assumptions.
+export const SURFACES = {
+  glossy: { name: 'Glossy', rho: 0.04, source: 'assumption' },
+  matte: { name: 'Matte', rho: 0.02, source: 'assumption' },
+};
+
+// Devices: viewport in CSS px; pixels per inch in CSS px and viewing distance
+// are author's assumptions (used for pixels per degree).
+export const DEVICES = {
+  desktop: { name: 'Desktop', w: 1366, h: 768, cssPpi: 100, distanceCm: 55, source: 'statcounter' },
+  tablet: { name: 'Tablet', w: 820, h: 1180, cssPpi: 132, distanceCm: 40, source: 'assumption', note: 'Tablet size by convention, not researched.' },
+  mobile: { name: 'Mobile', w: 360, h: 800, cssPpi: 140, distanceCm: 32, source: 'statcounter' },
+};
+
+// Sharpness presets (logMAR). Snellen 20/x → logMAR = log10(x / 20).
+export const ACUITY = {
+  typical: { name: 'Typical', logmar: 0 },
+  '20/40': { name: '20/40', logmar: Math.log10(2) },
+  '20/80': { name: '20/80', logmar: Math.log10(4) },
+  '20/200': { name: '20/200', logmar: 1 },
+};
+export const LOGMAR_MAX = 1.5;
+
+// Blur model constant: Gaussian sigma (arcmin) per arcmin of minimum angle of
+// resolution beyond 1. UNVERIFIED author's assumption until checked against
+// Xiong & Legge (2021).
+export const BLUR_K = 0.5;

@@ -1,0 +1,125 @@
+/* Ridebell — sample design for Bad Day Lens (fictional brand).
+   Supports the CHECKS group through its own CSS:
+   .bdl-text200 (text at 200%), .bdl-spacing (WCAG 1.4.12),
+   .bdl-dark (dark mode), .bdl-reduced (reduced motion). */
+
+@font-face { font-family: 'Manrope'; src: url(../assets/fonts/manrope-wght.woff2) format('woff2'); font-weight: 200 800; }
+
+:root {
+  --bg: #F6F4EE; --surface: #FFFFFF; --ink: #1D1B16; --ink-2: #5A564C; --line: #E7E3D8;
+  --brand: #F2B705; --brand-ink: #1D1B16;
+  --tram: #0F6E63; --bus: #2E4B9E;
+  --ok: #3E9B57; --late: #C8513F;          /* similar lightness: planted (red vs green only) */
+  --faint: #A9A69E;                        /* ~2.5:1 on white: planted */
+  --today: #D2683A; --usual: #3E8E8A;      /* chart series by hue only: planted */
+  --map: #ECE8DD; --street: #FFFFFF;
+  font-size: 100%;
+}
+html.bdl-dark {
+  --bg: #15140F; --surface: #201F19; --ink: #F3EFE4; --ink-2: #B6B0A1; --line: #34322A;
+  --map: #2A2821; --street: #3A372E; --faint: #6F6B60;
+}
+@media (prefers-color-scheme: dark) { html.bdl-auto-dark { color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Manrope', system-ui, sans-serif; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+h1, h2 { margin: 0; letter-spacing: -0.02em; }
+p { margin: 0; }
+
+/* header */
+.top { display: flex; align-items: center; gap: 2rem; padding: 1rem 2.5rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+.brand svg { width: 2rem; height: 2rem; }
+.tabs { display: flex; gap: .3rem; flex: 1; }
+.tabs a { padding: .45rem .9rem; border-radius: 99rem; text-decoration: none; font-weight: 600; font-size: .95rem; color: var(--ink-2); }
+.tabs a[aria-current] { background: var(--ink); color: var(--surface); }
+.me { width: 2.3rem; height: 2.3rem; border-radius: 50%; display: grid; place-items: center; background: var(--map); font-weight: 700; font-size: .85rem; }
+
+/* hero */
+.page { max-width: 80rem; margin: 0 auto; padding: 2rem 2.5rem 3rem; }
+.hero { display: flex; justify-content: space-between; align-items: center; gap: 2rem; margin-bottom: 1.75rem; }
+.eyebrow { display: flex; align-items: center; gap: .5rem; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--tram); }
+.live { width: .55rem; height: .55rem; border-radius: 50%; background: var(--tram); animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; transform: scale(.8); } }
+h1 { font-size: 2.6rem; font-weight: 800; margin: .3rem 0 .2rem; line-height: 1.1; }
+.stop-meta { color: var(--ink-2); font-size: 1.05rem; }
+.updated { color: var(--faint); font-size: .85rem; margin-top: .5rem; }
+.map { width: 20rem; max-width: 40%; flex: none; }
+.map-label { font: 700 12px 'Manrope', sans-serif; fill: var(--ink); }
+
+/* cards */
+.grid { display: grid; grid-template-columns: 1.6fr 1fr; grid-template-areas: 'dep crowd' 'dep wallet'; gap: 1.25rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.1rem; padding: 1.5rem; }
+.departures { grid-area: dep; }
+.crowd { grid-area: crowd; }
+.wallet { grid-area: wallet; }
+.card h2 { font-size: 1.15rem; font-weight: 750; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .75rem; }
+
+.btn { display: inline-flex; align-items: center; gap: .45rem; padding: .6rem 1rem; border-radius: .7rem; border: 1.5px solid var(--ink); background: transparent; font: 700 .9rem 'Manrope', sans-serif; color: var(--ink); cursor: pointer; }
+.btn svg { width: 1.1rem; height: 1.1rem; }
+.btn.primary { background: var(--ink); color: var(--surface); margin-top: 1rem; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: grid; grid-template-columns: 3rem 1fr auto 5.5rem; align-items: center; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+.badge { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; font-weight: 800; font-size: .95rem; color: #fff; }
+.badge.tram { background: var(--tram); border-radius: .6rem; }          /* shape + label: done well */
+.badge.bus { background: var(--bus); border-radius: 50%; }
+.dest { display: grid; }
+.dest b { font-size: 1.08rem; }
+.dest span { color: var(--ink-2); font-size: .9rem; }
+.chip { padding: .3rem .7rem; border-radius: 99rem; font-size: .8rem; font-weight: 700; color: #fff; }
+.chip.ok { background: var(--ok); }
+.chip.late { background: var(--late); }
+.when { text-align: right; font-size: .95rem; color: var(--ink-2); }
+.when b { font-size: 1.9rem; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.note { margin-top: 1rem; padding: .9rem 1rem; border-radius: .8rem; background: var(--map); font-size: .95rem; }
+.quiet-link { color: var(--tram); text-decoration: none; font-weight: 600; }
+
+.chart { width: 100%; height: auto; display: block; margin-top: .5rem; }
+.chart .axis path { stroke: var(--line); stroke-width: 1.5; }
+.chart .today rect { fill: var(--today); }
+.chart .usual rect { fill: var(--usual); }
+.chart text { font: 600 10px 'Manrope', sans-serif; fill: var(--ink-2); }
+.legend { display: flex; align-items: center; gap: .45rem; font-size: .85rem; color: var(--ink-2); margin-top: .5rem; }
+.dot { width: .65rem; height: .65rem; border-radius: 2px; display: inline-block; }
+.dot.today { background: var(--today); }
+.dot.usual { background: var(--usual); margin-left: .8rem; }
+
+.balance { font-size: 2.2rem; font-weight: 800; color: var(--late); margin: .4rem 0 .1rem; font-variant-numeric: tabular-nums; }
+.sub { color: var(--ink-2); }
+.fine { margin-top: 1.1rem; font-size: .7rem; font-weight: 300; color: var(--ink-2); line-height: 1.35; }
+
+/* responsive: 820 (tablet), 393 and 320 (phones) */
+@media (max-width: 960px) {
+  .grid { grid-template-columns: 1fr 1fr; grid-template-areas: 'dep dep' 'crowd wallet'; }
+  .top { padding: 1rem 1.5rem; gap: 1rem; }
+  .page { padding: 1.5rem; }
+}
+@media (max-width: 600px) {
+  .grid { grid-template-columns: 1fr; grid-template-areas: 'dep' 'crowd' 'wallet'; }
+  .hero { flex-direction: column; align-items: stretch; }
+  .map { max-width: 100%; width: 100%; }
+  .tabs { display: none; }
+  h1 { font-size: 2rem; }
+  .rows li { grid-template-columns: 2.6rem 1fr auto; gap: .75rem; }
+  .rows .chip { grid-column: 2; justify-self: start; grid-row: 2; }
+  .rows .when { grid-column: 3; grid-row: 1 / span 2; }
+  .card-head { flex-wrap: wrap; }
+  .page { padding: 1rem; }
+  .card { padding: 1.1rem; }
+}
+@media (max-width: 360px) {
+  .top { padding: .8rem 1rem; }
+  .when b { font-size: 1.5rem; }
+  .rows li { grid-template-columns: 2.4rem 1fr auto; }
+}
+
+/* CHECKS — real rules the sample supports */
+html.bdl-text200 { font-size: 200%; }
+html.bdl-text200 .rows li { grid-template-columns: 3rem 1fr; }
+html.bdl-text200 .rows .chip, html.bdl-text200 .rows .when { grid-column: 2; justify-self: start; text-align: left; }
+html.bdl-spacing * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+html.bdl-spacing p { margin-bottom: 2em !important; }
+html.bdl-reduced *, html.bdl-reduced *::before { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .live { animation: none; } }
