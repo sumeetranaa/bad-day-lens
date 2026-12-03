@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 168">
+<!-- Sprigwell sample chart. "You" (green) and "Benchmark" (brown) differ only by hue: a planted issue. -->
+<g stroke="#26322C" stroke-width="1" stroke-dasharray="3 5" fill="none"><path d="M10 135.7H580"/><path d="M10 74.8H580"/><path d="M10 14H580"/></g>
+<path d="M10 135.7L61.8 123.5L113.6 129.6L165.5 105.2L217.3 111.3L269.1 87L320.9 93.1L372.7 68.8L424.5 74.8L476.4 56.6L528.2 38.3L580 23.7L580 160L10 160Z" fill="#1B2C22"/>
+<path d="M10 135.7L61.8 129.6L113.6 120.5L165.5 123.5L217.3 111.3L269.1 108.3L320.9 99.2L372.7 102.2L424.5 90L476.4 87L528.2 77.9L580 73.6" fill="none" stroke="#B8703F" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10 135.7L61.8 123.5L113.6 129.6L165.5 105.2L217.3 111.3L269.1 87L320.9 93.1L372.7 68.8L424.5 74.8L476.4 56.6L528.2 38.3L580 23.7" fill="none" stroke="#2F8C57" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="580" cy="23.7" r="5" fill="#2F8C57" stroke="#161E1A" stroke-width="3"/>
+</svg>

@@ -12,6 +12,7 @@ await build({ entryPoints: ['src/app/main.js'], bundle: true, format: 'esm', tar
 cpSync('src/app/app.css', 'docs/assets/app.css');
 cpSync('src/sample/index.html', 'docs/sample/index.html');
 cpSync('src/sample/sample.css', 'docs/sample/sample.css');
+for (const f of ['chart.svg', 'chart-dark.svg']) cpSync(`src/sample/${f}`, `docs/sample/${f}`);
 // version-stamp asset URLs so browsers never keep a stale copy
 const hash = createHash('sha256').update(readFileSync('docs/assets/app.js')).update(readFileSync('docs/assets/app.css')).digest('hex').slice(0, 10);
 const page = readFileSync('src/app/index.html', 'utf8').replace('assets/app.css', `assets/app.css?v=${hash}`).replace('assets/app.js', `assets/app.js?v=${hash}`);

@@ -38,32 +38,40 @@ Three labels, each with its own shape so they never depend on colour:
 Rendered as small grey pills: shape + word. The label text is read from
 METHODS data, not typed twice.
 
-## Sample design: Ridebell, a neighbourhood bus and tram tracker
+## Sample design: Sprigwell, an investing dashboard
 
-Fictional brand Ridebell, fictional city Marrow Bay. Chosen because:
-- it is a screen people really do read outdoors in sun, on a moving bus, on a
-  cheap phone: the exact situations Bad Day Lens simulates ("noon, on a bus");
-- transit apps lean on red/green status and colour-coded lines, so the planted
-  issues arise naturally rather than looking like a strawman;
-- it has real content (times, stops, crowding, fares), so copy can be genuine.
+Replaced Ridebell (a bus and tram tracker) on 3 Dec 2026 at Sumeet's request: he
+wanted a modern, high-value product as the sample, in the style of current
+fintech dashboards. Sprigwell is fictional; the design is original.
 
-Screen: next departures from a stop, a crowding chart, service alerts,
-travel-card balance and fare notes. Responsive at 1366, 820, 393 and 320 CSS px.
+Why it works as a sample:
+- money screens are read everywhere, on cheap phones and in bright light, and
+  their meaning leans on green and red, so the planted issues arise naturally;
+- a polished design shows that good-looking products still fail on a bad day;
+- it has real content (balances, SIPs, funds, transfers), so copy can be genuine.
+
+Screen: sidebar, greeting, total balance, quick actions, a "Money on its way"
+tracker, account card with cash for the next SIP, holdings, a portfolio chart
+against a benchmark, recent activity and a safety card. Responsive: sidebar at
+desktop, an icon rail at tablet (820), one column with a bottom tab bar on
+phones (393, 360). The chart is a fixed SVG image (light and dark versions) so
+renders are repeatable.
 
 ### Planted issues (what "Show me where" will outline)
 
-1. Status chips "On time" / "Delayed" that differ only by green vs red.
-2. Light grey helper text near 2.5:1 ("Updated 2 min ago").
-3. Crowding chart: "Today" vs "Usually" series that differ only by hue.
-4. Error by colour only: a low-balance warning shown only as red text colour.
-5. A block of thin small text: the fare notes.
-6. An in-text link distinguished only by colour ("service changes").
+1. Status chips "Completed" / "Failed" that differ only by green vs red.
+2. Faint grey helper text, 2.5:1 ("Prices updated 2 min ago").
+3. Portfolio chart: "You" vs "Benchmark" lines that differ only by hue.
+4. Warning by colour only: cash below the next SIP shown only as a red amount.
+5. Thin small text: the fund disclaimer (11 px, weight 300).
+6. An in-text link distinguished only by colour ("fund documents").
 
 ### Done well, on purpose (so the contrast teaches)
 
-- Departure times: large, high contrast, tabular figures.
-- Route badges carry the route number and a distinct shape, not only colour.
-- Primary button with icon + label, strong contrast.
+- Balances: large, high contrast, tabular figures.
+- Gains and losses carry an arrow and a sign, not only colour.
+- Fund icons carry a letter and a distinct shape.
+- Actions and navigation pair an icon with a label.
 
 ## Devices (from the brief's StatCounter India 2026 data)
 

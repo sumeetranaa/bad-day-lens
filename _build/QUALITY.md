@@ -8,7 +8,7 @@
 - **G5** Every control keyboard-operable with a visible focus ring; axe-core on the tool's own interface: zero serious or critical issues; sample findings match the planted list exactly.
 - **G6** No horizontal scroll of the tool at 1440, 1920 and 390 widths.
 - **G7** Every control changes the output (before/after pixel difference above a set threshold), for both the sample and an uploaded image.
-- **G8** Determinism: same settings and image give identical bytes twice; a permalink restores the exact view.
+- **G8** Determinism: same settings and image give identical bytes twice on the same page; an older settings link restores the exact settings in a fresh page (pixels within 4/255, see STATE round 13); the address stays plain.
 - **G9** Accuracy tests (brief section 5) all pass, output saved.
 - **G10** METHODS.md complete: every constant sourced or labelled "author's assumption"; every trust label in the interface matches it; nothing fabricated in copy or README; LICENSES.md lists third-party items.
 - **G11** No real brand marks, real faces or copyrighted artwork; interface text contains none of the banned phrases.

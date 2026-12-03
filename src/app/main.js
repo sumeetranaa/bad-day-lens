@@ -478,7 +478,7 @@ function wireSample() {
   // keyboard route to click-to-check: text in the sample becomes focusable here
   // (in the tool only); Enter or Space on it runs the check
   // One tab stop for all of them (roving tabindex): arrow keys move between texts.
-  const texts = [...doc.querySelectorAll('h1, .stop-meta, .updated, h2, .dest b, .dest span, .chip, .when, .note, .legend, .balance, .sub, .fine')];
+  const texts = [...doc.querySelectorAll('.hi, h1, .updated, h2, .big, .gain, .steps b, .steps span:not(.live), .acc-label, .acc-val, .acc-gain, .cash span, .cash b, .next span, .next b, .fund b, .fund .meta, .chip, .amt b, .up, .down, .sum, .perf-val, .legend, .safe-sub, .fine, .badges li')];
   texts.forEach((n, i) => { n.tabIndex = i === 0 ? 0 : -1; n.dataset.bdlText = i; });
   doc.addEventListener('keydown', (e) => {
     const i = e.target?.dataset?.bdlText;
@@ -582,7 +582,7 @@ async function openReport() {
     report.rows = result.rows;
     report.canvas = drawReport({
       rows: result.rows, device: S.device, distanceCm: dev.distanceCm, thumb,
-      source: shot ? 'Your screenshot' : 'The Ridebell sample',
+      source: shot ? 'Your screenshot' : 'The Sprigwell sample',
       checksNote: shot ? 'Colours in a screenshot are estimated from its main colours, with the most common taken as the background and the smallest text assumed to be 12 px.' : '',
     });
     report.canvas.setAttribute('role', 'img');

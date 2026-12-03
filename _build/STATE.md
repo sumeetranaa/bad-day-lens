@@ -76,7 +76,13 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 - Filter row: Clear all moved out of the scrolling list (#reset sits between the pills and Show original, always visible with 2+ filters); vertical mouse wheel over the pills scrolls them sideways; edge fades both sides.
 
 ## Case study (3 Dec 2026)
-- `_build/Bad-Day-Lens-Case-Study.pdf` (21 pages): idea, personas, sample, models, accuracy, features, six reviews, the redesign rounds, Spectrum, report, gates, lessons, roles and limits. Source HTML was built from the build log, spec, reviews and pass screenshots.
+- `_build/Bad-Day-Lens-Case-Study.pdf` (24 pages since round 13: adds the Sprigwell sample): idea, personas, sample, models, accuracy, features, six reviews, the redesign rounds, Spectrum, report, gates, lessons, roles and limits. Source HTML was built from the build log, spec, reviews and pass screenshots.
 
 ## Round 12 (pass r12-01, all gates + accuracy pass)
 - Sumeet asked for a plain address: settings are no longer written to the URL. An older link with #s= still opens with its settings, then the address is cleaned. G8 now checks the address stays plain and that an old link restores exactly and gets cleaned. README "Share a link" removed.
+
+## Round 13: new sample, Sprigwell (pass r13-01, all gates + accuracy + properties + robustness pass)
+- Sumeet asked for a modern, high-value sample instead of Ridebell. Sprigwell is a fictional investing dashboard (src/sample/), responsive at desktop, tablet (icon rail) and phone (bottom tab bar). The six planted issues are kept, re-themed (planted.js); click-to-check selectors updated in main.js.
+- Colours tuned so axe flags exactly the planted contrast issues: brand #187A45 (white on it 5.4:1), faint text #979E99 (2.5:1), cash amount large and bold (3:1 rule). A <main> landmark added.
+- The chart is a fixed SVG image (chart.svg, chart-dark.svg; copied by build.mjs; serve.cjs now serves .svg as image/svg+xml).
+- G8: screenshots freeze the sample's CSS animation (the pulsing dot). Same-page renders still match exactly; a freshly opened page may round the eye filters 1–4/255 differently where chart lines cross, so that one comparison allows 4/255 (recorded in gates.json). Settings must still match exactly.

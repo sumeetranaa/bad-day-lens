@@ -88,3 +88,8 @@ Shell, Ridebell sample, engine core; still at 1440×900 with Budget laptop + Day
 
 ## r7 — second redesign round
 Info pop-ups replace inline notes; section subheadings kept; trust legend kept; filter pills + Show original/or hold P in one row above the preview; Copy link removed; readout meter; report as PDF via a small built-in PDF writer. Pass r7-01: G1–G14 (G13 N/A), report, media, G9 accuracy all PASS; properties and robustness PASS.
+
+## Round 13: a new sample (pass r13-01)
+Sumeet: the Ridebell sample "looks very old school"; he asked for a modern, realistic dashboard like current fintech products, for desktop, tablet and mobile. Draft pictures were shown first; he approved.
+- Sprigwell, a fictional investing dashboard, replaces Ridebell. Same six planted weaknesses, now as a real fintech product would ship them.
+- Found while testing: the old test server sent .svg with the wrong type (the chart was missing in tests, so a gate passed for the wrong reason, caught by looking at the README screenshot); fixed. A pulsing dot and the eye filters' 8-bit rounding on diagonal lines made fresh-page pixels differ by up to 4/255; the determinism gate now freezes animations and allows 4/255 only for the fresh-page comparison.

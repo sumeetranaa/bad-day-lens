@@ -6,7 +6,20 @@ Bad Day Lens shows a design the way it might arrive on a worse day than the one 
 
 **Live:** https://sumeetranaa.github.io/bad-day-lens/
 
-![The tool: settings on the left, the Ridebell sample in a desktop frame on the right](media/tool.png)
+![The tool: settings on the left, the Sprigwell sample dashboard in a desktop frame on the right](media/tool.png)
+
+## The sample design
+
+Until you add your own screenshot, the preview shows **Sprigwell**, a fictional investing dashboard (balance, quick actions, a payment tracker, holdings, a portfolio chart and recent activity), responsive across desktop, tablet and mobile. It is a modern, polished design with six weaknesses built in on purpose, the kind real products ship with:
+
+1. "Completed" and "Failed" status chips that differ only by green and red.
+2. Faint grey helper text ("Prices updated 2 min ago"), about 2.5 : 1.
+3. A portfolio chart whose "You" and "Benchmark" lines differ only by colour.
+4. Cash too low for the next SIP, shown only by a red number.
+5. A thin, tiny fund disclaimer.
+6. A link ("fund documents") marked only by colour.
+
+**Show me where** outlines them. Some things are done well on purpose so the contrast teaches: big, high-contrast balances, gains and losses with an arrow and a sign, fund icons with a letter and a shape, and actions with an icon and a label.
 
 ## What it does
 
@@ -34,7 +47,7 @@ Other things you can do:
 - **Learn what a setting does.** Each section card has one info icon in its top-right corner. It explains the section and every setting and type in it, and how each changes your design.
 - **Get a report.** A checklist of every kind of setting (screens, room light, seven types of colour vision, three levels of sharpness, contrast sensitivity, a hazy lens and the four checks), each rated **Good**, **Poor** or **Bad** with a one-line comment on what goes wrong. It shows as a preview; download it as a PDF (A4, made on your device, pages break between rows). Ratings come from measurements: WCAG contrast of every text colour after the models, CIEDE2000 between colours that carry meaning, and the smallest text against the acuity limit. The thresholds are the author's and are printed on the report.
 
-![Noon sun on a bus: a phone at full brightness in 30,000 lux of daylight](media/noon-sun.png)
+![Noon sun on a bus: the Sprigwell sample on a phone at full brightness in 30,000 lux of daylight](media/noon-sun.png)
 
 ![The report: every condition rated Good, Poor or Bad, with a comment](media/report.png)
 
@@ -58,7 +71,7 @@ Other things you can do:
   - no third-party requests;
   - keyboard access, and axe-core on the tool;
   - every control visibly changes the output;
-  - same settings give the same pixels, and the page address stays plain;
+  - same settings give the same pixels (exactly on the same page; within 4/255 on a freshly opened page), and the page address stays plain;
   - upload robustness;
   - the tool passing its own checks.
 

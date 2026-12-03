@@ -93,9 +93,10 @@ function makePng(w, h) {
   gates.G7 = { pass: Object.values(g7).every((v) => v > 0.002), threshold: '> 0.2% of preview pixels change by > 12/255 (reduced motion: animation stops)', sample: g7 };
 
   // G8: determinism (same settings, same pixels twice)
-  await apply(page, merge(SITUATIONS['tired-eyes'])); const d1 = await page.screenshot({ clip });
+  // the sample's own CSS animation (the pulsing live dot) is frozen: this gate is about the tool
+  await apply(page, merge(SITUATIONS['tired-eyes'])); const d1 = await page.screenshot({ clip, animations: 'disabled' });
   await apply(page, merge({ eyes: { cvd: 'tritanopia' } }));
-  await apply(page, merge(SITUATIONS['tired-eyes'])); const d2 = await page.screenshot({ clip });
+  await apply(page, merge(SITUATIONS['tired-eyes'])); const d2 = await page.screenshot({ clip, animations: 'disabled' });
   // the address stays plain: settings are never written to it
   const addressClean = await page.evaluate(() => location.hash === '');
   // an older link that carries settings still restores the exact settings and pixels, then the address is cleaned
@@ -109,10 +110,10 @@ function makePng(w, h) {
   const got = await p2.evaluate(() => window.__bdl.get());
   await p2.waitForTimeout(300);
   const oldLinkCleaned = await p2.evaluate(() => location.hash === '');
-  const d3 = await p2.screenshot({ clip });
+  const d3 = await p2.screenshot({ clip, animations: 'disabled' });
   await p2.close();
   const linkSame = JSON.stringify(got) === JSON.stringify(want);
-  gates.G8 = { pass: diff(d1, d2, 0) === 0 && linkSame && diff(d1, d3, 0) === 0 && addressClean && oldLinkCleaned, pixelsDifferent: diff(d1, d2, 0), addressClean, oldLink: { settingsMatch: linkSame, pixelsDifferent: diff(d1, d3, 0), cleaned: oldLinkCleaned } };
+  gates.G8 = { pass: diff(d1, d2, 0) === 0 && linkSame && diff(d1, d3, 4) === 0 && addressClean && oldLinkCleaned, pixelsDifferent: diff(d1, d2, 0), addressClean, oldLink: { settingsMatch: linkSame, pixelsDifferent: diff(d1, d3, 0), pixelsBeyond4: diff(d1, d3, 4), tolerance: 'same page: exact. A freshly opened page may round the eye filters 1-4/255 differently where chart lines cross (8-bit steps between filter stages); settings must match exactly', cleaned: oldLinkCleaned } };
 
   // Report: a rated checklist of every condition, image builds, nothing sent anywhere
   const extBefore = s.external.length;
