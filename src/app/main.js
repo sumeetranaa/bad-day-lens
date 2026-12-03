@@ -536,8 +536,8 @@ function syncActive() {
   shownFilters = activeFilters();
   $('active').innerHTML = shownFilters.length
     ? shownFilters.map((x, i) => `<span class="filter" role="listitem">${x.label}<button type="button" class="x" data-i="${i}" aria-label="Remove ${x.label}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 2.5 5 5m0-5-5 5"/></svg></button></span>`).join('')
-      + (shownFilters.length > 1 ? '<span class="clear-all" role="listitem"><button type="button" class="link" id="reset">Clear all</button></span>' : '')
     : '<span class="none" role="listitem">No filters on: the design on a good day</span>';
+  $('reset').hidden = shownFilters.length < 2;
   fadeFilters();
 }
 
@@ -649,13 +649,21 @@ function fadeFilters() {
   f.classList.toggle('more-left', f.scrollLeft > 2);
 }
 $('active').addEventListener('scroll', fadeFilters, { passive: true });
+// Clear all sits outside the scrolling row, so it never scrolls away
+$('reset').addEventListener('click', () => { S = normalise({ device: S.device }); update(); $('peek').focus(); });
+// a mouse wheel over the pills scrolls them sideways
+$('active').addEventListener('wheel', (e) => {
+  const f = $('active');
+  if (f.scrollWidth <= f.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  f.scrollLeft += e.deltaY;
+}, { passive: false });
 addEventListener('resize', fadeFilters);
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) loadImage(e.target.files[0]); e.target.value = ''; });
 $('remove').addEventListener('click', removeImage);
 $('share').addEventListener('click', openReport);
 $('screen').addEventListener('scroll', updateCue, { passive: true });
 $('active').addEventListener('click', (e) => {
-  if (e.target.id === 'reset') { S = normalise({ device: S.device }); update(); $('peek').focus(); return; }
   const b = e.target.closest('.x'); if (!b) return;
   const i = +b.dataset.i;
   shownFilters[i]?.clear(); S = normalise(S); update();

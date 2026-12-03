@@ -71,3 +71,6 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 - Sumeet picked theme 5 (Spectrum). Applied as one block at the end of app.css: soft peach/blue/lilac light behind frosted-glass header, cards, readout, pills, pop-ups; Manrope UI font; ink #14121F; spectrum gradient only on the logo mark and slider fills; violet switches; Your screenshot is the dark main action.
 - UX fixes found in review: phone header no longer squeezed under a fixed height; title and tagline aligned; section notes keep method/limits behind a "Method and limits" toggle; phone preview has its own background so settings don't show through.
 - Not built yet: the Spectrum mock's side-by-side colour-vision strips (a compare view). Offered to Sumeet as a next step.
+
+## Round 11 (pass r11-01)
+- Filter row: Clear all moved out of the scrolling list (#reset sits between the pills and Show original, always visible with 2+ filters); vertical mouse wheel over the pills scrolls them sideways; edge fades both sides.

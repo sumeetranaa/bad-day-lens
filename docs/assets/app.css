@@ -503,3 +503,7 @@ body { background:
   .stage { background: linear-gradient(180deg, #FBF1EE, #EEF2FB); border-bottom: 1px solid rgba(255,255,255,.9); }
   .top { padding-top: 14px; padding-bottom: 14px; }
 }
+
+/* filter row: pills scroll; Clear all stays put beside them */
+.active-bar .clear-btn { flex: none; margin: 0 4px 0 -4px; font-size: 12.5px; white-space: nowrap; }
+.filters { scroll-behavior: auto; overscroll-behavior-x: contain; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bad Day Lens</title>
 <meta name="description" content="Check how a design holds up on a bad day: a weak screen, a bright room, tired or different eyes. Runs entirely in your browser.">
-<link rel="stylesheet" href="docs/assets/app.css?v=73ce413b55">
+<link rel="stylesheet" href="docs/assets/app.css?v=7895035b7b">
 </head>
 <body>
 <header class="top">
@@ -27,6 +27,7 @@
   <section class="stage" id="stage" aria-label="Preview">
     <div class="active-bar" id="active-bar">
       <div class="filters" id="active" role="list" aria-label="Active filters" aria-live="polite"></div>
+      <button type="button" class="link clear-btn" id="reset" hidden>Clear all</button>
       <div class="bar-actions">
         <button type="button" class="btn peek-btn" id="peek" aria-pressed="false"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Show original</span></button>
       </div>
@@ -61,6 +62,6 @@
 <div class="check" id="check" role="dialog" aria-label="Contrast check" tabindex="-1" hidden></div>
 <footer class="foot">Approximations, not a diagnostic or medical tool. Nothing you add leaves your device.</footer>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="filters"></defs></svg>
-<script type="module" src="docs/assets/app.js?v=73ce413b55"></script>
+<script type="module" src="docs/assets/app.js?v=7895035b7b"></script>
 </body>
 </html>
