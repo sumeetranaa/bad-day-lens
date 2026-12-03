@@ -100,3 +100,8 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 - Fixed: the sample's "fund documents" link failed contrast in dark mode; lighter green in dark mode.
 - The build branch was kept identical to main until Pages moved; the user deletes it in GitHub (deletion is blocked from here). Push to main only from now on.
 - Case study PDF updated (Polish, and two controls removed).
+
+## Round 16: contrast readout removed; tab icon (pass r16-01, all gates + accuracy + robustness pass)
+- Removed the "Best contrast possible" readout from the foot of the panel (markup, logic, info text, styles). It measured black on white for the screen and room only, not the design, and eye settings didn't move it. Click to check and the report cover the design's own contrast. README and METHODS.md updated.
+- Browser tab icon: src/app/favicon.png (64 px) and apple-touch-icon.png (180 px), rendered from the header mark; copied to docs/assets by the build.
+- Case study PDF updated.

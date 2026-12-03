@@ -80,12 +80,7 @@ function buildPanel() {
         ${toggle('where', 'Show me where')}
         <ol class="planted" id="planted" hidden>${PLANTED.map((p) => `<li><b>${p.n}</b><span><strong>${p.title}.</strong> ${p.text}${p.axe ? '' : ' <em>An automated checker misses this one.</em>'}</span></li>`).join('')}<li class="well"><span>${DONE_WELL}</span></li></ol>
         <p class="fact-note" id="checks-note" hidden>Checks work on the sample only.</p>`)}
-    `)}
-    <div class="readout" aria-live="polite">
-      <div class="ro-top"><span class="ro-lbl">Best contrast possible</span>${info('readout', 'best contrast possible')}<b id="ratio">21 : 1</b></div>
-      <div class="meter" aria-hidden="true"><div class="zones"></div><span class="tick" id="band-mark"></span><span class="knob" id="band-fill"></span></div>
-      <p class="ro-status" id="ratio-status"><i aria-hidden="true"></i><span id="ratio-note"></span></p>
-    </div>`;
+    `)}`;
   $('device').innerHTML = Object.entries(DEVICES).map(([v, d]) => `<span class="opt"><input type="radio" name="device" id="device-${v}" value="${v}"><label for="device-${v}">${d.name}</label></span>`).join('');
 
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach((el) => el.addEventListener(ev, () => { fn(el); update(); }));
@@ -128,24 +123,6 @@ function sync() {
 
   const ct = TRUST[trustFor('cvd', S)];
   $('trust-cvd').innerHTML = `${TRUST_ICON[ct.shape]}<span class="t">${ct.label}</span>`; $('trust-cvd').title = ct.label; 
-  // One metric everywhere: the WCAG contrast formula on simulated colours
-  // (the same one click-to-check uses). Black on white is the most any
-  // colours can reach on this screen in this light.
-  // light only: eye settings and night-light tint aren't part of this number
-  // (a warm tint lowers white's luminance without losing real contrast)
-  const sr = { ...clone(S), eyes: clone(DEFAULTS.eyes), room: { ...clone(S.room), kelvin: 6500 } };
-  const r = ratio(engine.simulateColour([0, 0, 0], sr), engine.simulateColour([255, 255, 255], sr));
-  $('ratio').textContent = `${r < 10 ? r.toFixed(1) : Math.round(r)} : 1`;
-  // meter: log scale from 1 : 1 to 21 : 1; zones change at WCAG's 3 : 1 and 4.5 : 1
-  const pos = (v) => Math.min(1, Math.max(0, Math.log(v) / Math.log(21)));
-  $('band-fill').style.left = `${(pos(r) * 100).toFixed(1)}%`;
-  $('band-mark').style.left = `${(pos(4.5) * 100).toFixed(1)}%`;
-  const panelEl = document.querySelector('.panel > .readout');
-  panelEl.style.setProperty('--z3', `${(pos(3) * 100).toFixed(1)}%`); panelEl.style.setProperty('--z45', `${(pos(4.5) * 100).toFixed(1)}%`);
-  const lvl = r >= 4.5 ? 'good' : r >= 3 ? 'poor' : 'bad';
-  $('ratio-status').dataset.level = lvl;
-  $('ratio-note').textContent = r > 20.5 ? 'Full contrast. Nothing is washing the screen out.' : { good: 'Body text can still meet WCAG AA', poor: 'Only large text can meet WCAG AA', bad: 'No text can meet WCAG AA' }[lvl];
-  lastRatio = r;
   paintRanges();
   if (openInfo) renderInfo(openInfo);
 }
@@ -161,7 +138,7 @@ document.addEventListener('input', (e) => { if (e.target.matches?.('.panel input
 
 // ------------------------------------------------------------ info pop-ups
 // The panel stays short; the explanations live behind the ⓘ buttons.
-let openInfo = null, infoReturn = null, lastRatio = 21;
+let openInfo = null, infoReturn = null;
 const modelNote = (k) => (SETTINGS[k] ? `<details class="method"><summary>Method and limits</summary><h4>How it is worked out</h4><p>${SETTINGS[k].model}</p><h4>What it can't tell you</h4><p>${SETTINGS[k].cant}</p></details>` : '');
 const fmtRatio = (v) => (!Number.isFinite(v) ? 'unlimited' : v >= 1000 ? 'over 1,000 : 1' : `${v < 10 ? v.toFixed(1) : Math.round(v)} : 1`);
 const INFO = {
@@ -188,7 +165,6 @@ const INFO = {
   reducedMotion: () => ['Reduced motion', '<p>What people who ask their device for less motion see. Animations should stop or calm down.</p>'],
   dark: () => ['Dark mode', '<p>The sample\'s own dark theme. Check that every text colour still has enough contrast on the dark background.</p>'],
   where: () => ['Show me where', '<p>Outlines the six weaknesses built into the sample on purpose, each with a numbered note in this panel.</p>'],
-  readout: () => { const sr = screenRoom(S).contrastRatio; return ['Best contrast possible', `<p>The most contrast any two colours can have on this screen in this light: black text on white, by the WCAG formula. Your design's own colours can only have less.</p><p>WCAG AA asks <b>4.5 : 1</b> for body text and <b>3 : 1</b> for large text. The bar turns amber below 4.5 and red below 3.</p><p class="muted">Now ${fmtRatio(lastRatio)} by the WCAG formula; the screen's physical white-to-black ratio is ${fmtRatio(sr)}. WCAG's formula adds its own allowance for room light, so it reads lower. Eye settings and night-light tint are not included.</p>`]; },
 };
 // a section's note: its intro, then every setting in it, each under its own heading
 function section(title, intro, keys) {

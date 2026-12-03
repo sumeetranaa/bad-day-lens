@@ -99,3 +99,6 @@ Chips restyled as readable tints (planted issue now hue-only scanning, not contr
 
 ## Round 15
 Removed Screen outdoors and Time of day; gradient-aware text background in report and click to check; hidden text no longer counted as clipped; dark-mode link contrast. Pass r15-01: all pass.
+
+## Round 16
+Contrast readout removed; favicon and touch icon added. Pass r16-01: all pass.
