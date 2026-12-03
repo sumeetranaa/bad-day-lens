@@ -57,7 +57,7 @@ function buildPanel() {
       <h2 id="g-room">Room</h2>
       <p class="why">The light that falls on the screen.</p>
       ${setting('day', 'Time of day', `<div class="day" id="day-wrap">
-          <input type="range" id="time" min="6" max="22" step="0.25" aria-label="Time of day" aria-describedby="day-caption">
+          <input type="range" id="time" min="6" max="22" step="0.25" aria-label="Time of day" aria-describedby="day-caption" aria-valuetext="Not set">
           <svg class="arc" viewBox="0 0 300 70" aria-hidden="true"><path d="M10 64 Q150 -18 290 64" class="arc-path"/><line x1="0" y1="64" x2="300" y2="64" class="horizon"/><g id="sunmoon"><circle r="7" class="sun"/></g></svg>
           <div class="day-row"><output id="time-out"></output><span id="day-caption" class="caption"></span></div>
         </div>`)}
@@ -303,6 +303,7 @@ function syncDay() {
   // not set: the thumb waits at the time of day whose light is closest to the current room
   $('time').value = t ?? nearestTime(S.room.lux);
   $('day-wrap').classList.toggle('off', t == null);
+  $('time').setAttribute('aria-valuetext', t == null ? 'Not set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}, ${dayAt(t).caption}`);
   $('time-out').textContent = t == null ? 'Not set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}`;
   $('day-caption').textContent = t == null ? 'Drag to let light, brightness and warmth follow a typical day.' : dayAt(t).caption;
   const p = ((t ?? 6) - 6) / 16; // 0..1 across the arc (hidden while not set)
@@ -332,9 +333,25 @@ function readHash() {
   } catch { return null; }
 }
 // fill any missing field from the defaults, so every settings object has the same shape
+// and replace anything unknown or out of range, so an old or edited link can never stop the app
 function normalise(o) {
   const d = clone(DEFAULTS);
-  return { ...d, ...o, v: d.v, screen: { ...d.screen, ...o.screen }, room: { ...d.room, ...o.room }, eyes: { ...d.eyes, ...o.eyes }, checks: { ...d.checks, ...o.checks } };
+  o = o && typeof o === 'object' ? o : {};
+  const pick = (v, keys, dflt) => (typeof v === 'string' && Object.hasOwn(keys, v) ? v : dflt);
+  const num = (v, lo, hi, dflt) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt);
+  const obj = (v) => (v && typeof v === 'object' ? v : {});
+  const sc = obj(o.screen), rm = obj(o.room), ey = obj(o.eyes), ck = obj(o.checks);
+  const cvds = Object.fromEntries(CVD.map(([v]) => [v, 1]));
+  return {
+    v: d.v,
+    device: pick(o.device, DEVICES, d.device),
+    screen: { preset: pick(sc.preset, SCREENS, d.screen.preset), brightness: num(sc.brightness, 0.05, 1, d.screen.brightness) },
+    room: { light: pick(rm.light, ROOMS, d.room.light), lux: num(rm.lux, 0, LUX_MAX, d.room.lux), surface: pick(rm.surface, SURFACES, d.room.surface),
+      kelvin: num(rm.kelvin, 1667, 6500, d.room.kelvin), time: rm.time == null ? null : num(rm.time, 6, 22, null) },
+    eyes: { cvd: pick(ey.cvd, cvds, d.eyes.cvd), severity: num(ey.severity, 0.1, 1, d.eyes.severity), logmar: num(ey.logmar, 0, LOGMAR_MAX, d.eyes.logmar),
+      distanceCm: ey.distanceCm == null ? null : num(ey.distanceCm, 10, 200, null), contrast: num(ey.contrast, 0.1, 1, d.eyes.contrast), hazy: ey.hazy === true },
+    checks: Object.fromEntries(Object.keys(d.checks).map((k) => [k, ck[k] === true])),
+  };
 }
 
 // ------------------------------------------------------------ click to check
@@ -425,6 +442,9 @@ const QUICK = ['typical', 'noon-bus', 'direct-sun', 'budget', 'dim-evening', 'de
 const same = (a, b) => { const x = clone(a), y = clone(b); x.room.time = y.room.time = null; x.checks.where = y.checks.where = false; return JSON.stringify(x) === JSON.stringify(y); };
 function buildSituations() {
   $('situations').innerHTML = QUICK.map((id) => { const sit = SITUATIONS.find((s) => s.id === id); return `<button type="button" class="sit" data-id="${id}" aria-pressed="false" title="${sit.desc}">${sit.name}</button>`; }).join('');
+  // the edge fade hints that the chips scroll; it goes once the last chip is in view
+  const fadeEnd = () => { const el = $('situations'); el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); };
+  $('situations').addEventListener('scroll', fadeEnd, { passive: true }); addEventListener('resize', fadeEnd); requestAnimationFrame(fadeEnd);
   $('situations').addEventListener('click', (e) => {
     const b = e.target.closest('.sit'); if (!b) return;
     const sit = SITUATIONS.find((s) => s.id === b.dataset.id);
@@ -492,7 +512,8 @@ function hiddenFrame(w, h) {
 async function drawTile(i) {
   const fig = $('tiles').children[i];
   const sit = SITUATIONS.find((s) => s.id === report.ids[i]);
-  const checksOn = Object.entries(S.checks).some(([k, v]) => v && k !== 'where');
+  // checks restyle the sample's own CSS, so they never apply to a screenshot
+  const checksOn = !report.ctx.shot && Object.entries(S.checks).some(([k, v]) => v && k !== 'where');
   fig.querySelector('.desc').textContent = descFor(sit, !!report.ctx.shot);
   fig.querySelector('.chips').innerHTML = trustOf(sit, checksOn, S).map((t) => `<span class="trust">${TRUST_ICON[t.shape]}${t.label}</span>`).join('') || '<span class="muted">No simulation</span>';
   fig.classList.add('working');
@@ -510,7 +531,7 @@ async function drawTile(i) {
   } catch (err) {
     console.warn(err);
     fig.querySelector('.busy').textContent = "This tile couldn't be drawn in this browser.";
-    return;
+    fig.classList.add('failed');
   }
   fig.classList.remove('working');
 }

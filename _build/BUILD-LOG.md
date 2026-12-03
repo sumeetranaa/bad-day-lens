@@ -69,3 +69,12 @@ Shell, Ridebell sample, engine core; still at 1440×900 with Budget laptop + Day
 - Contrast check popover recomputes whenever settings change; distance note uses the link's distance.
 - Copy: tomsguide source, README gate count and severity wording, tritanomaly caution, warmth-readout caveat.
 - Scroll cue is a small corner chip; situation chips fade at the edge on phones.
+
+## Review 5 fixes (pass r5-01, all gates pass)
+- Screenshot reports no longer show "Checks only" (checks never apply to a screenshot).
+- Links are validated: unknown values fall back to defaults and numbers are clamped, so an old or edited link can't stop the app.
+- Report image: tile descriptions, caveats and the footer wrap to their width.
+- "No simulation" styled quietly in the dialog; time slider has aria-valuetext; chip fade clears at the end.
+- Found while testing: with "Text at 200%" on, the report hung on the phone close-up (negative crop height) and every tile ignored rem-based sizes (rem resolved against the SVG root). Both fixed; a failed tile now says so instead of spinning.
+- Blur caveat scope corrected to "from 20/40", range 1.25–1.6× depending on the curve; README "near full size" removed.
+- Root page fix (earlier): the top-level index.html now loads the sample from docs/, so the github.io address works.

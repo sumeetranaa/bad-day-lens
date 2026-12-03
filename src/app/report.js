@@ -80,8 +80,12 @@ async function rasterSample(win, w, h) {
   style.textContent = css;
   html.querySelector('head').appendChild(style);
   html.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+  // inside the SVG image, rem resolves against the <svg> root, not this <html>:
+  // give both the page's real root size so "text at 200%" scales rem too
+  const rootPx = win.getComputedStyle(doc.documentElement).fontSize;
+  html.style.fontSize = rootPx;
   const body = new XMLSerializer().serializeToString(html);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject x="0" y="0" width="${w}" height="${h}">${body}</foreignObject></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" style="font-size:${rootPx}"><foreignObject x="0" y="0" width="${w}" height="${h}">${body}</foreignObject></svg>`;
   const img = new Image();
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   await img.decode();
@@ -113,11 +117,16 @@ export async function sourcePixels(ctx, device) {
     // close-up: the departures list, where the planted status chips are
     const r = frame.contentDocument.querySelector('.rows')?.getBoundingClientRect();
     // the same rows on every device, at the same scale, starting just below the button above them
-    if (r) {
+    // (only when the rows start on the first screen: text at 200% can push them below it)
+    if (r && r.top >= 0 && r.top + 80 <= dev.h) {
       // whole rows only: end the crop on the last row boundary that fits
       const w = Math.min(dev.w, r.width + 16), maxH = 420;
       const ends = [...frame.contentDocument.querySelectorAll('.rows li')].map((li) => li.getBoundingClientRect().bottom - r.top + 4).filter((b) => b <= maxH && r.top - 2 + b <= dev.h);
       px.focus = { x: r.left - 8, y: r.top - 2, w, h: Math.round(ends.length ? Math.max(...ends) : Math.min(maxH, dev.h - r.top)) };
+    } else {
+      // the rows start below the first screen: show the top of the page from the heading's left edge
+      const hd = frame.contentDocument.querySelector('h1')?.getBoundingClientRect();
+      if (hd) { const w = Math.min(dev.w, CLOSE.w); px.focus = { x: Math.max(0, hd.left - 16), y: Math.max(0, hd.top - 40), w, h: Math.min(CLOSE.h, dev.h) }; }
     }
   }
   if (!px.focus) { const w = Math.min(dev.w, CLOSE.w); px.focus = { x: (dev.w - w) / 2, y: Math.min(dev.h - CLOSE.h, 120), w, h: CLOSE.h }; }
@@ -134,7 +143,7 @@ export async function renderTile(ctx, sit, current) {
 }
 
 function crop(img, at, w, h) {
-  w = Math.round(Math.min(w, img.width)); h = Math.round(Math.min(h, img.height));
+  w = Math.max(1, Math.round(Math.min(w, img.width))); h = Math.max(1, Math.round(Math.min(h, img.height)));
   const x0 = Math.round(Math.max(0, Math.min(img.width - w, at.x))), y0 = Math.round(Math.max(0, Math.min(img.height - h, at.y)));
   const out = new ImageData(w, h);
   for (let y = 0; y < h; y++) out.data.set(img.data.subarray(((y0 + y) * img.width + x0) * 4, ((y0 + y) * img.width + x0 + w) * 4), y * w * 4);
@@ -154,16 +163,24 @@ export function trustOf(sit, checksOn = false, current = null) {
 export function composite(tiles, { source, close = false, checks = [] }) {
   // close-ups share one scale so every tile shows the same size of text
   const common = close ? Math.min(...tiles.map((t) => Math.min((440 - 24) / t.img.width, (280 - 24) / t.img.height))) : null;
-  const D = 2, TW = 440, TH = 280, GAP = 20, M = 32, LABEL = 78, HEAD = 76, FOOT = 64;
+  const D = 2, TW = 440, TH = 280, GAP = 20, M = 32, LABEL = 96, HEAD = 76;
   const cols = 3, rows = Math.ceil(tiles.length / cols);
   const W = M * 2 + cols * TW + (cols - 1) * GAP;
+  const font = (wgt, px) => `${wgt} ${px}px "Inter Tight", system-ui, sans-serif`;
+  // the footer wraps to the page width; measure it before sizing the canvas
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = font(450, 12);
+  const footText = [
+    `To recreate: Share report → ${close ? 'Close-up' : 'Whole screen'} → ${tiles.map((t) => `${t.sit.name} (${DEVICES[t.device].name.toLowerCase()})`).join(', ')}. Checks on: ${checks.length ? checks.join(', ') : 'none'}.`,
+    `Approximations, not a diagnostic or medical tool. ${PAGES_LIVE ? `Models and sources: ${PAGES_URL}` : 'Models and sources are listed in METHODS.md in the Bad Day Lens repository.'}`,
+  ].flatMap((t) => wrap(measure, t, W - 2 * M));
+  const FOOT = 24 + footText.length * 18;
   const H = HEAD + rows * (TH + LABEL) + (rows - 1) * GAP + FOOT + M;
   const c = document.createElement('canvas');
   c.width = W * D; c.height = H * D;
   const g = c.getContext('2d');
   g.scale(D, D);
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-  const font = (wgt, px) => `${wgt} ${px}px "Inter Tight", system-ui, sans-serif`;
   g.fillStyle = '#111'; g.font = font(650, 20); g.textBaseline = 'alphabetic';
   g.fillText('Bad Day Lens', M, M + 18);
   g.fillStyle = '#55544F'; g.font = font(450, 14);
@@ -185,8 +202,10 @@ export function composite(tiles, { source, close = false, checks = [] }) {
     g.fillStyle = '#111'; g.font = font(620, 15);
     g.fillText(t.sit.name, x, y + TH + 22);
     g.fillStyle = '#55544F'; g.font = font(450, 12.5);
-    g.fillText(`${t.sit.desc} · ${DEVICES[t.device].name.toLowerCase()}`, x, y + TH + 41);
-    if (t.caveat) { g.fillStyle = '#6B6A65'; g.font = font(450, 12); g.fillText(t.caveat, x, y + TH + 59); }
+    // description and caveat wrap to the tile's width (two lines for the description at most)
+    const descLines = wrap(g, `${t.sit.desc} · ${DEVICES[t.device].name.toLowerCase()}`, TW).slice(0, 2);
+    descLines.forEach((l, j) => g.fillText(l, x, y + TH + 41 + j * 17));
+    if (t.caveat) { g.fillStyle = '#6B6A65'; g.font = font(450, 12); wrap(g, t.caveat, TW).slice(0, 4 - descLines.length).forEach((l, j) => g.fillText(l, x, y + TH + 41 + (descLines.length + j) * 17)); }
     // trust labels, right-aligned on the title line (a good day simulates nothing, and says so)
     let tx = x + TW;
     if (!t.trust.length) { g.font = font(500, 11.5); g.fillStyle = '#6B6A65'; g.textAlign = 'right'; g.fillText('No simulation', tx, y + TH + 22); g.textAlign = 'left'; }
@@ -201,9 +220,19 @@ export function composite(tiles, { source, close = false, checks = [] }) {
     }
   });
   g.fillStyle = '#6B6A65'; g.font = font(450, 12);
-  g.fillText(`To recreate: Share report → ${close ? 'Close-up' : 'Whole screen'} → ${tiles.map((t) => `${t.sit.name} (${DEVICES[t.device].name.toLowerCase()})`).join(', ')}. Checks on: ${checks.length ? checks.join(', ') : 'none'}.`, M, H - M - 12);
-  g.fillText(`Approximations, not a diagnostic or medical tool. ${PAGES_LIVE ? `Models and sources: ${PAGES_URL}` : 'Models and sources are listed in METHODS.md in the Bad Day Lens repository.'}`, M, H - M + 6);
+  footText.forEach((l, j) => g.fillText(l, M, H - M - FOOT + 36 + j * 18));
   return c;
+}
+
+// split text into lines no wider than maxW (words are never cut)
+function wrap(g, text, maxW) {
+  const lines = []; let line = '';
+  for (const w of text.split(' ')) {
+    const tryLine = line ? `${line} ${w}` : w;
+    if (line && g.measureText(tryLine).width > maxW) { lines.push(line); line = w; } else line = tryLine;
+  }
+  if (line) lines.push(line);
+  return lines;
 }
 
 function roundRect(g, x, y, w, h, r) {

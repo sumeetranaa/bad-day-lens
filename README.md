@@ -31,7 +31,7 @@ Other things you can do:
 - **Click to check.** Click any text in the sample to see its WCAG contrast ratio on a good day and with your current settings.
 - **Use your own design.** Drop, paste or pick a PNG, JPG or WebP screenshot. It is decoded on your device and never stored or sent.
 - **Try a situation.** One click sets up a whole situation, such as "Noon sun on a bus" or "Dim evening". The line under the preview always says what is active, with Reset and Copy link.
-- **Share a report.** See six situations side by side (a good day and five bad ones by default), each worked out pixel by pixel. The close-up view shows part of the design near full size. You can swap any tile, then copy the result as an image or download it as a PNG.
+- **Share a report.** See six situations side by side (a good day and five bad ones by default), each worked out pixel by pixel. The close-up view shows one part of the design, larger. You can swap any tile, then copy the result as an image or download it as a PNG.
 - **Share a link.** The settings live in the page address, so a link opens the same view.
 
 ![Noon sun on a bus: a phone at full brightness in 30,000 lux of daylight](media/noon-sun.png)
@@ -43,7 +43,7 @@ Other things you can do:
 - **Colour vision** uses published matrices: Machado et al. (2009) for weaker red, green or blue cones; Viénot et al. (1999) for missing red or green cones; Brettel et al. (1997) for missing blue cones. Achromatopsia is shown as luminance only. All of these work in linear light.
 - **Screen and room.** Light reflected off the screen adds to every pixel, so blacks lift and contrast falls. The screen's own black level does the same. The formula and every constant are in [METHODS.md](METHODS.md).
 - **Warmth** shifts the white point along the Planckian locus (Kang et al., 2002).
-- **Sharpness** blurs by an amount worked out from visual acuity (logMAR), the device's pixel density and the viewing distance. The blur scale is the author's own derivation, labelled as one, and for 20/80 and worse it is probably too gentle: read it as a lower bound.
+- **Sharpness** blurs by an amount worked out from visual acuity (logMAR), the device's pixel density and the viewing distance. The blur scale is the author's own derivation, labelled as one, and from 20/40 down it is probably too gentle: read it as a lower bound.
 - **Contrast sensitivity and hazy lens** are approximations built on stated assumptions.
 
 [METHODS.md](METHODS.md) is generated from the same data the interface reads its labels from, so the two can't disagree.

@@ -50,7 +50,7 @@ export const SETTINGS = {
   sharpness: {
     trust: 'approx',
     model: 'Gaussian blur sized from the acuity, the device\'s pixels per degree and the viewing distance.',
-    cant: "Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The blur size comes from the author's own derivation (letters at the acuity limit keep 10% of their detail contrast), not from a published calibration. That 10% matches a typical eye only near 20/20: for 20/80 and worse the blur is probably too weak, perhaps by half again, so read it as the least such a person would lose. Real defocus is not Gaussian.",
+    cant: "Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The blur size comes from the author's own derivation (letters at the acuity limit keep 10% of their detail contrast), not from a published calibration. That 10% matches a typical eye only near 20/20: from 20/40 down the blur is probably too weak (by about a quarter to a half, depending on which contrast-sensitivity curve you trust), so read it as the least such a person would lose. Real defocus is not Gaussian.",
   },
   contrastSens: {
     trust: 'approx',
