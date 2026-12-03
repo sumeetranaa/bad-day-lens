@@ -169,7 +169,7 @@ document.addEventListener('input', (e) => { if (e.target.matches?.('.panel input
 // ------------------------------------------------------------ info pop-ups
 // The panel stays short; the explanations live behind the ⓘ buttons.
 let openInfo = null, infoReturn = null, lastRatio = 21;
-const modelNote = (k) => (SETTINGS[k] ? `<h4>How it is worked out</h4><p>${SETTINGS[k].model}</p><h4>What it can't tell you</h4><p>${SETTINGS[k].cant}</p>` : '');
+const modelNote = (k) => (SETTINGS[k] ? `<details class="method"><summary>Method and limits</summary><h4>How it is worked out</h4><p>${SETTINGS[k].model}</p><h4>What it can't tell you</h4><p>${SETTINGS[k].cant}</p></details>` : '');
 const fmtRatio = (v) => (!Number.isFinite(v) ? 'unlimited' : v >= 1000 ? 'over 1,000 : 1' : `${v < 10 ? v.toFixed(1) : Math.round(v)} : 1`);
 const INFO = {
   'g-screen': () => section('Screen', '<p>What the display itself does to your design: how bright it gets, how deep its blacks are and how many colours it can show. Start here, then add light in Room.</p>', ['screen', 'brightness', 'kelvin']),

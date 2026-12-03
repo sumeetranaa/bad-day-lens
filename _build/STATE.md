@@ -66,3 +66,8 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 - Sample note under the preview removed.
 - Panel polish: 372 px panel, one spacing rhythm (16 px between settings, 10 px label→control), 12.5 px labels, fixed value column, custom thin sliders (filled track via --p), compact colour-vision list, smaller switches, icon-only trust marks everywhere (legend explains them), visible slider focus ring.
 - Theme explorations in _build/themes/ (five PNGs + generator); none applied yet, waiting for Sumeet's pick.
+
+## Round 10: Spectrum theme (pass r10-01, all gates + accuracy pass)
+- Sumeet picked theme 5 (Spectrum). Applied as one block at the end of app.css: soft peach/blue/lilac light behind frosted-glass header, cards, readout, pills, pop-ups; Manrope UI font; ink #14121F; spectrum gradient only on the logo mark and slider fills; violet switches; Your screenshot is the dark main action.
+- UX fixes found in review: phone header no longer squeezed under a fixed height; title and tagline aligned; section notes keep method/limits behind a "Method and limits" toggle; phone preview has its own background so settings don't show through.
+- Not built yet: the Spectrum mock's side-by-side colour-vision strips (a compare view). Offered to Sumeet as a next step.
