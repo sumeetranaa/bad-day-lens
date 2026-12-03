@@ -105,3 +105,4 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 - Removed the "Best contrast possible" readout from the foot of the panel (markup, logic, info text, styles). It measured black on white for the screen and room only, not the design, and eye settings didn't move it. Click to check and the report cover the design's own contrast. README and METHODS.md updated.
 - Browser tab icon: src/app/favicon.png (64 px) and apple-touch-icon.png (180 px), rendered from the header mark; copied to docs/assets by the build.
 - Case study PDF updated.
+- Tagline: "Weak screens. Bright light. Different eyes." (header, README); fuller line in the page description. Name kept so existing links keep working. Pass r16-02: all pass.

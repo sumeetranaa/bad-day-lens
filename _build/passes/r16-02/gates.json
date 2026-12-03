@@ -1,0 +1,209 @@
+{
+  "G7": {
+    "pass": true,
+    "threshold": "> 0.2% of preview pixels change by > 12/255 (reduced motion: animation stops)",
+    "sample": {
+      "screen": 0.0091,
+      "brightness": 0.0196,
+      "light": 0.0233,
+      "surface": 0.0248,
+      "warmth": 0.8253,
+      "cvd": 0.1254,
+      "severity": 0.011,
+      "sharpness": 0.0493,
+      "distance": 0.0182,
+      "contrast": 0.032,
+      "hazy": 0.8234,
+      "text200": 0.55,
+      "where": 0.0105,
+      "spacing": 0.3018,
+      "dark": 0.8193,
+      "reducedMotion": 1
+    },
+    "image": {
+      "cvd": 0.3671,
+      "room": 0.3686,
+      "sharpness": 0.1423,
+      "warmth": 0.3686
+    }
+  },
+  "G8": {
+    "pass": true,
+    "pixelsDifferent": 0,
+    "addressClean": true,
+    "oldLink": {
+      "settingsMatch": true,
+      "pixelsDifferent": 0,
+      "pixelsBeyond4": 0,
+      "tolerance": "same page: exact. A freshly opened page may round the eye filters 1-4/255 differently where chart lines cross (8-bit steps between filter stages); settings must match exactly",
+      "cleaned": true
+    }
+  },
+  "report": {
+    "pass": true,
+    "trustMismatch": [],
+    "ms": 2334,
+    "rows": [
+      "good-day: poor",
+      "budget: good",
+      "dimmed: good",
+      "night-light: poor",
+      "indoor: good",
+      "overcast: good",
+      "daylight: bad",
+      "sun: bad",
+      "protanomaly: good",
+      "deuteranomaly: good",
+      "tritanomaly: good",
+      "protanopia: bad",
+      "deuteranopia: poor",
+      "tritanopia: good",
+      "achromatopsia: bad",
+      "acuity-20/40: poor",
+      "acuity-20/80: bad",
+      "acuity-20/200: bad",
+      "contrast: bad",
+      "hazy: bad",
+      "text200: good",
+      "spacing: good",
+      "dark: poor",
+      "motion: good"
+    ],
+    "size": [
+      1920,
+      5882
+    ]
+  },
+  "G10": {
+    "pass": true,
+    "chips": [
+      {
+        "name": "Type",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Light",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Colour vision",
+        "trust": "Standard model"
+      },
+      {
+        "name": "Sharpness",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Contrast sensitivity",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Hazy lens",
+        "trust": "Approximation"
+      },
+      {
+        "name": "On the sample",
+        "trust": "Checks only"
+      }
+    ],
+    "licensesMd": true
+  },
+  "G11": {
+    "pass": true,
+    "found": null
+  },
+  "G5": {
+    "pass": true,
+    "expectedAxeFindings": 1,
+    "matchedAxeFindings": 1,
+    "axeTool": [],
+    "missingFromTabOrder": [],
+    "focusRingVisible": true,
+    "sampleFindings": [
+      {
+        "id": "color-contrast",
+        "target": ".updated",
+        "planted": true
+      }
+    ],
+    "sampleFindingsNotPlanted": []
+  },
+  "G12": {
+    "pass": true,
+    "wrongType": {
+      "text": "TEXT/PLAIN isn't supported. Use a PNG, JPG or WebP screenshot.",
+      "kind": "error"
+    },
+    "emptyPaste": {
+      "text": "Your clipboard doesn't hold an image yet. Copy a screenshot, then paste.",
+      "kind": "error"
+    },
+    "huge": {
+      "text": "Scaled down to 4096 × 1024 to keep things quick. It stays on your device.",
+      "kind": "info"
+    },
+    "downscaledTo": {
+      "w": 4096,
+      "h": 1024,
+      "shown": true
+    },
+    "backToSample": true
+  },
+  "G6": {
+    "390": true,
+    "1440": true,
+    "1920": true,
+    "pass": true
+  },
+  "G14": {
+    "pass": true,
+    "zoom": {
+      "noHScroll": true,
+      "scale": 1,
+      "device": "mobile",
+      "stage": "static"
+    },
+    "evidence": [
+      "self-deuteranopia.png",
+      "self-direct-sun.png",
+      "self-text-200.png",
+      "tool-zoom200.png"
+    ],
+    "note": "Usability judged by looking at the evidence; automated part: at 200% zoom, no horizontal scroll, preview at least half size, preview not pinned over the controls."
+  },
+  "G4": {
+    "pass": true,
+    "switchTransitionUnderReduce": "0s"
+  },
+  "media": {
+    "pass": true,
+    "stale": []
+  },
+  "G1": {
+    "pass": true,
+    "logs": [],
+    "note": "SwiftShader \"GPU stall due to ReadPixels\" filtered (headless software GL artefact)"
+  },
+  "G2": {
+    "pass": true,
+    "external": [],
+    "requestsWhileAddingImages": 0
+  },
+  "G3": {
+    "pass": true,
+    "note": "served by a plain static file server from docs/"
+  },
+  "G13": {
+    "status": "na",
+    "note": "Not applicable as written: the fast path is an SVG filter, not WebGL2, so there is no WebGL dependency to fall back from."
+  },
+  "G9": {
+    "pass": false,
+    "note": "run tests/accuracy.cjs into this folder"
+  },
+  "perf": {
+    "transferredBytesOnLoad": 242422,
+    "jsBytes": 71803,
+    "budget1MB": true
+  }
+}
