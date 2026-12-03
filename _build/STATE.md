@@ -91,3 +91,12 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 - Status chips were white text on mid green/red (low contrast, looked like a bug). Now soft tints with dark text (AA). They stay planted issue 1, reworded: told apart at a glance only by a green or red tint, no icon. axe no longer flags them, so the sample has one axe-caught plant (faint text): G5 expects 1, matched 1.
 - Sidebar is sticky at full height on desktop and tablet: nav at top, Settings at the foot; only the dashboard scrolls.
 - One-line note at the foot of the dashboard: "Sample design for Bad Day Lens. Sprigwell and its numbers are made up."
+
+## Round 15: Screen outdoors and Time of day removed; report background fix (pass r15-01, all gates + accuracy + properties + robustness pass)
+- Removed the "Screen outdoors" screen type (the phone preset and its source) and the Time of day slider (DAY curve, its setting, filter pill, test hook, styles). Both overlapped other settings. Old links with either value fall back to defaults.
+- Report: the "Screen outdoors" row is gone (24 rows now); "Direct sun" uses the standard screen, matching the panel.
+- Fixed: text on a gradient was rated against the white page (the "Invested" label read 1.0 : 1 on a good day). bgOf in audit.js now samples a linear gradient at the text's centre; click to check uses the same function.
+- Fixed: the 200%-text and spacing checks counted the hidden screen-reader heading as cut-off text; 1×1 elements are skipped.
+- Fixed: the sample's "fund documents" link failed contrast in dark mode; lighter green in dark mode.
+- The build branch was kept identical to main until Pages moved; the user deletes it in GitHub (deletion is blocked from here). Push to main only from now on.
+- Case study PDF updated (Polish, and two controls removed).

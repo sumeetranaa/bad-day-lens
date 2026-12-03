@@ -4,11 +4,11 @@ import { DEFAULTS, screenRoom, svgFilter, blurSigmaPx } from '../engine/core.js'
 import * as engine from '../engine/core.js';
 window.__bdlEngine = engine; // for tests and the curious
 import { trustFor } from '../engine/methods.js';
-import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY, LUX_MAX } from '../engine/methods.js';
+import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, LUX_MAX } from '../engine/methods.js';
 import { PLANTED, DONE_WELL } from './planted.js';
 import { rasterSample, toPixels, drawReport } from './report.js';
 import { reportPdf } from './pdf.js';
-import { audit, CONDITIONS, settingsForCondition, trustLabels } from './audit.js';
+import { audit, CONDITIONS, settingsForCondition, trustLabels, bgOf } from './audit.js';
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -52,18 +52,13 @@ function buildPanel() {
   $('panel').innerHTML = `
     <p class="legend-trust">${['standard', 'approx', 'checks'].map((k) => `<span>${TRUST_ICON[TRUST[k].shape]}${TRUST[k].label}</span>`).join('')}</p>
     ${group(1, 'screen', 'Screen', 'What the display does to your design.', `
-      ${setting('screen', 'Type', seg('screen', SCREENS, true, ' grid3 wrap'))}
+      ${setting('screen', 'Type', seg('screen', SCREENS, true, ' grid2'))}
       <div class="setting sliders">
         ${slider('brightness', 'Brightness', 'min="0.2" max="1" step="0.05"')}
         ${slider('kelvin', 'Night light', 'min="2700" max="6500" step="100"')}
       </div>
     `)}
     ${group(2, 'room', 'Room', 'The light that falls on the screen.', `
-      ${setting('day', 'Time of day', `<div class="day" id="day-wrap">
-          <div class="day-row"><input type="range" id="time" min="6" max="22" step="0.25" aria-label="Time of day" aria-valuetext="Not set"><output id="time-out"></output></div>
-          <svg class="arc" viewBox="0 0 300 70" aria-hidden="true"><path d="M10 64 Q150 -18 290 64" class="arc-path"/><line x1="0" y1="64" x2="300" y2="64" class="horizon"/><g id="sunmoon"><circle r="7" class="sun"/></g></svg>
-          <p class="caption" id="day-caption"></p>
-        </div>`)}
       ${setting('room', 'Light', `${seg('light', ROOMS, true, ' grid3')}
         <div class="range" style="margin-top:10px"><input type="range" id="lux" min="0" max="${Math.log10(LUX_MAX).toFixed(3)}" step="0.01" aria-label="Light level in lux"><output id="lux-out"></output></div>`)}
       ${setting(null, 'Surface', seg('surface', SURFACES), 'surface')}
@@ -97,10 +92,10 @@ function buildPanel() {
   on('input[name=device]', 'change', (el) => (S.device = el.value));
   on('input[name=screen]', 'change', (el) => (S.screen.preset = el.value));
   on('#brightness', 'input', (el) => (S.screen.brightness = +el.value));
-  on('input[name=light]', 'change', (el) => { S.room.light = el.value; S.room.lux = ROOMS[el.value].lux; S.room.time = null; });
-  on('#lux', 'input', (el) => { S.room.time = null; const v = +el.value; S.room.lux = v < 0.05 ? 0 : Math.round(10 ** v); S.room.light = nearestRoom(S.room.lux); });
+  on('input[name=light]', 'change', (el) => { S.room.light = el.value; S.room.lux = ROOMS[el.value].lux; });
+  on('#lux', 'input', (el) => { const v = +el.value; S.room.lux = v < 0.05 ? 0 : Math.round(10 ** v); S.room.light = nearestRoom(S.room.lux); });
   on('input[name=surface]', 'change', (el) => (S.room.surface = el.value));
-  on('#kelvin', 'input', (el) => { S.room.kelvin = +el.value; S.room.time = null; });
+  on('#kelvin', 'input', (el) => (S.room.kelvin = +el.value));
   on('input[name=cvd]', 'change', (el) => (S.eyes.cvd = el.value));
   on('#severity', 'input', (el) => (S.eyes.severity = +el.value));
   on('input[name=acuity]', 'change', (el) => (S.eyes.logmar = ACUITY[el.value].logmar));
@@ -108,7 +103,6 @@ function buildPanel() {
   on('#contrast', 'input', (el) => (S.eyes.contrast = +el.value));
   on('#hazy', 'change', (el) => (S.eyes.hazy = el.checked));
   for (const k of ['text200', 'spacing', 'reducedMotion', 'dark', 'where']) on('#' + k, 'change', (el) => (S.checks[k] = el.checked));
-  on('#time', 'input', (el) => setTime(+el.value));
 }
 
 const nearestRoom = (lux) => Object.entries(ROOMS).reduce((best, [k, r]) => (Math.abs(Math.log10(r.lux + 1) - Math.log10(lux + 1)) < Math.abs(Math.log10(ROOMS[best].lux + 1) - Math.log10(lux + 1)) ? k : best), 'asis');
@@ -131,7 +125,6 @@ function sync() {
   for (const k of ['text200', 'spacing', 'reducedMotion', 'dark', 'where']) { $(k).checked = !!S.checks[k]; $(k).disabled = !$('shot').hidden; }
   $('checks-note').hidden = $('shot').hidden;
   $('planted').hidden = !S.checks.where || !$('shot').hidden;
-  syncDay();
 
   const ct = TRUST[trustFor('cvd', S)];
   $('trust-cvd').innerHTML = `${TRUST_ICON[ct.shape]}<span class="t">${ct.label}</span>`; $('trust-cvd').title = ct.label; 
@@ -175,14 +168,13 @@ const INFO = {
   'g-screen': () => section('Screen', '<p>What the display itself does to your design: how bright it gets, how deep its blacks are and how many colours it can show. Start here, then add light in Room.</p>', ['screen', 'brightness', 'kelvin']),
   screen: () => {
     const scr = SCREENS[S.screen.preset];
-    return ['Type of screen', `<p><b>Standard screen:</b> a good-quality screen with no losses. <b>Budget screen:</b> lower contrast and about half the usual colour range, so colours look duller and closer together. <b>Screen outdoors:</b> a very bright phone-class screen, made to fight daylight.</p>
+    return ['Type of screen', `<p><b>Standard screen:</b> a good-quality screen with no losses. <b>Budget screen:</b> lower contrast and about half the usual colour range, so colours look duller and closer together.</p>
       <div class="facts"><div class="fact"><b>${Math.round(scr.peakNits * S.screen.brightness)}</b><span>nits now</span></div><div class="fact"><b>${Number.isFinite(scr.contrast) ? scr.contrast + ':1' : 'ideal'}</b><span>native contrast</span></div><div class="fact"><b>${scr.gamut < 1 ? '≈' + Math.round(scr.gamut * 100) + '%' : 'full'}</b><span>sRGB coverage</span></div></div>
       <p class="muted">${scr.note}</p>${modelNote('screen')}`];
   },
   brightness: () => ['Brightness', `<p>How bright the screen is set. On its own it changes little, because the preview is shown relative to white. Once light falls on the screen (Room), a dimmer screen is washed out sooner.</p>`],
   kelvin: () => ['Night light', '<p>A warm display setting, like Night Shift or Night Light. Everything turns orange-ish, so colours shift and blues fade. In a lit room it also costs a little contrast.</p>'],
-  'g-room': () => section('Room', '<p>The light falling on the screen. Its reflection adds a veil of light to every pixel, so blacks turn grey and contrast drops. The brighter the room and the dimmer the screen, the worse it gets.</p>', ['day', 'room', 'surface']),
-  day: () => ['Time of day', `<p>Drag to follow a typical day: light, screen brightness and night-light warmth change together, from dawn at the stop to bedtime in the dark. Moving any of those yourself takes you off the curve.</p>${modelNote('day')}`],
+  'g-room': () => section('Room', '<p>The light falling on the screen. Its reflection adds a veil of light to every pixel, so blacks turn grey and contrast drops. The brighter the room and the dimmer the screen, the worse it gets.</p>', ['room', 'surface']),
   room: () => ['Light', `<p>How much light falls on the screen, in lux: a dark room is about 1, indoor about ${ROOMS.indoor.lux}, overcast daylight about ${ROOMS.overcast.lux.toLocaleString('en-GB')}, daylight ${ROOMS.daylight.lux.toLocaleString('en-GB')} and direct sun about ${ROOMS.sun.lux.toLocaleString('en-GB')}. "As you are" adds nothing: your own room is already doing this.</p>${modelNote('room')}`],
   surface: () => ['Surface', '<p>How the screen\'s coating spreads reflected light. A matte screen scatters more of it over the whole picture than a glossy one. A glossy screen can mirror a lamp or the sun as a bright patch, which isn\'t modelled.</p>'],
   'g-eyes': () => section('Eyes', '<p>Who is looking. Everyone sees differently: each setting shows one typical case, not what any particular person sees. These are approximations, not a diagnostic or medical tool.</p>', ['cvd', 'sharpness', 'contrastSens', 'hazy']),
@@ -355,42 +347,6 @@ function removeImage() {
   update();
 }
 
-// ------------------------------------------------------------ day slider
-// Time of day sets light, brightness and warmth through an assumed curve
-// (DAY in methods.js; Approximation). Light is interpolated in log lux.
-function dayAt(t) {
-  const k = DAY.keys;
-  let i = k.findIndex((p) => p.t >= t);
-  if (i <= 0) return { ...k[Math.max(0, i)], caption: k[Math.max(0, i)].caption };
-  const a = k[i - 1], b = k[i], f = (t - a.t) / (b.t - a.t);
-  const lux = Math.round(10 ** (Math.log10(a.lux) + (Math.log10(b.lux) - Math.log10(a.lux)) * f));
-  return { lux, brightness: +(a.brightness + (b.brightness - a.brightness) * f).toFixed(2), kelvin: Math.round((a.kelvin + (b.kelvin - a.kelvin) * f) / 100) * 100, caption: (f < 0.5 ? a : b).caption };
-}
-function setTime(t) {
-  const d = dayAt(t);
-  S.room.time = t; S.room.lux = d.lux; S.room.light = nearestRoom(d.lux); S.room.kelvin = d.kelvin; S.screen.brightness = d.brightness;
-}
-function nearestTime(lux) {
-  let best = 12, err = Infinity;
-  for (let t = 6; t <= 22; t += 0.25) { const e = Math.abs(Math.log10(Math.max(1, dayAt(t).lux)) - Math.log10(Math.max(1, lux))); if (e < err - 1e-9) { err = e; best = t; } }
-  return best;
-}
-function syncDay() {
-  const t = S.room.time;
-  // not set: the thumb waits at the time of day whose light is closest to the current room
-  $('time').value = t ?? nearestTime(S.room.lux);
-  $('day-wrap').classList.toggle('off', t == null);
-  $('time').setAttribute('aria-valuetext', t == null ? 'Not set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}, ${dayAt(t).caption}`);
-  $('time-out').textContent = t == null ? 'Not set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}`;
-  $('day-caption').textContent = t == null ? '' : dayAt(t).caption;
-  $('day-caption').hidden = t == null;
-  const p = ((t ?? 6) - 6) / 16; // 0..1 across the arc (hidden while not set)
-  // point on the quadratic arc M10 64 Q150 -18 290 64
-  const x = 10 + 280 * p, y = 64 - 164 * p * (1 - p);
-  const night = t != null && (t < 6.75 || t > 19);
-  $('sunmoon').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-  $('sunmoon').innerHTML = night ? '<path d="M3 -7a7 7 0 1 0 4 12.5 5.5 5.5 0 1 1 -4 -12.5Z" class="moon"/>' : '<circle r="7" class="sun"/>';
-}
 
 // ------------------------------------------------------------ address
 // The address stays plain (just the site's own URL). Settings are never written
@@ -424,7 +380,7 @@ function normalise(o) {
     device: pick(o.device, DEVICES, d.device),
     screen: { preset: pick(sc.preset, SCREENS, d.screen.preset), brightness: num(sc.brightness, 0.05, 1, d.screen.brightness) },
     room: { light: pick(rm.light, ROOMS, d.room.light), lux: num(rm.lux, 0, LUX_MAX, d.room.lux), surface: pick(rm.surface, SURFACES, d.room.surface),
-      kelvin: num(rm.kelvin, 1667, 6500, d.room.kelvin), time: rm.time == null ? null : num(rm.time, 6, 22, null) },
+      kelvin: num(rm.kelvin, 1667, 6500, d.room.kelvin) },
     eyes: { cvd: pick(ey.cvd, cvds, d.eyes.cvd), severity: num(ey.severity, 0.1, 1, d.eyes.severity), logmar: num(ey.logmar, 0, LOGMAR_MAX, d.eyes.logmar),
       distanceCm: ey.distanceCm == null ? null : num(ey.distanceCm, 10, 200, null), contrast: num(ey.contrast, 0.1, 1, d.eyes.contrast), hazy: ey.hazy === true },
     checks: Object.fromEntries(Object.keys(d.checks).map((k) => [k, ck[k] === true])),
@@ -437,10 +393,6 @@ function normalise(o) {
 const lum = (rgb) => rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const parseRgb = (str) => { const m = str.match(/[\d.]+/g); return m ? { rgb: m.slice(0, 3).map(Number), a: m[3] === undefined ? 1 : +m[3] } : null; };
-function bgOf(el, win) {
-  for (let n = el; n; n = n.parentElement) { const c = parseRgb(win.getComputedStyle(n).backgroundColor); if (c && c.a > 0.5) return c.rgb; }
-  return [255, 255, 255];
-}
 let lastCheck = null;
 function checkElement(el, ev) {
   lastCheck = { el, ev: { clientX: ev.clientX, clientY: ev.clientY } };
@@ -515,7 +467,6 @@ function activeFilters() {
   const add = (label, clear) => f.push({ label, clear });
   if (S.screen.preset !== d.screen.preset) add(SCREENS[S.screen.preset].name, () => (S.screen.preset = d.screen.preset));
   if (S.screen.brightness !== 1) add(`${Math.round(S.screen.brightness * 100)}% brightness`, () => (S.screen.brightness = 1));
-  if (S.room.time != null) add(`${dayAt(S.room.time).caption}`, () => { S.room = clone(d.room); S.screen.brightness = 1; });
   else {
     if (S.room.kelvin < 6500) add(`Night light ${S.room.kelvin} K`, () => (S.room.kelvin = 6500));
     if (S.room.lux > 0) add(`${ROOMS[S.room.light]?.name || 'Room light'} · ${fmtLux(S.room.lux)}`, () => { S.room.lux = 0; S.room.light = 'asis'; });
@@ -691,7 +642,6 @@ window.__bdl = {
   ready: true,
   apply(next) { S = normalise(clone(next)); update(); },
   get: () => clone(S),
-  setTime: (t) => { setTime(t); update(); },
   check: (selector) => { const el = $('sample').contentDocument.querySelector(selector); const r = el.getBoundingClientRect(); checkElement(el, { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }); return $('check').innerText; },
   loadImage: (file) => loadImage(file),
   removeImage,

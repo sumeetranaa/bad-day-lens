@@ -30,13 +30,12 @@ const cvd = (id, name, what, severity = 1) => ({ group: 'Eyes', id, name, what, 
 export const CONDITIONS = [
   { group: 'Screen', id: 'good-day', name: 'Good day', what: 'Standard screen, no extra light, typical eyes', keys: [], p: {} },
   { group: 'Screen', id: 'budget', name: SCREENS.budget.name, what: 'Low contrast, half the colour range, in indoor light (300 lux)', keys: ['screen', 'room'], p: { screen: { preset: 'budget' }, room: { light: 'indoor', lux: 300 } } },
-  { group: 'Screen', id: 'outdoors', name: SCREENS.phone.name, what: 'A bright phone screen at full brightness in daylight (20,000 lux)', keys: ['screen', 'room'], p: { screen: { preset: 'phone' }, room: { light: 'daylight', lux: 20000 } } },
   { group: 'Screen', id: 'dimmed', name: 'Dimmed screen', what: 'Standard screen at 40% brightness in indoor light', keys: ['screen', 'room'], p: { screen: { brightness: 0.4 }, room: { light: 'indoor', lux: 300 } } },
   { group: 'Screen', id: 'night-light', name: 'Night light', what: 'Warm tint (3400 K) at 35% brightness in a dark room', keys: ['screen', 'room'], p: { screen: { brightness: 0.35 }, room: { light: 'dark', lux: 1, kelvin: 3400 } } },
   { group: 'Room', id: 'indoor', name: 'Indoor light', what: `Standard screen in ordinary room light (${ROOMS.indoor.lux} lux)`, keys: ['room'], p: { room: { light: 'indoor', lux: ROOMS.indoor.lux } } },
   { group: 'Room', id: 'overcast', name: 'By a window', what: `Overcast daylight on the screen (${ROOMS.overcast.lux.toLocaleString('en-GB')} lux)`, keys: ['room'], p: { room: { light: 'overcast', lux: ROOMS.overcast.lux } } },
   { group: 'Room', id: 'daylight', name: 'Daylight', what: `Standard screen in daylight (${ROOMS.daylight.lux.toLocaleString('en-GB')} lux)`, keys: ['room'], p: { room: { light: 'daylight', lux: ROOMS.daylight.lux } } },
-  { group: 'Room', id: 'sun', name: 'Direct sun', what: `Bright outdoor screen with the sun on it (${ROOMS.sun.lux.toLocaleString('en-GB')} lux, a worst case)`, keys: ['screen', 'room'], p: { screen: { preset: 'phone' }, room: { light: 'sun', lux: ROOMS.sun.lux } } },
+  { group: 'Room', id: 'sun', name: 'Direct sun', what: `Standard screen with the sun on it (${ROOMS.sun.lux.toLocaleString('en-GB')} lux, a worst case)`, keys: ['room'], p: { room: { light: 'sun', lux: ROOMS.sun.lux } } },
   cvd('protanomaly', 'Protanomaly', 'Reds weaker (severity 0.6)', 0.6),
   cvd('deuteranomaly', 'Deuteranomaly', 'Greens weaker (severity 0.6), the most common type', 0.6),
   cvd('tritanomaly', 'Tritanomaly', 'Blues weaker (severity 0.6)', 0.6),
@@ -88,9 +87,31 @@ function textPair(fg255, bg255, s) {
 // From the live sample page: every visible text colour pair, the colours
 // that carry meaning, links told apart by colour, and the smallest text.
 function parseRgb(str) { const m = str && str.match(/[\d.]+/g); return m ? { rgb: m.slice(0, 3).map(Number), a: m[3] === undefined ? 1 : +m[3] } : null; }
-function bgOf(el, win) {
-  for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const c = parseRgb(win.getComputedStyle(n).backgroundColor); if (c && c.a > 0.5) return c.rgb; }
+// The colour behind a text: the nearest solid background; for a linear
+// gradient, its colour at the centre of the text (first gradient layer).
+export function bgOf(el, win) {
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const cs = win.getComputedStyle(n);
+    const c = parseRgb(cs.backgroundColor); if (c && c.a > 0.5) return c.rgb;
+    const g = gradientAt(cs.backgroundImage, n.getBoundingClientRect(), el.getBoundingClientRect());
+    if (g) return g;
+  }
   return [255, 255, 255];
+}
+function gradientAt(img, box, at) {
+  const m = img && img.match(/linear-gradient\((.*?)\)(?:,\s*(?:linear|radial|url)|$)/);
+  if (!m) return null;
+  const body = m[1] + ')';
+  const ang = /^\s*(-?[\d.]+)deg/.exec(body); const a = ((ang ? +ang[1] : 180) * Math.PI) / 180;
+  const stops = [...body.matchAll(/(rgba?\([^)]*\))\s*(?:([\d.]+)%)?/g)].map((s) => ({ c: parseRgb(s[1]), p: s[2] === undefined ? null : +s[2] / 100 }));
+  if (!stops.length || stops.some((s) => !s.c || s.c.a <= 0.5)) return null;
+  stops.forEach((s, i) => { if (s.p === null) s.p = stops.length === 1 ? 0 : i / (stops.length - 1); });
+  const L = Math.abs(box.width * Math.sin(a)) + Math.abs(box.height * Math.cos(a)) || 1;
+  const dx = at.left + at.width / 2 - (box.left + box.width / 2), dy = at.top + at.height / 2 - (box.top + box.height / 2);
+  const t = Math.min(1, Math.max(0, (dx * Math.sin(a) - dy * Math.cos(a)) / L + 0.5));
+  let i = stops.findIndex((s) => s.p >= t); if (i <= 0) return stops[Math.max(0, i)].c.rgb;
+  const A = stops[i - 1], B = stops[i], f = (t - A.p) / (B.p - A.p || 1);
+  return [0, 1, 2].map((k) => Math.round(A.c.rgb[k] + (B.c.rgb[k] - A.c.rgb[k]) * f));
 }
 const snippet = (t) => { t = t.replace(/\s+/g, ' ').trim(); return t.length > 26 ? t.slice(0, 25) + '…' : t; };
 
@@ -256,6 +277,7 @@ function overflowCount(doc) {
   for (const el of doc.body.querySelectorAll('*')) {
     const cs = win.getComputedStyle(el);
     if (!/hidden|clip/.test(cs.overflowX + cs.overflowY) && cs.textOverflow !== 'ellipsis') continue;
+    if (el.clientWidth <= 1 && el.clientHeight <= 1) continue; // visually hidden on purpose (screen-reader text)
     if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) clipped++;
   }
   return { clipped, sideways: doc.documentElement.scrollWidth > win.innerWidth + 1 };

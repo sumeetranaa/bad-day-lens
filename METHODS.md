@@ -50,12 +50,6 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 
 **What this can't tell you.** Cataract-like haze varies a great deal from person to person. Every amount here is an author's assumption, and the glare spread is a short-range stand-in: real glare reaches much further from bright areas.
 
-### day — Approximation
-
-**Model.** A curve from 06:00 to 22:00 sets light level (log lux), screen brightness and night-light warmth for someone out by day and at home in the evening.
-
-**What this can't tell you.** Days differ. The curve is an author's assumption, not measured light; set Light and Warmth yourself for a specific place.
-
 ### checks — Checks only
 
 **Model.** Real CSS rules applied to the sample's own styles.
@@ -70,7 +64,7 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 - Black level fraction: *b* = 1 ÷ native contrast (0 for the ideal reference screen).
 - Reflected ambient luminance: *L*<sub>amb</sub> = *E* · ρ ÷ π (*E* in lux, ρ the surface reflectance).
 - On-screen value: out = (*W*·(*b* + (1 − *b*)·*v*) + *L*<sub>amb</sub>) ÷ (*W* + *L*<sub>amb</sub>), so white stays at 1 on your display.
-- Contrast readout: black and white are run through the same colour pipeline as the preview, then compared with the WCAG 2 contrast formula, (*L*<sub>1</sub> + 0.05) ÷ (*L*<sub>2</sub> + 0.05). Click-to-check uses the same formula on the clicked text, so the two numbers always agree. The 4.5 : 1 mark is WCAG AA for body text; WCAG does not define lighting, so it is shown as a yardstick, not a pass or fail. WCAG's 0.05 term already stands for some ambient flare; here it is added on top of the modelled reflection, so the numbers are conservative and in bright light can be well below the physical ratio (for example 9.6 : 1 against a physical 16.7 : 1 for the phone at 30,000 lux). The panel shows both. The readout uses brightness, black level and room light only: eye settings and the night-light tint are left out of it. In a dark room a warm tint costs no real contrast; with room light it costs a little (white gets dimmer while the reflection stays), which the readout does not show.
+- Contrast readout: black and white are run through the same colour pipeline as the preview, then compared with the WCAG 2 contrast formula, (*L*<sub>1</sub> + 0.05) ÷ (*L*<sub>2</sub> + 0.05). Click-to-check uses the same formula on the clicked text, so the two numbers always agree. The 4.5 : 1 mark is WCAG AA for body text; WCAG does not define lighting, so it is shown as a yardstick, not a pass or fail. WCAG's 0.05 term already stands for some ambient flare; here it is added on top of the modelled reflection, so the numbers are conservative and in bright light can be well below the physical ratio. The panel shows both. The readout uses brightness, black level and room light only: eye settings and the night-light tint are left out of it. In a dark room a warm tint costs no real contrast; with room light it costs a little (white gets dimmer while the reflection stays), which the readout does not show.
 - Gamut (approximation): each colour is pulled towards its own Rec. 709 luminance, keeping a fraction √*k* of its chroma, where *k* is the preset's sRGB area coverage (area grows roughly with chroma squared). Coverage is an area overlap, not a saturation percentage, so this is only a stand-in.
 - Warmth (night light): Kang et al. (2002) cubic fit of the Planckian locus gives the chromaticity of a *K*-kelvin white; converted to linear sRGB and divided by the 6500 K blackbody result (not D65; the two differ by Δuv ≈ 0.003), then scaled so the largest gain is 1. Applied to the light the screen emits, before the room's reflected light is added, so the reflected light stays neutral. Chromatic adaptation is not modelled.
 
@@ -89,10 +83,6 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 | --- | --- | --- | --- | --- |
 | Standard screen | 300 | ideal (∞) | full | peakNits: author's assumption; contrast: author's assumption; whiteK: srgb |
 | Budget screen | 262 | 350:1 | 50% | peakNits: brief; contrast: brief; gamut: brief |
-| Screen outdoors | 1500 | ideal (∞) | full | peakNits: tomsguide; contrast: author's assumption; gamut: author's assumption |
-
-The phone preset uses a measured peak only; no published contrast or gamut measurement was found, so those are assumptions. Peak brightness is reached only outdoors with auto-brightness.
-
 ### Room light
 
 | Preset | Lux | Source |
@@ -139,7 +129,6 @@ The phone preset uses a measured peak only; no published contrast or gamut measu
 - **xiongLegge2021**: Xiong, Lei, Calabrèse & Legge (2021). Simulating visibility and reading performance in low vision. Frontiers in Neuroscience 15. Digital blur as a stand-in for optical blur, valid up to roughly logMAR 1.5–2.0 (per the brief).
 - **kang2002**: Kang, Moon, Hong, Lee, Cho & Kim (2002). Design of advanced color temperature control system for HDTV applications. J. Korean Physical Society 41(6), 865–871. Cubic fit of the Planckian locus.
 - **statcounter**: StatCounter Global Stats, India, 2026 screen resolutions (per the brief).
-- **tomsguide**: Tom's Guide lab: Pixel 9a measured at 2,076 nits (2025). The 1,500-nit figure used here for a typical phone outdoors comes from the brief and was not re-checked. https://www.tomsguide.com/phones/google-pixel-phones/google-pixel-9a-display-tested-this-blows-away-the-iphone-16e
 
 ## Limits
 

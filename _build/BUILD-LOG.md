@@ -96,3 +96,6 @@ Sumeet: the Ridebell sample "looks very old school"; he asked for a modern, real
 
 ## Round 14
 Chips restyled as readable tints (planted issue now hue-only scanning, not contrast); sticky sidebar; sample note. Pass r14-01: all pass.
+
+## Round 15
+Removed Screen outdoors and Time of day; gradient-aware text background in report and click to check; hidden text no longer counted as clipped; dark-mode link contrast. Pass r15-01: all pass.

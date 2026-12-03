@@ -19,7 +19,6 @@ export const SOURCES = {
   xiongLegge2021: 'Xiong, Lei, Calabrèse & Legge (2021). Simulating visibility and reading performance in low vision. Frontiers in Neuroscience 15. Digital blur as a stand-in for optical blur, valid up to roughly logMAR 1.5–2.0 (per the brief).',
   kang2002: 'Kang, Moon, Hong, Lee, Cho & Kim (2002). Design of advanced color temperature control system for HDTV applications. J. Korean Physical Society 41(6), 865–871. Cubic fit of the Planckian locus.',
   statcounter: 'StatCounter Global Stats, India, 2026 screen resolutions (per the brief).',
-  tomsguide: "Tom's Guide lab: Pixel 9a measured at 2,076 nits (2025). The 1,500-nit figure used here for a typical phone outdoors comes from the brief and was not re-checked. https://www.tomsguide.com/phones/google-pixel-phones/google-pixel-9a-display-tested-this-blows-away-the-iphone-16e",
   assumption: "Author's assumption.",
 };
 
@@ -62,11 +61,6 @@ export const SETTINGS = {
     model: 'Veiling glare (a wide, faint scatter of light), blur, contrast loss and a slight yellowing of the lens, together.',
     cant: "Cataract-like haze varies a great deal from person to person. Every amount here is an author's assumption, and the glare spread is a short-range stand-in: real glare reaches much further from bright areas.",
   },
-  day: {
-    trust: 'approx',
-    model: 'A curve from 06:00 to 22:00 sets light level (log lux), screen brightness and night-light warmth for someone out by day and at home in the evening.',
-    cant: "Days differ. The curve is an author's assumption, not measured light; set Light and Warmth yourself for a specific place.",
-  },
   checks: {
     trust: 'checks',
     model: "Real CSS rules applied to the sample's own styles.",
@@ -88,12 +82,6 @@ export const SCREENS = {
     peakNits: 262, contrast: 350, whiteK: 6500, gamut: 0.5,
     sources: { peakNits: 'brief', contrast: 'brief', gamut: 'brief' },
     note: '1366 × 768 TN class, e.g. a reviewer-measured 15.6" panel: 262 nits, 350:1, about 50% sRGB coverage.',
-  },
-  phone: {
-    name: 'Screen outdoors', trust: 'approx',
-    peakNits: 1500, contrast: Infinity, whiteK: 6500, gamut: 1,
-    sources: { peakNits: 'tomsguide', contrast: 'assumption', gamut: 'assumption' },
-    note: "A budget phone at full outdoor brightness. 1,500 nits is a best case: per the brief, a Tom's Guide lab test found most cheap phones measure under that, and a full white screen is usually dimmer than the lab peak. Black level and gamut are assumptions.",
   },
 };
 
@@ -153,19 +141,3 @@ export const GLARE = { amount: 0.15, sigmaDeg: 3, source: 'assumption' };
 // about one degree of visual angle, in a gamma-2.2 perceptual space.
 export const CONTRAST_SIGMA_DEG = 1;
 
-// Day curve (author's assumption): someone out and about by day, at home in
-// the evening. Light is interpolated in log lux between keys.
-export const DAY = {
-  source: 'assumption',
-  keys: [
-    { t: 6, lux: 400, brightness: 0.7, kelvin: 6500, caption: 'Dawn, waiting at the stop' },
-    { t: 8, lux: 4000, brightness: 1, kelvin: 6500, caption: 'Morning commute' },
-    { t: 10, lux: 15000, brightness: 1, kelvin: 6500, caption: 'Mid-morning, by a window' },
-    { t: 12.5, lux: 30000, brightness: 1, kelvin: 6500, caption: 'Noon, on a bus' },
-    { t: 15, lux: 20000, brightness: 1, kelvin: 6500, caption: 'Afternoon, outside a café' },
-    { t: 17.5, lux: 3000, brightness: 1, kelvin: 6500, caption: 'Late afternoon, clouding over' },
-    { t: 19, lux: 300, brightness: 0.8, kelvin: 5000, caption: 'Evening, lights on indoors' },
-    { t: 21, lux: 30, brightness: 0.5, kelvin: 3800, caption: 'Late evening, night light on' },
-    { t: 22, lux: 1, brightness: 0.35, kelvin: 3400, caption: 'Bedtime, in the dark' },
-  ],
-};

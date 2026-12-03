@@ -23,6 +23,7 @@ html.bdl-dark .balance { background: linear-gradient(135deg, #13241B 0%, #173A27
 html.bdl-dark .balance .waves path { fill: rgba(255,255,255,.05); }
 html.bdl-dark .big { color: #BFEACD; }
 html.bdl-dark .gain { background: rgba(255,255,255,.08); }
+html.bdl-dark .quiet-link { color: #6CC48A; }
 html.bdl-dark .fund-ico, html.bdl-dark .shield { background: #1F3A2B; color: #BFEACD; stroke: #BFEACD; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Manrope', system-ui, sans-serif; line-height: 1.45; -webkit-font-smoothing: antialiased; }

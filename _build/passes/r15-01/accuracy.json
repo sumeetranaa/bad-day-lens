@@ -1,0 +1,258 @@
+{
+  "A": [
+    {
+      "group": "screen: budget laptop",
+      "plan": "screen gamut (approximation) → screen + room",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0.386,
+      "p99DE2000": 1.428,
+      "maxDE2000": 2.52,
+      "pass": true
+    },
+    {
+      "group": "room: daylight 20,000 lux",
+      "plan": "screen + room",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0.221,
+      "p99DE2000": 0.734,
+      "maxDE2000": 0.94,
+      "pass": true
+    },
+    {
+      "group": "room: direct sun, budget",
+      "plan": "screen gamut (approximation) → screen + room",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0.173,
+      "p99DE2000": 0.818,
+      "maxDE2000": 0.84,
+      "pass": true
+    },
+    {
+      "group": "room: warmth 3400 K",
+      "plan": "warmth 3400 K",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0.001,
+      "p99DE2000": 0,
+      "maxDE2000": 0.58,
+      "pass": true
+    },
+    {
+      "group": "eyes: protanomaly 0.6",
+      "plan": "protanomaly 0.6 (Machado 2009)",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0.009,
+      "p99DE2000": 0.353,
+      "maxDE2000": 0.84,
+      "pass": true
+    },
+    {
+      "group": "eyes: deuteranomaly 0.6",
+      "plan": "deuteranomaly 0.6 (Machado 2009)",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0.004,
+      "p99DE2000": 0.146,
+      "maxDE2000": 0.83,
+      "pass": true
+    },
+    {
+      "group": "eyes: tritanomaly 0.6",
+      "plan": "tritanomaly 0.6 (Machado 2009)",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0,
+      "p99DE2000": 0,
+      "maxDE2000": 0.44,
+      "pass": true
+    },
+    {
+      "group": "eyes: protanopia",
+      "plan": "protanopia (Viénot 1999)",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0,
+      "p99DE2000": 0,
+      "maxDE2000": 0.51,
+      "pass": true
+    },
+    {
+      "group": "eyes: deuteranopia",
+      "plan": "deuteranopia (Viénot 1999)",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0,
+      "p99DE2000": 0,
+      "maxDE2000": 0.45,
+      "pass": true
+    },
+    {
+      "group": "eyes: tritanopia",
+      "plan": "tritanopia (Brettel 1997)",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0.156,
+      "p99DE2000": 0.948,
+      "maxDE2000": 2.17,
+      "pass": true
+    },
+    {
+      "group": "eyes: achromatopsia",
+      "plan": "achromatopsia (luminance)",
+      "borderExcludedPx": 0,
+      "meanDE2000": 0.002,
+      "p99DE2000": 0,
+      "maxDE2000": 0.39,
+      "pass": true
+    },
+    {
+      "group": "eyes: 20/80 blur",
+      "plan": "acuity blur",
+      "borderExcludedPx": 4,
+      "meanDE2000": 0.109,
+      "p99DE2000": 0.835,
+      "maxDE2000": 4.27,
+      "pass": true
+    },
+    {
+      "group": "eyes: logMAR 1.0 blur",
+      "plan": "acuity blur",
+      "borderExcludedPx": 9,
+      "meanDE2000": 0.202,
+      "p99DE2000": 1.208,
+      "maxDE2000": 4.55,
+      "pass": true
+    },
+    {
+      "group": "eyes: contrast 50%",
+      "plan": "contrast sensitivity",
+      "borderExcludedPx": 76,
+      "meanDE2000": 0.394,
+      "p99DE2000": 1.246,
+      "maxDE2000": 2.95,
+      "pass": true
+    },
+    {
+      "group": "eyes: hazy lens",
+      "plan": "veiling glare (hazy lens) → acuity blur → contrast sensitivity → lens yellowing",
+      "borderExcludedPx": 130,
+      "meanDE2000": 0.42,
+      "p99DE2000": 1.108,
+      "maxDE2000": 1.83,
+      "pass": true
+    },
+    {
+      "group": "combined: noon on a bus",
+      "plan": "screen gamut (approximation) → screen + room → acuity blur → contrast sensitivity → deuteranomaly 0.6 (Machado 2009)",
+      "borderExcludedPx": 62,
+      "meanDE2000": 0.458,
+      "p99DE2000": 1.142,
+      "maxDE2000": 1.57,
+      "pass": true
+    }
+  ],
+  "B": [
+    {
+      "chromeEmulation": "protanopia",
+      "ourModel": "Machado 2009, protanomaly 1.0",
+      "meanDE2000": 0.021,
+      "p99DE2000": 0.485
+    },
+    {
+      "chromeEmulation": "protanopia",
+      "ourModel": "Viénot 1999 (what the tool uses)",
+      "meanDE2000": 3.818,
+      "p99DE2000": 14.344
+    },
+    {
+      "chromeEmulation": "deuteranopia",
+      "ourModel": "Machado 2009, deuteranomaly 1.0",
+      "meanDE2000": 0.021,
+      "p99DE2000": 0.482
+    },
+    {
+      "chromeEmulation": "deuteranopia",
+      "ourModel": "Viénot 1999 (what the tool uses)",
+      "meanDE2000": 3.035,
+      "p99DE2000": 10.874
+    },
+    {
+      "chromeEmulation": "tritanopia",
+      "ourModel": "Machado 2009, tritanomaly 1.0",
+      "meanDE2000": 0.021,
+      "p99DE2000": 0.448
+    },
+    {
+      "chromeEmulation": "tritanopia",
+      "ourModel": "Brettel 1997 (what the tool uses)",
+      "meanDE2000": 6,
+      "p99DE2000": 21.461
+    },
+    {
+      "chromeEmulation": "achromatopsia",
+      "ourModel": "Rec. 709 luminance (what the tool uses)",
+      "meanDE2000": 0.004,
+      "p99DE2000": 0.355
+    }
+  ],
+  "C": [
+    {
+      "logmar": 0.9,
+      "sigmaPx": 3.391,
+      "expected10to90": 8.691,
+      "reference": 8.764,
+      "fastPath": 8.269,
+      "refError": 0.0085,
+      "fastError": 0.0486,
+      "pass": true
+    },
+    {
+      "logmar": 1.1,
+      "sigmaPx": 5.4,
+      "expected10to90": 13.841,
+      "reference": 13.808,
+      "fastPath": 13.757,
+      "refError": 0.0024,
+      "fastError": 0.0061,
+      "pass": true
+    },
+    {
+      "logmar": 1.4,
+      "sigmaPx": 10.8,
+      "expected10to90": 27.682,
+      "reference": 27.511,
+      "fastPath": 28.298,
+      "refError": 0.0062,
+      "fastError": 0.0223,
+      "pass": true
+    },
+    {
+      "handCheck": "desktop @ default cm, logMAR 1",
+      "pxPerDegree": 37.7964,
+      "pxPerDegreeByHand": 37.7964,
+      "sigmaPx": 4.2814,
+      "sigmaByHand": 4.2814,
+      "pass": true
+    },
+    {
+      "handCheck": "mobile @ default cm, logMAR 1",
+      "pxPerDegree": 30.7869,
+      "pxPerDegreeByHand": 30.7869,
+      "sigmaPx": 3.4874,
+      "sigmaByHand": 3.4874,
+      "pass": true
+    },
+    {
+      "handCheck": "mobile @ 64 cm, logMAR 1",
+      "pxPerDegree": 61.5738,
+      "pxPerDegreeByHand": 61.5738,
+      "sigmaPx": 6.9749,
+      "sigmaByHand": 6.9749,
+      "pass": true
+    },
+    {
+      "handCheck": "tablet @ 20 cm, logMAR 1",
+      "pxPerDegree": 18.1423,
+      "pxPerDegreeByHand": 18.1423,
+      "sigmaPx": 2.0551,
+      "sigmaByHand": 2.0551,
+      "pass": true
+    }
+  ],
+  "consoleLogs": [],
+  "pass": true
+}

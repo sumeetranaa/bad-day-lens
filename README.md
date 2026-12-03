@@ -25,8 +25,8 @@ Until you add your own screenshot, the preview shows **Sprigwell**, a fictional 
 
 Settings sit in four numbered sections on the left, in the order light takes:
 
-1. **Screen.** A standard (good-quality) screen, a budget screen or a screen outdoors, plus brightness and a night-light warmth control. The panel shows peak brightness, native contrast and sRGB coverage, and says which figures are measured and which are assumptions.
-2. **Room.** The light falling on the screen, from a dark room to direct sun, with a glossy or matte surface. A **time of day** slider moves through a typical day, from waiting at the stop at dawn to bedtime in the dark. The contrast black text on white has left on this screen in this light is always shown at the foot of the panel.
+1. **Screen.** A standard (good-quality) screen or a budget screen, plus brightness and a night-light warmth control. The panel shows peak brightness, native contrast and sRGB coverage, and says which figures are measured and which are assumptions.
+2. **Room.** The light falling on the screen, from a dark room to direct sun, with a glossy or matte surface. The contrast black text on white has left on this screen in this light is always shown at the foot of the panel.
 3. **Eyes.** Colour vision (seven types; the three weaker-cone types have a severity slider), sharpness, contrast sensitivity and a hazy lens.
 4. **Checks.** Real rules applied to the sample's own CSS: text at 200%, WCAG 1.4.12 text spacing, reduced motion and dark mode. "Show me where" outlines the six weaknesses deliberately built into the sample.
 
