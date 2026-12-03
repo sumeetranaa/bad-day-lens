@@ -57,8 +57,8 @@ function buildPanel() {
       <h2 id="g-room">Room</h2>
       <p class="why">The light that falls on the screen.</p>
       ${setting('day', 'Time of day', `<div class="day" id="day-wrap">
-          <svg class="arc" viewBox="0 0 300 70" aria-hidden="true"><path d="M10 64 Q150 -18 290 64" class="arc-path"/><line x1="0" y1="64" x2="300" y2="64" class="horizon"/><g id="sunmoon"><circle r="7" class="sun"/></g></svg>
           <input type="range" id="time" min="6" max="22" step="0.25" aria-label="Time of day" aria-describedby="day-caption">
+          <svg class="arc" viewBox="0 0 300 70" aria-hidden="true"><path d="M10 64 Q150 -18 290 64" class="arc-path"/><line x1="0" y1="64" x2="300" y2="64" class="horizon"/><g id="sunmoon"><circle r="7" class="sun"/></g></svg>
           <div class="day-row"><output id="time-out"></output><span id="day-caption" class="caption"></span></div>
         </div>`)}
       ${setting('room', 'Light', `${seg('light', ROOMS, true, ' grid3')}
@@ -157,7 +157,7 @@ function sync() {
   const physTxt = !Number.isFinite(phys) ? 'unlimited' : phys >= 1000 ? 'over 1000 : 1' : `${phys < 10 ? phys.toFixed(1) : Math.round(phys)} : 1`;
   $('ratio-note').textContent = r > 20.5 ? 'The full 21 : 1. Nothing is washing the screen out.' : `Down from 21 : 1 by the WCAG formula, which adds its own allowance for room light, so it reads lower than the screen's physical white-to-black ratio (${physTxt}). WCAG asks 4.5 : 1 for body text (the mark). Click text in the sample to check it.`;
   const dev = DEVICES[S.device];
-  $('distance-note').textContent = `Assumes ${dev.distanceCm} cm from a ${dev.name.toLowerCase()} screen. Blur here: ${blurSigmaPx(S).toFixed(1)} px.`;
+  $('distance-note').textContent = `Assumes ${S.eyes.distanceCm || dev.distanceCm} cm from a ${dev.name.toLowerCase()} screen. Blur here: ${blurSigmaPx(S).toFixed(1)} px.`;
 }
 
 // ------------------------------------------------------------ preview
@@ -211,6 +211,8 @@ function update() {
   writeHash();
   sync();
   syncSituations();
+  // an open contrast check follows the settings, however they were changed
+  if (!$('check').hidden && lastCheck?.el.isConnected) checkElement(lastCheck.el, lastCheck.ev);
   requestAnimationFrame(updateCue);
   layout();
 }
@@ -291,13 +293,19 @@ function setTime(t) {
   const d = dayAt(t);
   S.room.time = t; S.room.lux = d.lux; S.room.light = nearestRoom(d.lux); S.room.kelvin = d.kelvin; S.screen.brightness = d.brightness;
 }
+function nearestTime(lux) {
+  let best = 12, err = Infinity;
+  for (let t = 6; t <= 22; t += 0.25) { const e = Math.abs(Math.log10(Math.max(1, dayAt(t).lux)) - Math.log10(Math.max(1, lux))); if (e < err - 1e-9) { err = e; best = t; } }
+  return best;
+}
 function syncDay() {
   const t = S.room.time;
-  $('time').value = t ?? 6;
+  // not set: the thumb waits at the time of day whose light is closest to the current room
+  $('time').value = t ?? nearestTime(S.room.lux);
   $('day-wrap').classList.toggle('off', t == null);
   $('time-out').textContent = t == null ? 'Not set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}`;
-  $('day-caption').textContent = t == null ? 'Drag to let light, brightness and warmth follow a day.' : dayAt(t).caption;
-  const p = ((t ?? 6) - 6) / 16; // 0..1 across the arc (not set: a ghost sun waits at dawn)
+  $('day-caption').textContent = t == null ? 'Drag to let light, brightness and warmth follow a typical day.' : dayAt(t).caption;
+  const p = ((t ?? 6) - 6) / 16; // 0..1 across the arc (hidden while not set)
   // point on the quadratic arc M10 64 Q150 -18 290 64
   const x = 10 + 280 * p, y = 64 - 164 * p * (1 - p);
   const night = t != null && (t < 6.75 || t > 19);
@@ -339,7 +347,9 @@ function bgOf(el, win) {
   for (let n = el; n; n = n.parentElement) { const c = parseRgb(win.getComputedStyle(n).backgroundColor); if (c && c.a > 0.5) return c.rgb; }
   return [255, 255, 255];
 }
+let lastCheck = null;
 function checkElement(el, ev) {
+  lastCheck = { el, ev: { clientX: ev.clientX, clientY: ev.clientY } };
   const win = $('sample').contentWindow;
   const fg = parseRgb(win.getComputedStyle(el).color).rgb, bg = bgOf(el, win);
   const before = ratio(fg.map((v) => v / 255), bg.map((v) => v / 255));
@@ -484,7 +494,7 @@ async function drawTile(i) {
   const sit = SITUATIONS.find((s) => s.id === report.ids[i]);
   const checksOn = Object.entries(S.checks).some(([k, v]) => v && k !== 'where');
   fig.querySelector('.desc').textContent = descFor(sit, !!report.ctx.shot);
-  fig.querySelector('.chips').innerHTML = trustOf(sit, checksOn, S).map((t) => `<span class="trust">${TRUST_ICON[t.shape]}${t.label}</span>`).join('');
+  fig.querySelector('.chips').innerHTML = trustOf(sit, checksOn, S).map((t) => `<span class="trust">${TRUST_ICON[t.shape]}${t.label}</span>`).join('') || '<span class="muted">No simulation</span>';
   fig.classList.add('working');
   const job = (report.jobs[i] = Symbol(i));
   await new Promise((r) => setTimeout(r, 30)); // let the label paint first
@@ -519,7 +529,7 @@ window.addEventListener('resize', () => report && fitTiles());
 async function openReport() {
   report = { ids: [...DEFAULT_TILES], tiles: [], jobs: [], frames: [],
     ctx: { cache: {}, close: $('view-close').checked, shot: $('shot').hidden ? null : $('shot'), frameFor: (w, h) => hiddenFrame(w, h) } };
-  $('report-sub').textContent = `${report.ctx.shot ? 'Your screenshot' : 'The sample'}, worked out pixel by pixel with the reference engine. Close-up shows one part near full size. Swap any tile.`;
+  $('report-sub').textContent = `${report.ctx.shot ? 'Your screenshot' : 'The sample'}, worked out pixel by pixel with the reference engine. Close-up shows one part of the design, larger. Swap any tile.`;
   $('tiles').innerHTML = report.ids.map((id, i) => tileHtml(i, id)).join('');
   $('tiles').querySelectorAll('select').forEach((sel, i) => sel.addEventListener('change', () => { report.ids[i] = sel.value; drawTile(i); }));
   $('report').showModal();
@@ -533,7 +543,8 @@ function closeReport() {
 
 async function reportCanvas() {
   if (!report || report.tiles.filter(Boolean).length < report.ids.length || $('tiles').querySelector('.working')) { toast('Still working out the tiles. One moment.'); return null; }
-  return composite(report.tiles, { source: report.ctx.shot ? 'Your screenshot' : 'The Ridebell sample', close: report.ctx.close });
+  return composite(report.tiles, { source: report.ctx.shot ? 'Your screenshot' : 'The Ridebell sample', close: report.ctx.close,
+    checks: report.ctx.shot ? [] : [['text200', 'text at 200%'], ['spacing', 'text spacing'], ['reducedMotion', 'reduced motion'], ['dark', 'dark mode']].filter(([k]) => S.checks[k]).map(([, n]) => n) });
 }
 
 async function copyReport() {

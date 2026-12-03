@@ -151,7 +151,7 @@ export function trustOf(sit, checksOn = false, current = null) {
 
 // ------------------------------------------------------------ composite PNG
 // 3 × 2 grid at 2× density, labels drawn with the app's own font.
-export function composite(tiles, { source, close = false }) {
+export function composite(tiles, { source, close = false, checks = [] }) {
   // close-ups share one scale so every tile shows the same size of text
   const common = close ? Math.min(...tiles.map((t) => Math.min((440 - 24) / t.img.width, (280 - 24) / t.img.height))) : null;
   const D = 2, TW = 440, TH = 280, GAP = 20, M = 32, LABEL = 78, HEAD = 76, FOOT = 64;
@@ -187,8 +187,9 @@ export function composite(tiles, { source, close = false }) {
     g.fillStyle = '#55544F'; g.font = font(450, 12.5);
     g.fillText(`${t.sit.desc} · ${DEVICES[t.device].name.toLowerCase()}`, x, y + TH + 41);
     if (t.caveat) { g.fillStyle = '#6B6A65'; g.font = font(450, 12); g.fillText(t.caveat, x, y + TH + 59); }
-    // trust labels, right-aligned on the title line
+    // trust labels, right-aligned on the title line (a good day simulates nothing, and says so)
     let tx = x + TW;
+    if (!t.trust.length) { g.font = font(500, 11.5); g.fillStyle = '#6B6A65'; g.textAlign = 'right'; g.fillText('No simulation', tx, y + TH + 22); g.textAlign = 'left'; }
     for (const tr of [...t.trust].reverse()) {
       g.font = font(540, 11.5);
       const tw = g.measureText(tr.label).width + 26;
@@ -200,7 +201,7 @@ export function composite(tiles, { source, close = false }) {
     }
   });
   g.fillStyle = '#6B6A65'; g.font = font(450, 12);
-  g.fillText(`To recreate: Share report → ${close ? 'Close-up' : 'Whole screen'} → ${tiles.map((t) => t.sit.name).join(', ')}.`, M, H - M - 12);
+  g.fillText(`To recreate: Share report → ${close ? 'Close-up' : 'Whole screen'} → ${tiles.map((t) => `${t.sit.name} (${DEVICES[t.device].name.toLowerCase()})`).join(', ')}. Checks on: ${checks.length ? checks.join(', ') : 'none'}.`, M, H - M - 12);
   g.fillText(`Approximations, not a diagnostic or medical tool. ${PAGES_LIVE ? `Models and sources: ${PAGES_URL}` : 'Models and sources are listed in METHODS.md in the Bad Day Lens repository.'}`, M, H - M + 6);
   return c;
 }

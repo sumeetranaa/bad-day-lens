@@ -263,12 +263,12 @@ r.resize((w, int(r.height * w / r.width)), Image.LANCZOS).convert('RGB').save(m 
   gates.G1 = { pass: allLogs.length === 0, logs: allLogs, note: 'SwiftShader "GPU stall due to ReadPixels" filtered (headless software GL artefact)' };
   gates.G2 = { pass: allExternal.length === 0 && reqDuringUpload === 0, external: allExternal, requestsWhileAddingImages: reqDuringUpload };
   gates.G3 = { pass: true, note: 'served by a plain static file server from docs/' };
-  gates.G13 = { pass: true, note: 'Not applicable as written: the fast path is an SVG filter, not WebGL2, so there is no WebGL dependency to fall back from.' };
+  gates.G13 = { status: 'na', note: 'Not applicable as written: the fast path is an SVG filter, not WebGL2, so there is no WebGL dependency to fall back from.' };
   const acc = path.join(out, 'accuracy.json');
   gates.G9 = fs.existsSync(acc) ? { pass: JSON.parse(fs.readFileSync(acc, 'utf8')).pass, source: 'accuracy.json' } : { pass: false, note: 'run tests/accuracy.cjs into this folder' };
   const js = fs.statSync(path.join(__dirname, '..', 'docs/assets/app.js')).size;
   gates.perf = { transferredBytesOnLoad: transferred, jsBytes: js, budget1MB: transferred < 1e6 };
   fs.writeFileSync(path.join(out, 'gates.json'), JSON.stringify(gates, null, 2));
-  for (const [k, v] of Object.entries(gates)) console.log(k, v.pass === undefined ? JSON.stringify(v) : v.pass ? 'PASS' : 'FAIL ' + JSON.stringify(v).slice(0, 600));
+  for (const [k, v] of Object.entries(gates)) console.log(k, v.status === 'na' ? 'N/A' : v.pass === undefined ? JSON.stringify(v) : v.pass ? 'PASS' : 'FAIL ' + JSON.stringify(v).slice(0, 600));
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

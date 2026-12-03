@@ -1,5 +1,7 @@
 # STATE — read this first when resuming
 
+**Latest:** R4 mean 4.0 (all 4s). R4 fixes committed, gates pass on `_build/passes/r4-01`. Next: review round 5. Not done in R4: frequency-dependent blur (documented as lower bound instead), report speed (8.8 s).
+
 **Project:** Bad Day Lens (sumeetranaa/bad-day-lens), branch `build`. Never push to `main`.
 **Sumeet's standing instruction (2 Dec 2026, overnight):** keep looping autonomously — build, test, review, fix — until the session ends; keep everything resumable.
 

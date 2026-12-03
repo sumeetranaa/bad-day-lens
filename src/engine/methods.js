@@ -19,7 +19,7 @@ export const SOURCES = {
   xiongLegge2021: 'Xiong, Lei, Calabrèse & Legge (2021). Simulating visibility and reading performance in low vision. Frontiers in Neuroscience 15. Digital blur as a stand-in for optical blur, valid up to roughly logMAR 1.5–2.0 (per the brief).',
   kang2002: 'Kang, Moon, Hong, Lee, Cho & Kim (2002). Design of advanced color temperature control system for HDTV applications. J. Korean Physical Society 41(6), 865–871. Cubic fit of the Planckian locus.',
   statcounter: 'StatCounter Global Stats, India, 2026 screen resolutions (per the brief).',
-  tomsguide: "Tom's Guide lab: Pixel 9a measured at 2,076 nits; most cheap phones measured under 1,500 nits (2025). https://www.tomsguide.com/phones/google-pixel-phones/google-pixel-9a-display-tested-this-blows-away-the-iphone-16e",
+  tomsguide: "Tom's Guide lab: Pixel 9a measured at 2,076 nits (2025). The 1,500-nit figure used here for a typical phone outdoors comes from the brief and was not re-checked. https://www.tomsguide.com/phones/google-pixel-phones/google-pixel-9a-display-tested-this-blows-away-the-iphone-16e",
   assumption: "Author's assumption.",
 };
 
@@ -50,7 +50,7 @@ export const SETTINGS = {
   sharpness: {
     trust: 'approx',
     model: 'Gaussian blur sized from the acuity, the device\'s pixels per degree and the viewing distance.',
-    cant: "Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The blur size comes from the author's own derivation (letters at the acuity limit keep 10% of their detail contrast), not from a published calibration. Real defocus is not Gaussian.",
+    cant: "Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The blur size comes from the author's own derivation (letters at the acuity limit keep 10% of their detail contrast), not from a published calibration. That 10% matches a typical eye only near 20/20: for 20/80 and worse the blur is probably too weak, perhaps by half again, so read it as the least such a person would lose. Real defocus is not Gaussian.",
   },
   contrastSens: {
     trust: 'approx',

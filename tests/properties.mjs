@@ -90,7 +90,8 @@ check('kang2002-vs-colour-science', kWorst < 1e-6, { maxAbsError: kWorst });
   for (const [k, v] of Object.entries(SETTINGS)) if (/not modell?ed yet/i.test(v.cant + v.model)) misses.push(`SETTINGS.${k} says something is not modelled yet`);
   check('methods-text-matches-plan', misses.length === 0, { misses }); }
 
-// 11. blur criterion: at every acuity, a letter at the acuity limit (strokes one
+// 11. implementation check only (it re-evaluates the stated derivation; it does
+//     not validate the 10% criterion against vision): at every acuity, a letter at the acuity limit (strokes one
 //     MAR wide) keeps exactly 10% of its detail contrast once the viewer's own
 //     typical blur is added
 { const worst = [0.1, 0.3, 0.5, 1, 1.5].map((lm) => {
@@ -100,7 +101,7 @@ check('kang2002-vs-colour-science', kWorst < 1e-6, { maxAbsError: kWorst });
     const total = Math.hypot(simArcmin, eyeArcmin), f = 1 / (2 * m);
     return Math.abs(Math.exp(-2 * Math.PI ** 2 * total ** 2 * f ** 2) - BLUR_CRITERION);
   }).reduce((a, b) => Math.max(a, b));
-  check('blur-keeps-10pc-at-threshold', worst < 1e-9, { worst }); }
+  check('blur-implements-stated-derivation', worst < 1e-9, { worst }); }
 
 const pass = results.every((r) => r.pass);
 console.log(JSON.stringify({ test: 'properties', pass, results }, null, 1));

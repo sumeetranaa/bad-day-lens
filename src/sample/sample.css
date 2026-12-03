@@ -129,6 +129,6 @@ html.bdl-where [data-planted] { outline: 2px dashed #111; outline-offset: 3px; b
 html.bdl-where [data-mark]::after { content: attr(data-mark); position: absolute; top: -.7rem; right: -.7rem; z-index: 5; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: #111; color: #fff; font: 700 .72rem/1 'Manrope', sans-serif; letter-spacing: 0; }
 html.bdl-where svg[data-planted] { outline-offset: 0; }
 /* inline link: the number sits inline before the words, so it can't cover text */
-html.bdl-where a[data-planted] { box-decoration-break: clone; -webkit-box-decoration-break: clone; outline-offset: 1px; }
-html.bdl-where a[data-mark]::after { content: none; }
-html.bdl-where a[data-mark]::before { content: attr(data-mark); display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; margin-right: .3rem; border-radius: 50%; background: #111; color: #fff; font: 700 .7rem/1 'Manrope', sans-serif; letter-spacing: 0; vertical-align: .1em; }
+html.bdl-where a[data-planted] { white-space: nowrap; outline-offset: 1px; }
+html.bdl-where a[data-mark]::after, html.bdl-where p[data-mark]::after { content: none; }
+html.bdl-where a[data-mark]::before, html.bdl-where p[data-mark]::before { content: attr(data-mark); display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; margin-right: .3rem; border-radius: 50%; background: #111; color: #fff; font: 700 .7rem/1 'Manrope', sans-serif; letter-spacing: 0; vertical-align: .1em; }

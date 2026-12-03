@@ -60,3 +60,12 @@ Shell, Ridebell sample, engine core; still at 1440×900 with Budget laptop + Day
   - keyboard contrast check and named radio groups;
   - hand-computed blur checks, plus a METHODS-vs-plan text test.
 - Gates and accuracy pass on `_build/passes/r1-04`. Review round 2 started.
+
+## Review 4 fixes (pass r4-01, all gates pass, G13 now recorded as N/A)
+- Blur: METHODS, the Sharpness note and README now say the 10% criterion fits only near 20/20 and the blur is a lower bound for 20/80 and worse; the property test is renamed as an implementation check, not a validation.
+- Panel: time-of-day arc hidden until a time is set (thumb waits at the time whose light matches the room); readout gradient removed, so the Light row is never half-faded.
+- Report: footer records each tile's device and the checks that were on; Typical tile says "No simulation"; dialog copy no longer claims "near full size".
+- Sample: marker 6 stays with its link (nowrap); text-block markers sit inline, so 2 no longer grazes text.
+- Contrast check popover recomputes whenever settings change; distance note uses the link's distance.
+- Copy: tomsguide source, README gate count and severity wording, tritanomaly caution, warmth-readout caveat.
+- Scroll cue is a small corner chip; situation chips fade at the edge on phones.
