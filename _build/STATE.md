@@ -86,3 +86,8 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 - Colours tuned so axe flags exactly the planted contrast issues: brand #187A45 (white on it 5.4:1), faint text #979E99 (2.5:1), cash amount large and bold (3:1 rule). A <main> landmark added.
 - The chart is a fixed SVG image (chart.svg, chart-dark.svg; copied by build.mjs; serve.cjs now serves .svg as image/svg+xml).
 - G8: screenshots freeze the sample's CSS animation (the pulsing dot). Same-page renders still match exactly; a freshly opened page may round the eye filters 1–4/255 differently where chart lines cross, so that one comparison allows 4/255 (recorded in gates.json). Settings must still match exactly.
+
+## Round 14: product-grade chips, sticky sidebar, sample note (pass r14-01, all gates + accuracy + properties + robustness pass)
+- Status chips were white text on mid green/red (low contrast, looked like a bug). Now soft tints with dark text (AA). They stay planted issue 1, reworded: told apart at a glance only by a green or red tint, no icon. axe no longer flags them, so the sample has one axe-caught plant (faint text): G5 expects 1, matched 1.
+- Sidebar is sticky at full height on desktop and tablet: nav at top, Settings at the foot; only the dashboard scrolls.
+- One-line note at the foot of the dashboard: "Sample design for Bad Day Lens. Sprigwell and its numbers are made up."

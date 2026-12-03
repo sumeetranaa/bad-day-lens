@@ -93,3 +93,6 @@ Info pop-ups replace inline notes; section subheadings kept; trust legend kept; 
 Sumeet: the Ridebell sample "looks very old school"; he asked for a modern, realistic dashboard like current fintech products, for desktop, tablet and mobile. Draft pictures were shown first; he approved.
 - Sprigwell, a fictional investing dashboard, replaces Ridebell. Same six planted weaknesses, now as a real fintech product would ship them.
 - Found while testing: the old test server sent .svg with the wrong type (the chart was missing in tests, so a gate passed for the wrong reason, caught by looking at the README screenshot); fixed. A pulsing dot and the eye filters' 8-bit rounding on diagonal lines made fresh-page pixels differ by up to 4/255; the determinism gate now freezes animations and allows 4/255 only for the fresh-page comparison.
+
+## Round 14
+Chips restyled as readable tints (planted issue now hue-only scanning, not contrast); sticky sidebar; sample note. Pass r14-01: all pass.

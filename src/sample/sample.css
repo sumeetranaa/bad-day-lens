@@ -8,7 +8,8 @@
 :root {
   --bg: #F3F5F2; --surface: #FFFFFF; --ink: #10201A; --ink-2: #56635C; --line: #E4E9E5; --soft: #EEF3EF;
   --brand: #187A45; --brand-2: #6CC48A; --deep: #0E3B26;
-  --ok: #3E9B57; --fail: #C8513F;          /* similar lightness: planted (red vs green only) */
+  --fail: #C8513F;                         /* the low-cash amount: planted */
+  --ok-bg: #E2F2E7; --ok-ink: #1C6B3A; --fail-bg: #FBE5E1; --fail-ink: #A63A2A; /* similar lightness: planted (green vs red only) */
   --faint: #979E99;                        /* 2.5:1 on the page: planted */
   --mine: #2F8C57; --bench: #B8703F;       /* chart lines by hue only, near-equal lightness: planted */
   --up: #17703D; --down: #A8321F;
@@ -34,7 +35,8 @@ svg { flex: none; }
 .app { display: grid; grid-template-columns: 15rem 1fr; min-height: 100vh; }
 
 /* sidebar */
-.side { background: var(--surface); border-right: 1px solid var(--line); padding: 1.6rem 1rem; display: flex; flex-direction: column; gap: 1.8rem; }
+.side { background: var(--surface); border-right: 1px solid var(--line); padding: 1.6rem 1rem; display: flex; flex-direction: column; gap: 1.8rem;
+  position: sticky; top: 0; height: 100vh; align-self: start; overflow-y: auto; } /* stays put; only the dashboard scrolls */
 .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; padding: 0 .6rem; }
 .brand svg { width: 1.9rem; height: 1.9rem; }
 .nav { display: flex; flex-direction: column; gap: .2rem; flex: 1; }
@@ -137,8 +139,11 @@ html.bdl-dark .chart .chart-dark { display: block; }
 .tx { grid-area: tx; }
 .txs { margin-top: .5rem; }
 .txs li:first-child { border-top: 0; }
-.chip { padding: .28rem .65rem; border-radius: 99rem; font-size: .74rem; font-weight: 700; color: #fff; }
-.chip.ok { background: var(--ok); } .chip.fail { background: var(--fail); }
+.chip { display: inline-block; padding: .2rem .6rem; border-radius: 99rem; font-size: .74rem; font-weight: 700; line-height: 1.35; }
+/* planted: readable tints, but told apart by hue alone (no icon or shape) */
+.chip.ok { background: var(--ok-bg); color: var(--ok-ink); } .chip.fail { background: var(--fail-bg); color: var(--fail-ink); }
+html.bdl-dark .chip.ok { background: rgba(108,196,138,.16); color: #9FDDB3; } html.bdl-dark .chip.fail { background: rgba(232,128,110,.16); color: #F2A898; }
+.sample-note { padding: 0 2rem 1.6rem; font-size: .78rem; color: var(--ink-2); }
 .sum { font-size: .9rem; font-variant-numeric: tabular-nums; min-width: 4.6rem; text-align: right; }
 
 .safe { grid-area: safe; display: flex; gap: 1rem; align-items: flex-start; }
@@ -158,6 +163,7 @@ html.bdl-dark .chart .chart-dark { display: block; }
   .side { padding: 1.4rem .7rem; }
   .grid { grid-template-columns: 1fr 1fr; grid-template-areas: 'bal bal' 'act act' 'track acct' 'perf perf' 'hold tx' 'safe safe'; padding: 1rem 1.5rem 2rem; }
   .top { padding: 1.4rem 1.5rem .4rem; }
+  .sample-note { padding: 0 1.5rem 1.4rem; }
 }
 @media (max-width: 600px) {
   .app { display: block; padding-bottom: 4.5rem; }
@@ -173,6 +179,7 @@ html.bdl-dark .chart .chart-dark { display: block; }
   .actions a { font-size: .75rem; padding: .8rem .2rem; }
   .perf-head { flex-direction: column; }
   .safe { flex-direction: column; }
+  .sample-note { padding: 0 1rem 1.2rem; }
   .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: .6rem .5rem calc(.6rem + env(safe-area-inset-bottom)); }
   .tabbar a { flex: 1; text-align: center; text-decoration: none; font-size: .78rem; font-weight: 650; color: var(--ink-2); padding: .45rem 0; border-radius: .7rem; }
   .tabbar a[aria-current] { background: var(--brand); color: #fff; }

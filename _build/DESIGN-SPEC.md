@@ -54,12 +54,12 @@ Screen: sidebar, greeting, total balance, quick actions, a "Money on its way"
 tracker, account card with cash for the next SIP, holdings, a portfolio chart
 against a benchmark, recent activity and a safety card. Responsive: sidebar at
 desktop, an icon rail at tablet (820), one column with a bottom tab bar on
-phones (393, 360). The chart is a fixed SVG image (light and dark versions) so
+phones (393, 360). The sidebar is sticky: it stays put, with Settings at its foot, while the dashboard scrolls (desktop and tablet). A one-line note at the foot of the dashboard says it is a made-up sample. The chart is a fixed SVG image (light and dark versions) so
 renders are repeatable.
 
 ### Planted issues (what "Show me where" will outline)
 
-1. Status chips "Completed" / "Failed" that differ only by green vs red.
+1. Status chips "Completed" / "Failed": readable tints (dark text, AA contrast), but told apart at a glance only by green vs red, with no icon. axe does not flag them.
 2. Faint grey helper text, 2.5:1 ("Prices updated 2 min ago").
 3. Portfolio chart: "You" vs "Benchmark" lines that differ only by hue.
 4. Warning by colour only: cash below the next SIP shown only as a red amount.

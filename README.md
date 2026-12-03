@@ -10,9 +10,9 @@ Bad Day Lens shows a design the way it might arrive on a worse day than the one 
 
 ## The sample design
 
-Until you add your own screenshot, the preview shows **Sprigwell**, a fictional investing dashboard (balance, quick actions, a payment tracker, holdings, a portfolio chart and recent activity), responsive across desktop, tablet and mobile. It is a modern, polished design with six weaknesses built in on purpose, the kind real products ship with:
+Until you add your own screenshot, the preview shows **Sprigwell**, a fictional investing dashboard (balance, quick actions, a payment tracker, holdings, a portfolio chart and recent activity), responsive across desktop, tablet and mobile. The sidebar stays in place while the dashboard scrolls, and a line at the foot says it is a made-up sample. It is a modern, polished design with six weaknesses built in on purpose, the kind real products ship with:
 
-1. "Completed" and "Failed" status chips that differ only by green and red.
+1. "Completed" and "Failed" status chips: readable, but told apart at a glance only by a green or red tint.
 2. Faint grey helper text ("Prices updated 2 min ago"), about 2.5 : 1.
 3. A portfolio chart whose "You" and "Benchmark" lines differ only by colour.
 4. Cash too low for the next SIP, shown only by a red number.
