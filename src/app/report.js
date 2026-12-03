@@ -9,7 +9,7 @@ import { SETTINGS, TRUST, DEVICES, trustFor } from '../engine/methods.js';
 export const PAGES_URL = 'https://sumeetranaa.github.io/bad-day-lens/';
 // Set to true once the repository is public and GitHub Pages is on, so the
 // report never prints a link that doesn't open.
-export const PAGES_LIVE = false;
+export const PAGES_LIVE = true;
 // Close-up crop, in CSS px of the simulated device
 export const CLOSE = { w: 600, h: 369 }; // default size and aspect; the sample crop widens to its departure rows
 

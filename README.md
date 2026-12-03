@@ -4,7 +4,7 @@ Everyone has bad days. See how your design holds up on one.
 
 Bad Day Lens shows a design the way it might arrive on a worse day than the one it was made on: a weaker screen, a bright room, tired or different eyes. Pick a setting on the left and the preview on the right changes straight away. It runs entirely in your browser. There is no server and no AI, and nothing you add is uploaded.
 
-**Live:** https://sumeetranaa.github.io/bad-day-lens/ (once GitHub Pages is on; see below)
+**Live:** https://sumeetranaa.github.io/bad-day-lens/
 
 ![The tool: settings on the left, the Ridebell sample in a desktop frame on the right](media/tool.png)
 
