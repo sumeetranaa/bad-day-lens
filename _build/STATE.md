@@ -61,3 +61,8 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 - Filter pills pinned top-left of the stage, Show original pinned top-right, for every device; pills never wrap, the row scrolls sideways with an edge fade.
 - Show original is an outline toggle; hold-P and press-and-hold removed.
 - "Your screenshot" is the main action: filled accent blue (#2747D8, 6.6:1 with white). Under the preview: "This is a sample design. Try it with your own screenshot" (hidden once a screenshot is loaded).
+
+## Round 9 (pass r9-01, all gates + accuracy pass)
+- Sample note under the preview removed.
+- Panel polish: 372 px panel, one spacing rhythm (16 px between settings, 10 px label→control), 12.5 px labels, fixed value column, custom thin sliders (filled track via --p), compact colour-vision list, smaller switches, icon-only trust marks everywhere (legend explains them), visible slider focus ring.
+- Theme explorations in _build/themes/ (five PNGs + generator); none applied yet, waiting for Sumeet's pick.

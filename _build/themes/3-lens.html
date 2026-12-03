@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Inter Tight';src:url(../../docs/assets/fonts/inter-tight-latin.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'Manrope';src:url(../../docs/assets/fonts/manrope-wght.woff2) format('woff2');font-weight:200 800}
+
+.smp{position:absolute;inset:0;background:#FBFAF6;color:#151513;font-family:'Inter Tight',sans-serif;overflow:hidden}
+.smp-top{display:flex;align-items:center;gap:14px;height:44px;padding:0 22px;border-bottom:1px solid #ECEAE3;font-size:13px}
+.smp-logo{width:18px;height:18px;border-radius:5px;background:#F2B705}
+.smp-tab{color:#6B6A65;font-size:11.5px}.smp-tab.on{background:#151513;color:#fff;padding:4px 10px;border-radius:99px}
+.smp-body{padding:20px 28px}
+.smp-kicker{font-size:9px;font-weight:700;letter-spacing:.12em;color:#0E7C66}
+.smp-h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:4px 0 2px}
+.smp-meta{font-size:11px;color:#8A8880}
+.smp-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:16px}
+.smp-card{background:#fff;border:1px solid #ECEAE3;border-radius:12px;padding:8px 14px}
+.smp-row{display:grid;grid-template-columns:28px 1fr auto 44px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F1EFE9;font-size:11.5px}
+.smp-row:last-child{border:0}
+.smp-row i{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;color:#fff;font-style:normal;font-weight:700;font-size:10px}
+.smp-row span{display:block;color:#9A988F;font-size:9.5px}
+.smp-row em{font-style:normal;font-size:9px;font-weight:700;padding:3px 8px;border-radius:99px;color:#fff}
+.smp-row em.ok{background:#3A9A4F}.smp-row em.late{background:#D2472F}
+.smp-row strong{font-size:18px;text-align:right}.smp-row small{font-size:9px;font-weight:500;color:#8A8880}
+.smp-chart b{font-size:11.5px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:110px;margin-top:10px}
+.bars span{flex:1;display:flex;align-items:flex-end;gap:2px;height:100%}
+.bars i{flex:1;background:#D9653B;border-radius:2px 2px 0 0}.bars i.u{background:#5DA34C}
+.smp-key{display:flex;align-items:center;gap:5px;font-size:9px;color:#8A8880;margin-top:8px}
+.smp-key i{width:7px;height:7px;background:#D9653B;border-radius:2px}.smp-key i.u{background:#5DA34C;margin-left:8px}
+
+*{box-sizing:border-box}html,body{margin:0;width:1440px;height:900px;overflow:hidden}
+
+.app{width:1440px;height:900px;display:flex;flex-direction:column}
+.top{height:68px;display:flex;align-items:center;gap:20px;padding:0 28px;flex:none}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}.brand b{font-size:17px}.brand em{font-style:normal;font-size:13px;opacity:.65}
+.dev{display:flex;padding:3px;border-radius:11px}.dev span{padding:7px 14px;border-radius:8px;font-size:13px}
+.acts{display:flex;gap:8px}.btn{padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:600}
+.main{flex:1;display:grid;grid-template-columns:372px 1fr;min-height:0}
+.panel{padding:16px;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.card{border-radius:16px;padding:16px 18px}
+.card header{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.card header div{flex:1}.card h2{margin:0;font-size:15px}.card p{margin:2px 0 0;font-size:12px;opacity:.7}
+.num{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;flex:none}
+.inf{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;font-style:italic;font-family:Georgia,serif;flex:none}
+.c-seg{display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:10px;margin-bottom:12px}
+.c-seg span{text-align:center;padding:7px 0;font-size:12px;border-radius:7px}
+.c-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.c-chips span{padding:5px 10px;border-radius:99px;font-size:11.5px}
+.c-sl{display:grid;grid-template-columns:72px 1fr 40px;align-items:center;gap:10px;font-size:12px}
+.c-sl output{text-align:right;opacity:.7}
+.trk{position:relative;height:4px;border-radius:2px}.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.trk b{position:absolute;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%}
+.c-tg{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:5px 0}
+.c-tg i{width:32px;height:19px;border-radius:10px;position:relative}.c-tg i::after{content:'';position:absolute;top:2.5px;left:2.5px;width:14px;height:14px;border-radius:50%;background:#fff}
+.c-tg i.on::after{left:15.5px}
+.stage{position:relative;padding:20px 28px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.bar{display:flex;align-items:center;gap:12px}.pills{display:flex;gap:6px;flex:1;overflow:hidden}
+.pill{padding:6px 10px 6px 12px;border-radius:99px;font-size:12px;white-space:nowrap}.pill i{font-style:normal;opacity:.5;margin-left:4px}
+.peek{padding:8px 14px;border-radius:99px;font-size:12.5px;font-weight:600}
+.view{flex:1;display:grid;place-items:center;position:relative}
+.device{position:relative;width:860px;height:520px;border-radius:18px;padding:12px 12px 24px}
+.device .scr{position:relative;width:100%;height:100%;overflow:hidden;border-radius:6px}
+.theme-tag{position:fixed;left:24px;bottom:18px;display:flex;gap:10px;align-items:baseline;padding:9px 14px;border-radius:10px;background:rgba(0,0,0,.78);color:#fff;font:600 13px 'Inter Tight',sans-serif;backdrop-filter:blur(8px)}
+.theme-tag span{font-weight:400;opacity:.8;font-size:12px}
+
+body{background:#F4F5F7;font-family:'Inter Tight',sans-serif;color:#0F1115}
+.top{background:#fff;border-bottom:1px solid #E6E8EC}
+.mark{width:26px;height:26px;border-radius:50%;border:3px solid #0F1115;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 8px #5B4CFF}
+.dev{background:#EEF0F3}.dev .on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{border:1px solid #DDE0E5;background:#fff}.btn.cta{background:#5B4CFF;color:#fff;border-color:#5B4CFF}
+.panel{background:#FAFBFC;border-right:1px solid #E6E8EC}
+.card{background:#fff;border:1px solid #E6E8EC}
+.num{font-family:'JetBrains Mono',monospace;background:none;color:#5B4CFF;border:1px solid #CFCBFF;border-radius:6px}
+.inf{border:1px solid #D5D8DE;color:#6C7280}
+.c-seg{background:#F1F2F5}.c-seg .on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.c-chips span{border:1px solid #E1E4E9}.c-chips .on{background:#0F1115;color:#fff}
+.c-sl output{font-family:'JetBrains Mono',monospace;font-size:11px}
+.trk{background:#E6E8EC}.trk i{background:#0F1115}.trk b{background:#fff;border:1.5px solid #0F1115}
+.c-tg i{background:#DADDE3}.c-tg i.on{background:#5B4CFF}
+.stage{background:#ECEEF2;background-image:radial-gradient(#D7DAE0 1px,transparent 1px);background-size:18px 18px}
+.pill{background:#fff;border:1px solid #DDE0E5;font-family:'JetBrains Mono',monospace;font-size:11px}.peek{border:1px solid #C9CDD4;background:#fff}
+.device{background:#15171C;box-shadow:0 40px 80px -36px rgba(15,17,21,.5)}
+.scr > .smp{filter:url(#deutan) contrast(.62) brightness(1.12)}
+.lens{position:absolute;left:330px;top:120px;width:250px;height:250px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px #fff,0 0 0 7px #0F1115,0 30px 60px -10px rgba(0,0,0,.45)}
+.lens .smp{left:-330px;top:-120px;width:836px;height:484px;right:auto;bottom:auto}
+.lens-lbl{position:absolute;left:600px;top:390px;font:500 11px 'JetBrains Mono';background:#0F1115;color:#fff;padding:5px 9px;border-radius:6px}
+.lens-lbl2{position:absolute;left:80px;top:420px;font:500 11px 'JetBrains Mono';background:#fff;color:#0F1115;padding:5px 9px;border-radius:6px;border:1px solid #D5D8DE}
+</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
+<filter id="deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter>
+<filter id="protan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152 1.053 -0.205 0 0  0.115 0.786 0.099 0 0  -0.004 -0.048 1.052 0 0  0 0 0 1 0"/></filter>
+<filter id="tritan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1.256 -0.077 -0.179 0 0  -0.078 0.931 0.148 0 0  0.005 0.691 0.304 0 0  0 0 0 1 0"/></filter>
+<filter id="achro" color-interpolation-filters="linearRGB"><feColorMatrix type="saturate" values="0"/></filter>
+</defs></svg>
+<div class="app"><header class="top"><div class="brand"><span class="mark"></span><b>Bad Day Lens</b><em>See how your design holds up on a bad day.</em></div>
+<div class="dev"><span class="on">Desktop</span><span>Tablet</span><span>Mobile</span></div>
+<div class="acts"><span class="btn">Report</span><span class="btn cta">Your screenshot</span></div></header><div class="main"><aside class="panel"><section class="card"><header><span class="num">01</span><div><h2>Screen</h2><p>What the display does to your design.</p></div><span class="inf">i</span></header><div class="c-seg"><span class="">Standard</span><span class="on">Budget</span><span class="">Outdoors</span></div><div class="c-sl"><label>Brightness</label><div class="trk"><i style="width:40%"></i><b style="left:40%"></b></div><output>40%</output></div></section><section class="card"><header><span class="num">02</span><div><h2>Room</h2><p>The light that falls on the screen.</p></div><span class="inf">i</span></header><div class="c-seg"><span class="">Indoor</span><span class="on">Daylight</span><span class="">Direct sun</span></div><div class="c-sl"><label>Light</label><div class="trk"><i style="width:72%"></i><b style="left:72%"></b></div><output>72%</output></div></section><section class="card"><header><span class="num">03</span><div><h2>Eyes</h2><p>Who is looking, and how well they see.</p></div><span class="inf">i</span></header><div class="c-chips"><span class="">Typical</span><span class="on">Deutan</span><span class="">Protan</span><span class="">Tritan</span><span class="">No colour</span></div><div class="c-sl"><label>Sharpness</label><div class="trk"><i style="width:25%"></i><b style="left:25%"></b></div><output>25%</output></div></section><section class="card"><header><span class="num">04</span><div><h2>Checks</h2><p>Real rules, applied to the sample.</p></div><span class="inf">i</span></header><div class="c-tg"><span>Text at 200%</span><i class=""></i></div><div class="c-tg"><span>Dark mode</span><i class="on"></i></div></section></aside><section class="stage"><div class="bar"><div class="pills"><span class="pill">budget-screen <i>×</i></span><span class="pill">deutan 1.0 <i>×</i></span><span class="pill">contrast 62% <i>×</i></span></div><span class="peek">Show original</span></div>
+<div class="view"><div class="device"><div class="scr"><div class="smp ">
+  <div class="smp-top"><b class="smp-logo"></b><b>Ridebell</b><span class="smp-tab on">Stops</span><span class="smp-tab">Journeys</span><span class="smp-tab">Card</span></div>
+  <div class="smp-body">
+    <div class="smp-kicker">● LIVE DEPARTURES</div>
+    <div class="smp-h1">Harbour Street</div>
+    <div class="smp-meta">Stop 14 · towards Old Town and Northgate</div>
+    <div class="smp-grid">
+      <div class="smp-card"><div class="smp-row"><i style="background:#0E7C66">T4</i><div><b>Old Town</b><span>Platform A</span></div><em class="ok">On time</em><strong>3<small> min</small></strong></div><div class="smp-row"><i style="background:#2B3F9E">21</i><div><b>Northgate Hospital</b><span>Bay 2</span></div><em class="late">Delayed</em><strong>8<small> min</small></strong></div><div class="smp-row"><i style="background:#0E7C66">T2</i><div><b>Seafront Loop</b><span>Platform B</span></div><em class="ok">On time</em><strong>11<small> min</small></strong></div><div class="smp-row"><i style="background:#2B3F9E">7</i><div><b>University</b><span>Bay 1</span></div><em class="late">Delayed</em><strong>19<small> min</small></strong></div></div>
+      <div class="smp-card smp-chart"><b>How busy is T4?</b><div class="bars"><span><i style="height:30%"></i><i class="u" style="height:20%"></i></span><span><i style="height:70%"></i><i class="u" style="height:45%"></i></span><span><i style="height:52%"></i><i class="u" style="height:50%"></i></span><span><i style="height:38%"></i><i class="u" style="height:44%"></i></span><span><i style="height:60%"></i><i class="u" style="height:42%"></i></span><span><i style="height:80%"></i><i class="u" style="height:58%"></i></span><span><i style="height:44%"></i><i class="u" style="height:30%"></i></span></div><div class="smp-key"><i></i>Today <i class="u"></i>Usually</div></div>
+    </div>
+  </div>
+</div><div class="lens"><div class="smp ">
+  <div class="smp-top"><b class="smp-logo"></b><b>Ridebell</b><span class="smp-tab on">Stops</span><span class="smp-tab">Journeys</span><span class="smp-tab">Card</span></div>
+  <div class="smp-body">
+    <div class="smp-kicker">● LIVE DEPARTURES</div>
+    <div class="smp-h1">Harbour Street</div>
+    <div class="smp-meta">Stop 14 · towards Old Town and Northgate</div>
+    <div class="smp-grid">
+      <div class="smp-card"><div class="smp-row"><i style="background:#0E7C66">T4</i><div><b>Old Town</b><span>Platform A</span></div><em class="ok">On time</em><strong>3<small> min</small></strong></div><div class="smp-row"><i style="background:#2B3F9E">21</i><div><b>Northgate Hospital</b><span>Bay 2</span></div><em class="late">Delayed</em><strong>8<small> min</small></strong></div><div class="smp-row"><i style="background:#0E7C66">T2</i><div><b>Seafront Loop</b><span>Platform B</span></div><em class="ok">On time</em><strong>11<small> min</small></strong></div><div class="smp-row"><i style="background:#2B3F9E">7</i><div><b>University</b><span>Bay 1</span></div><em class="late">Delayed</em><strong>19<small> min</small></strong></div></div>
+      <div class="smp-card smp-chart"><b>How busy is T4?</b><div class="bars"><span><i style="height:30%"></i><i class="u" style="height:20%"></i></span><span><i style="height:70%"></i><i class="u" style="height:45%"></i></span><span><i style="height:52%"></i><i class="u" style="height:50%"></i></span><span><i style="height:38%"></i><i class="u" style="height:44%"></i></span><span><i style="height:60%"></i><i class="u" style="height:42%"></i></span><span><i style="height:80%"></i><i class="u" style="height:58%"></i></span><span><i style="height:44%"></i><i class="u" style="height:30%"></i></span></div><div class="smp-key"><i></i>Today <i class="u"></i>Usually</div></div>
+    </div>
+  </div>
+</div></div><span class="lens-lbl">inside the lens: your original</span><span class="lens-lbl2">outside: the bad day</span></div></div></div></section></div></div>
+<div class="theme-tag"><b>3 · The Lens</b><span>A precise instrument. A lens you drag over the preview shows the original inside it, the bad day around it.</span></div>
+</body></html>

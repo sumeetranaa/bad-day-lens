@@ -24,7 +24,7 @@ const TRUST_ICON = {
 };
 const trustChip = (key) => {
   const t = TRUST[SETTINGS[key].trust];
-  return `<span class="trust${t.shape === 'half' ? ' quiet' : ''}" id="trust-${key}" title="${t.label}">${TRUST_ICON[t.shape]}<span class="t">${t.label}</span></span>`;
+  return `<span class="trust quiet" id="trust-${key}" title="${t.label}">${TRUST_ICON[t.shape]}<span class="t">${t.label}</span></span>`;
 };
 const INFO_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".55" class="dot"/></svg>';
 const info = (key, name) => `<button type="button" class="info" data-info="${key}" aria-label="About ${name}" aria-expanded="false">${INFO_ICON}</button>`;
@@ -130,12 +130,11 @@ function sync() {
   $('hazy').checked = S.eyes.hazy;
   for (const k of ['text200', 'spacing', 'reducedMotion', 'dark', 'where']) { $(k).checked = !!S.checks[k]; $(k).disabled = !$('shot').hidden; }
   $('checks-note').hidden = $('shot').hidden;
-  $('sample-note').hidden = !$('shot').hidden;
   $('planted').hidden = !S.checks.where || !$('shot').hidden;
   syncDay();
 
   const ct = TRUST[trustFor('cvd', S)];
-  $('trust-cvd').innerHTML = `${TRUST_ICON[ct.shape]}<span class="t">${ct.label}</span>`; $('trust-cvd').title = ct.label; $('trust-cvd').classList.toggle('quiet', ct.shape === 'half');
+  $('trust-cvd').innerHTML = `${TRUST_ICON[ct.shape]}<span class="t">${ct.label}</span>`; $('trust-cvd').title = ct.label; 
   // One metric everywhere: the WCAG contrast formula on simulated colours
   // (the same one click-to-check uses). Black on white is the most any
   // colours can reach on this screen in this light.
@@ -154,8 +153,18 @@ function sync() {
   $('ratio-status').dataset.level = lvl;
   $('ratio-note').textContent = r > 20.5 ? 'Full contrast. Nothing is washing the screen out.' : { good: 'Body text can still meet WCAG AA', poor: 'Only large text can meet WCAG AA', bad: 'No text can meet WCAG AA' }[lvl];
   lastRatio = r;
+  paintRanges();
   if (openInfo) renderInfo(openInfo);
 }
+
+// sliders show their filled part through --p (0–100%)
+function paintRanges() {
+  for (const el of document.querySelectorAll('.panel input[type=range]')) {
+    const lo = +el.min || 0, hi = +el.max || 100;
+    el.style.setProperty('--p', `${(((+el.value - lo) / (hi - lo)) * 100).toFixed(1)}%`);
+  }
+}
+document.addEventListener('input', (e) => { if (e.target.matches?.('.panel input[type=range]')) paintRanges(); });
 
 // ------------------------------------------------------------ info pop-ups
 // The panel stays short; the explanations live behind the ⓘ buttons.
@@ -236,8 +245,7 @@ function layout() {
   const scr = $('screen');
   const pad = { desktop: [28, 44], tablet: [44, 44], mobile: [24, 24] }[S.device];
   const stage = $('stage');
-  const note = $('sample-note');
-  const chrome = $('active-bar').offsetHeight + 14 + 48 + (note.hidden ? 0 : note.offsetHeight + 10);
+  const chrome = $('active-bar').offsetHeight + 14 + 48;
   const availW = stage.clientWidth - 48, availH = stage.clientHeight - chrome;
   let h = dev.h;
   let s = Math.min(1, availW / (dev.w + pad[0]), availH / (dev.h + pad[1]));
@@ -634,7 +642,6 @@ $('info').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInfo
 $('panel').addEventListener('scroll', () => { if (openInfo) placeInfo(); }, { passive: true });
 addEventListener('resize', () => { if (openInfo) placeInfo(); });
 $('upload').addEventListener('click', () => $('file').click());
-$('try-own').addEventListener('click', () => $('file').click());
 // a soft fade on whichever end of the filter row has more pills hidden
 function fadeFilters() {
   const f = $('active');

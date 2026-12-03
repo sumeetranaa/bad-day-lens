@@ -1,0 +1,232 @@
+{
+  "G7": {
+    "pass": true,
+    "threshold": "> 0.2% of preview pixels change by > 12/255 (reduced motion: animation stops)",
+    "sample": {
+      "screen": 0.0184,
+      "brightness": 0.0297,
+      "light": 0.0326,
+      "surface": 0.0332,
+      "warmth": 0.8228,
+      "cvd": 0.0215,
+      "severity": 0.0193,
+      "sharpness": 0.0498,
+      "distance": 0.0256,
+      "contrast": 0.0917,
+      "hazy": 0.82,
+      "text200": 0.4311,
+      "where": 0.014,
+      "time": 0.0344,
+      "spacing": 0.1868,
+      "dark": 0.8035,
+      "reducedMotion": 1
+    },
+    "image": {
+      "cvd": 0.366,
+      "room": 0.3675,
+      "sharpness": 0.1418,
+      "warmth": 0.3675
+    }
+  },
+  "G8": {
+    "pass": true,
+    "pixelsDifferent": 0,
+    "permalink": {
+      "hash": "#s=eyJ2IjoxLCJkZXZpY2UiOiJkZXNrdG9wIiwic2NyZWVuIjp7InByZXNldCI6InJlZmVyZW5jZSIsImJyaWdodG5lc3MiOjF9LCJyb29tIjp7ImxpZ2h0IjoiYXNpcyIsImx1eCI6MCwic3VyZmFjZSI6Imdsb3NzeSIsImtlbHZpbiI6NjUwMCwidGltZSI6bnVsbH0sImV5ZXMiOnsiY3ZkIjoidHlwaWNhbCIsInNldmVyaXR5IjowLjYsImxvZ21hciI6MC41LCJkaXN0YW5jZUNtIjpudWxsLCJjb250cmFzdCI6MC43LCJoYXp5IjpmYWxzZX0sImNoZWNrcyI6eyJ0ZXh0MjAwIjpmYWxzZSwic3BhY2luZyI6ZmFsc2UsInJlZHVjZWRNb3Rpb24iOmZhbHNlLCJkYXJrIjpmYWxzZSwid2hlcmUiOmZhbHNlfX0",
+      "settingsMatch": true,
+      "pixelsDifferent": 0
+    }
+  },
+  "report": {
+    "pass": true,
+    "trustMismatch": [],
+    "ms": 2720,
+    "rows": [
+      "good-day: poor",
+      "budget: good",
+      "outdoors: poor",
+      "dimmed: good",
+      "night-light: good",
+      "indoor: good",
+      "overcast: good",
+      "daylight: bad",
+      "sun: bad",
+      "protanomaly: good",
+      "deuteranomaly: good",
+      "tritanomaly: good",
+      "protanopia: poor",
+      "deuteranopia: bad",
+      "tritanopia: poor",
+      "achromatopsia: bad",
+      "acuity-20/40: poor",
+      "acuity-20/80: bad",
+      "acuity-20/200: bad",
+      "contrast: bad",
+      "hazy: bad",
+      "text200: good",
+      "spacing: good",
+      "dark: bad",
+      "motion: good"
+    ],
+    "size": [
+      1920,
+      5908
+    ]
+  },
+  "G10": {
+    "pass": true,
+    "chips": [
+      {
+        "name": "Type",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Time of day",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Light",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Colour vision",
+        "trust": "Standard model"
+      },
+      {
+        "name": "Sharpness",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Contrast sensitivity",
+        "trust": "Approximation"
+      },
+      {
+        "name": "Hazy lens",
+        "trust": "Approximation"
+      },
+      {
+        "name": "On the sample",
+        "trust": "Checks only"
+      }
+    ],
+    "licensesMd": true
+  },
+  "G11": {
+    "pass": true,
+    "found": null
+  },
+  "G5": {
+    "pass": true,
+    "expectedAxeFindings": 5,
+    "matchedAxeFindings": 5,
+    "axeTool": [],
+    "missingFromTabOrder": [],
+    "focusRingVisible": true,
+    "sampleFindings": [
+      {
+        "id": "color-contrast",
+        "target": ".updated",
+        "planted": true
+      },
+      {
+        "id": "color-contrast",
+        "target": "span[data-mark=\"1\"]",
+        "planted": true
+      },
+      {
+        "id": "color-contrast",
+        "target": "span[data-bdl-text=\"10\"]",
+        "planted": true
+      },
+      {
+        "id": "color-contrast",
+        "target": "span[data-bdl-text=\"14\"]",
+        "planted": true
+      },
+      {
+        "id": "color-contrast",
+        "target": "span[data-bdl-text=\"18\"]",
+        "planted": true
+      }
+    ],
+    "sampleFindingsNotPlanted": []
+  },
+  "G12": {
+    "pass": true,
+    "wrongType": {
+      "text": "TEXT/PLAIN isn't supported. Use a PNG, JPG or WebP screenshot.",
+      "kind": "error"
+    },
+    "emptyPaste": {
+      "text": "Your clipboard doesn't hold an image yet. Copy a screenshot, then paste.",
+      "kind": "error"
+    },
+    "huge": {
+      "text": "Scaled down to 4096 × 1024 to keep things quick. It stays on your device.",
+      "kind": "info"
+    },
+    "downscaledTo": {
+      "w": 4096,
+      "h": 1024,
+      "shown": true
+    },
+    "backToSample": true
+  },
+  "G6": {
+    "390": true,
+    "1440": true,
+    "1920": true,
+    "pass": true
+  },
+  "G14": {
+    "pass": true,
+    "zoom": {
+      "noHScroll": true,
+      "scale": 1,
+      "device": "mobile",
+      "stage": "static"
+    },
+    "evidence": [
+      "self-deuteranopia.png",
+      "self-direct-sun.png",
+      "self-text-200.png",
+      "tool-zoom200.png"
+    ],
+    "note": "Usability judged by looking at the evidence; automated part: at 200% zoom, no horizontal scroll, preview at least half size, preview not pinned over the controls."
+  },
+  "G4": {
+    "pass": true,
+    "switchTransitionUnderReduce": "0s"
+  },
+  "media": {
+    "pass": true,
+    "stale": []
+  },
+  "G1": {
+    "pass": true,
+    "logs": [],
+    "note": "SwiftShader \"GPU stall due to ReadPixels\" filtered (headless software GL artefact)"
+  },
+  "G2": {
+    "pass": true,
+    "external": [],
+    "requestsWhileAddingImages": 0
+  },
+  "G3": {
+    "pass": true,
+    "note": "served by a plain static file server from docs/"
+  },
+  "G13": {
+    "status": "na",
+    "note": "Not applicable as written: the fast path is an SVG filter, not WebGL2, so there is no WebGL dependency to fall back from."
+  },
+  "G9": {
+    "pass": true,
+    "source": "accuracy.json"
+  },
+  "perf": {
+    "transferredBytesOnLoad": 237512,
+    "jsBytes": 76926,
+    "budget1MB": true
+  }
+}
