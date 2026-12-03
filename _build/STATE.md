@@ -37,7 +37,7 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
      - [x] readout = screen+room only; METHODS notes WCAG 0.05 double count; noon-bus = 30,000 lux (matches day curve) + new "Phone in direct sun"; 120k labelled assumption
      - [x] 200% zoom: mobile default < 900 px, non-sticky stage on short screens; consistent report crop scale, no button edge; report footer lists tiles
      - [x] day slider off state (ghost sun at 6:00); copy fixes (brightness note, "contrast kept", tired-eyes desc, phone note per brief); same() ignores where; roving tabindex in sample; marker 6; glare + 6500 K blackbody notes
-     All R2 fixes done; gates (incl. new `media` freshness and report trust audit) + accuracy PASS on `_build/passes/r2-02`. Next: review round 3 → `_build/REVIEW-3.md`.
+     All R2 fixes done; gates (incl. new `media` freshness and report trust audit) + accuracy PASS on `_build/passes/r2-02`. Review round 3 → `_build/REVIEW-3.md`: A3, B–J 4, mean 3.9. R3 fixes DONE: blur constant derived (σ = K√(MAR²−1), K = √(2 ln10)/π, 10% criterion, tested); readout excludes night-light tint and shows the physical ratio; whole-row report crops, one dialog scale, sun caveat on tiles; marker 6 inline; achromatopsia rod note; copy fixes. Gates + accuracy PASS on `_build/passes/r3-01`. Next: review round 4.
 6. [x] Debug/robustness pass (keyboard-only run, 320 px width, huge screenshots, rapid slider drags).
 6b. Robustness script: `node tests/robustness.cjs <outdir>` (screenshot report, keyboard in dialog, rapid slider drags, 320 px) — PASS.
 7. [x] README (live link, three real screenshots in media/, plain-words models, limits). Case-study section is a TODO.

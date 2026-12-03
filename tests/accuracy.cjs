@@ -120,10 +120,10 @@ fs.mkdirSync(out, { recursive: true });
     report.C.push({ logmar, sigmaPx: +sigma.toFixed(3), expected10to90: +expected.toFixed(3), reference: +mRef.toFixed(3), fastPath: +mFast.toFixed(3), refError: +(Math.abs(mRef - expected) / expected).toFixed(4), fastError: +(Math.abs(mFast - expected) / expected).toFixed(4), pass: Math.abs(mRef - expected) / expected < 0.05 && Math.abs(mFast - expected) / expected < 0.05 });
   }
   // sigma against values computed by hand (calculator, not this code):
-  // px/deg = distance × tan 1° ÷ 2.54 × CSS px per inch; sigma = 0.5 × (10^1 − 1) arcmin ÷ 60 × px/deg
+  // px/deg = distance × tan 1° ÷ 2.54 × CSS px per inch; sigma = 0.6831 × √(10² − 1) arcmin ÷ 60 × px/deg
   const { blurSigmaPx, pxPerDegree } = await import('../src/engine/plan.js');
   const { DEFAULTS } = await import('../src/engine/core.js');
-  const HAND = [['desktop', null, 37.7964, 2.8347], ['mobile', null, 30.7869, 2.3090], ['mobile', 64, 61.5738, 4.6181], ['tablet', 20, 18.1423, 1.3607]];
+  const HAND = [['desktop', null, 37.7964, 4.2814], ['mobile', null, 30.7869, 3.4874], ['mobile', 64, 61.5738, 6.9749], ['tablet', 20, 18.1423, 2.0551]];
   for (const [device, dist, ppdHand, sigHand] of HAND) {
     const s = JSON.parse(JSON.stringify(DEFAULTS)); s.device = device; s.eyes.distanceCm = dist; s.eyes.logmar = 1;
     const ppd = pxPerDegree(s); const sig = blurSigmaPx(s);

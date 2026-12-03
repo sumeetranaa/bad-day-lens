@@ -33,6 +33,8 @@ export const SITUATIONS = [
 ];
 // the description, plus the device when the situation switches it
 export const descFor = (sit, fixedImage) => (sit.p.device && !fixedImage ? `${sit.desc}, ${DEVICES[sit.p.device].name.toLowerCase()}` : sit.desc);
+// what a tile can't show, said on the tile itself
+export const caveatFor = (s) => (s.room.lux >= 10000 ? 'Mirror-like reflections of the sun are not modelled.' : '');
 export const DEFAULT_TILES = SITUATIONS.slice(0, 6).map((s) => s.id);
 
 const merge = (a, b) => {
@@ -111,7 +113,12 @@ export async function sourcePixels(ctx, device) {
     // close-up: the departures list, where the planted status chips are
     const r = frame.contentDocument.querySelector('.rows')?.getBoundingClientRect();
     // the same rows on every device, at the same scale, starting just below the button above them
-    if (r) { const w = Math.min(dev.w, r.width + 16); px.focus = { x: r.left - 8, y: r.top - 2, w, h: Math.min(dev.h - r.top + 2, Math.round(r.height + 4), CLOSE.h * 1.6) }; }
+    if (r) {
+      // whole rows only: end the crop on the last row boundary that fits
+      const w = Math.min(dev.w, r.width + 16), maxH = 420;
+      const ends = [...frame.contentDocument.querySelectorAll('.rows li')].map((li) => li.getBoundingClientRect().bottom - r.top + 4).filter((b) => b <= maxH && r.top - 2 + b <= dev.h);
+      px.focus = { x: r.left - 8, y: r.top - 2, w, h: Math.round(ends.length ? Math.max(...ends) : Math.min(maxH, dev.h - r.top)) };
+    }
   }
   if (!px.focus) { const w = Math.min(dev.w, CLOSE.w); px.focus = { x: (dev.w - w) / 2, y: Math.min(dev.h - CLOSE.h, 120), w, h: CLOSE.h }; }
   return (ctx.cache[key] = px);
@@ -147,7 +154,7 @@ export function trustOf(sit, checksOn = false, current = null) {
 export function composite(tiles, { source, close = false }) {
   // close-ups share one scale so every tile shows the same size of text
   const common = close ? Math.min(...tiles.map((t) => Math.min((440 - 24) / t.img.width, (280 - 24) / t.img.height))) : null;
-  const D = 2, TW = 440, TH = 280, GAP = 20, M = 32, LABEL = 62, HEAD = 76, FOOT = 64;
+  const D = 2, TW = 440, TH = 280, GAP = 20, M = 32, LABEL = 78, HEAD = 76, FOOT = 64;
   const cols = 3, rows = Math.ceil(tiles.length / cols);
   const W = M * 2 + cols * TW + (cols - 1) * GAP;
   const H = HEAD + rows * (TH + LABEL) + (rows - 1) * GAP + FOOT + M;
@@ -179,6 +186,7 @@ export function composite(tiles, { source, close = false }) {
     g.fillText(t.sit.name, x, y + TH + 22);
     g.fillStyle = '#55544F'; g.font = font(450, 12.5);
     g.fillText(`${t.sit.desc} · ${DEVICES[t.device].name.toLowerCase()}`, x, y + TH + 41);
+    if (t.caveat) { g.fillStyle = '#6B6A65'; g.font = font(450, 12); g.fillText(t.caveat, x, y + TH + 59); }
     // trust labels, right-aligned on the title line
     let tx = x + TW;
     for (const tr of [...t.trust].reverse()) {

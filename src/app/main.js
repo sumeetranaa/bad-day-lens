@@ -6,7 +6,7 @@ window.__bdlEngine = engine; // for tests and the curious
 import { trustFor } from '../engine/methods.js';
 import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY, LUX_MAX } from '../engine/methods.js';
 import { PLANTED, DONE_WELL } from './planted.js';
-import { SITUATIONS, DEFAULT_TILES, renderTile, trustOf, composite, descFor, settingsFor } from './report.js';
+import { SITUATIONS, DEFAULT_TILES, renderTile, trustOf, composite, descFor, settingsFor, caveatFor } from './report.js';
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -74,7 +74,7 @@ function buildPanel() {
         <div class="range" style="margin-top:10px"><input type="range" id="logmar" min="0" max="${LOGMAR_MAX}" step="0.05" aria-label="Acuity in logMAR"><output id="logmar-out"></output></div>
         <p class="fact-note" id="distance-note"></p>`)}
       ${setting('contrastSens', 'Contrast sensitivity', `<div class="range"><span class="lbl">Contrast kept</span><input type="range" id="contrast" min="0.3" max="1" step="0.05" aria-label="Contrast kept"><output id="contrast-out"></output></div>`)}
-      ${setting('hazy', 'Hazy lens', `<label class="toggle"><span>Blur, lower contrast and a slight yellowing together</span><input type="checkbox" class="switch" id="hazy" role="switch"></label>`)}
+      ${setting('hazy', 'Hazy lens', `<label class="toggle"><span>Glare, blur, lower contrast and a slight yellowing together</span><input type="checkbox" class="switch" id="hazy" role="switch"></label>`)}
     </section>
     <section class="group" aria-labelledby="g-checks">
       <h2 id="g-checks">Checks</h2>
@@ -140,18 +140,22 @@ function sync() {
   $('trust-cvd').innerHTML = `${TRUST_ICON[ct.shape]}<span class="t">${ct.label}</span>`; $('trust-cvd').title = ct.label; $('trust-cvd').classList.toggle('quiet', ct.shape === 'half');
   const scr = SCREENS[S.screen.preset];
   $('facts').innerHTML = `<div class="fact"><b>${Math.round(scr.peakNits * S.screen.brightness)}</b><span>nits now</span></div><div class="fact"><b>${Number.isFinite(scr.contrast) ? scr.contrast + ':1' : 'ideal'}</b><span>native contrast</span></div><div class="fact"><b>${scr.gamut < 1 ? '≈' + Math.round(scr.gamut * 100) + '%' : 'full'}</b><span>sRGB coverage</span></div>`;
-  $('fact-note').textContent = scr.note;
+  $('fact-note').textContent = S.screen.preset === 'reference' && (S.screen.brightness < 1 || S.room.kelvin < 6500) ? 'An idealised display, here dimmed or warmed by your settings.' : scr.note;
   // One metric everywhere: the WCAG contrast formula on simulated colours
   // (the same one click-to-check uses). Black on white is the most any
   // colours can reach on this screen in this light.
-  const sr = { ...clone(S), eyes: clone(DEFAULTS.eyes) }; // screen and room only: eye settings aren't part of this number
+  // light only: eye settings and night-light tint aren't part of this number
+  // (a warm tint lowers white's luminance without losing real contrast)
+  const sr = { ...clone(S), eyes: clone(DEFAULTS.eyes), room: { ...clone(S.room), kelvin: 6500 } };
   const r = ratio(engine.simulateColour([0, 0, 0], sr), engine.simulateColour([255, 255, 255], sr));
   $('ratio').textContent = `${r < 10 ? r.toFixed(1) : Math.round(r)} : 1`;
   // band: log scale from 1 : 1 to 21 : 1, with WCAG's 4.5 : 1 marked
   const pos = (v) => Math.min(1, Math.max(0, Math.log(v) / Math.log(21)));
   $('band-fill').style.width = `${(pos(r) * 100).toFixed(1)}%`;
   $('band-mark').style.left = `${(pos(4.5) * 100).toFixed(1)}%`;
-  $('ratio-note').textContent = r > 20.5 ? 'The full 21 : 1. Nothing is washing the screen out.' : `Down from 21 : 1. Every colour pair loses contrast too; WCAG asks 4.5 : 1 for body text (the mark). Click text in the sample to check it.`;
+  const phys = screenRoom(S).contrastRatio;
+  const physTxt = !Number.isFinite(phys) ? 'unlimited' : phys >= 1000 ? 'over 1000 : 1' : `${phys < 10 ? phys.toFixed(1) : Math.round(phys)} : 1`;
+  $('ratio-note').textContent = r > 20.5 ? 'The full 21 : 1. Nothing is washing the screen out.' : `Down from 21 : 1 by the WCAG formula, which adds its own allowance for room light, so it reads lower than the screen's physical white-to-black ratio (${physTxt}). WCAG asks 4.5 : 1 for body text (the mark). Click text in the sample to check it.`;
   const dev = DEVICES[S.device];
   $('distance-note').textContent = `Assumes ${dev.distanceCm} cm from a ${dev.name.toLowerCase()} screen. Blur here: ${blurSigmaPx(S).toFixed(1)} px.`;
 }
@@ -348,7 +352,7 @@ function checkElement(el, ev) {
   pop.innerHTML = `<div class="check-row">${sw(fg)}${sw(bg)}<b>${before.toFixed(1)} : 1</b><span>on a good day</span></div>
     <div class="check-row">${sw(simFg)}${sw(simBg)}<b>${after.toFixed(1)} : 1</b><span>with these settings</span></div>
     <p>WCAG AA asks ${need === 3 ? '3 : 1 for large text' : '4.5 : 1 for body text'}. On a good day this ${before >= need ? 'meets' : "doesn't meet"} it; with these settings it measures ${after.toFixed(1)} : 1. WCAG doesn't define lighting, so treat this as a yardstick.</p>
-    <p class="muted">Colour and light only: blur and contrast sensitivity aren't included.</p>
+    <p class="muted">Colour and light only: blur, contrast kept and the hazy lens's glare aren't included.</p>
     <button type="button" class="link close-check" id="check-close">Close</button>`;
   const fr = $('sample').getBoundingClientRect();
   const x = fr.left + ev.clientX * previewScale, y = fr.top + ev.clientY * previewScale;
@@ -490,7 +494,9 @@ async function drawTile(i) {
     const cv = fig.querySelector('canvas');
     cv.width = img.width; cv.height = img.height;
     cv.getContext('2d').putImageData(img, 0, 0);
-    report.tiles[i] = { sit, img, device: settings.device, trust: trustOf(sit, checksOn, S) };
+    report.tiles[i] = { sit, img, device: settings.device, caveat: caveatFor(settings), trust: trustOf(sit, checksOn, S) };
+    fig.querySelector('.desc').textContent = [descFor(sit, !!report.ctx.shot), caveatFor(settings)].filter(Boolean).join('. ');
+    fitTiles();
   } catch (err) {
     console.warn(err);
     fig.querySelector('.busy').textContent = "This tile couldn't be drawn in this browser.";
@@ -498,6 +504,17 @@ async function drawTile(i) {
   }
   fig.classList.remove('working');
 }
+
+// one scale for every tile in the dialog, as in the PNG
+function fitTiles() {
+  const figs = [...$('tiles').children].filter((f, i) => report.tiles[i]);
+  if (!figs.length) return;
+  const box = figs[0].querySelector('.tile-img');
+  const bw = box.clientWidth - 20, bh = box.clientHeight - 20;
+  const k = Math.min(...figs.map((f) => { const c = f.querySelector('canvas'); return Math.min(bw / c.width, bh / c.height); }));
+  for (const f of figs) { const c = f.querySelector('canvas'); c.style.width = `${c.width * k}px`; c.style.height = `${c.height * k}px`; }
+}
+window.addEventListener('resize', () => report && fitTiles());
 
 async function openReport() {
   report = { ids: [...DEFAULT_TILES], tiles: [], jobs: [], frames: [],

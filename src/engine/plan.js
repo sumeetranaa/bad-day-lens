@@ -81,7 +81,7 @@ export function pxPerDegree(s) {
 }
 export function blurSigmaPx(s, logmar = s.eyes.logmar) {
   const marArcmin = 10 ** logmar;
-  const sigmaArcmin = BLUR_K * Math.max(0, marArcmin - 1);
+  const sigmaArcmin = BLUR_K * Math.sqrt(Math.max(0, marArcmin * marArcmin - 1)); // see methods.js
   return (sigmaArcmin / 60) * pxPerDegree(s);
 }
 

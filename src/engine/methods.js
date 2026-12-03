@@ -45,12 +45,12 @@ export const SETTINGS = {
   cvd: {
     trust: 'standard',
     model: 'Machado (2009) for anomalous trichromacy with severity; Viénot (1999) for protanopia and deuteranopia; Brettel (1997) for tritanopia. All in linear light. Achromatopsia is shown as luminance only and is labelled an approximation.',
-    cant: "People vary. A simulation shows a typical case, not what any one person sees. Chrome DevTools uses Machado at full severity for all three missing-cone types, so its protanopia, deuteranopia and tritanopia look a little different from these. Achromatopsia here shows only the loss of colour, not the light sensitivity and low acuity that usually come with it.",
+    cant: "People vary. A simulation shows a typical case, not what any one person sees. Achromatopsia uses daytime (cone) brightness; people with complete achromatopsia see with rods, so reds would look darker than shown. Chrome DevTools uses Machado at full severity for all three missing-cone types, so its protanopia, deuteranopia and tritanopia look a little different from these. Achromatopsia here shows only the loss of colour, not the light sensitivity and low acuity that usually come with it.",
   },
   sharpness: {
     trust: 'approx',
     model: 'Gaussian blur sized from the acuity, the device\'s pixels per degree and the viewing distance.',
-    cant: "Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The acuity-to-blur constant is an author's assumption, not yet verified against the source. Small acuity losses make very little blur at desktop distance.",
+    cant: "Digital blur stands in for optical blur only roughly, and only up to about logMAR 1.5. The blur size comes from the author's own derivation (letters at the acuity limit keep 10% of their detail contrast), not from a published calibration. Real defocus is not Gaussian.",
   },
   contrastSens: {
     trust: 'approx',
@@ -133,10 +133,16 @@ export const ACUITY = {
 };
 export const LOGMAR_MAX = 1.5;
 
-// Blur model constant: Gaussian sigma (arcmin) per arcmin of minimum angle of
-// resolution beyond 1. UNVERIFIED author's assumption until checked against
-// Xiong & Legge (2021).
-export const BLUR_K = 0.5;
+// Blur model (author's derivation, not taken from a source). A letter at the
+// acuity limit has strokes one MAR wide, so its critical detail is a grating
+// of 1 / (2·MAR) cycles per arcmin. We call a letter "at threshold" when a
+// Gaussian blur keeps 10% of that detail's contrast (the 10% criterion is the
+// assumption). For a Gaussian, MTF(f) = exp(−2π²σ²f²), so threshold needs
+// σ_total = K · MAR with K = √(2 ln 10) / π ≈ 0.683. The viewer's own typical
+// eye (MAR 1) already contributes K · 1, so the simulated blur is
+// σ = K · √(MAR² − 1) arcmin (blurs add in quadrature). Checked by a test.
+export const BLUR_K = Math.sqrt(2 * Math.log(10)) / Math.PI;
+export const BLUR_CRITERION = 0.1;
 
 // Hazy lens (cataract-like) preset parts. All author's assumptions, chosen to
 // combine the effects the brief names: blur, contrast loss, yellowing, glare.
