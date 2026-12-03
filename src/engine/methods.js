@@ -78,19 +78,19 @@ export const SETTINGS = {
 // an assumption that stands for "no degradation".
 export const SCREENS = {
   reference: {
-    name: 'Reference screen', trust: 'approx',
+    name: 'Standard screen', trust: 'approx',
     peakNits: 300, contrast: Infinity, whiteK: 6500, gamut: 1,
     sources: { peakNits: 'assumption', contrast: 'assumption', whiteK: 'srgb' },
-    note: 'No degradation: an idealised display.',
+    note: 'A good-quality screen with no degradation: an idealised display.',
   },
   budget: {
-    name: 'Budget laptop', trust: 'approx',
+    name: 'Budget screen', trust: 'approx',
     peakNits: 262, contrast: 350, whiteK: 6500, gamut: 0.5,
     sources: { peakNits: 'brief', contrast: 'brief', gamut: 'brief' },
     note: '1366 × 768 TN class, e.g. a reviewer-measured 15.6" panel: 262 nits, 350:1, about 50% sRGB coverage.',
   },
   phone: {
-    name: 'Phone outdoors', trust: 'approx',
+    name: 'Screen outdoors', trust: 'approx',
     peakNits: 1500, contrast: Infinity, whiteK: 6500, gamut: 1,
     sources: { peakNits: 'tomsguide', contrast: 'assumption', gamut: 'assumption' },
     note: "A budget phone at full outdoor brightness. 1,500 nits is a best case: per the brief, a Tom's Guide lab test found most cheap phones measure under that, and a full white screen is usually dimmer than the lab peak. Black level and gamut are assumptions.",

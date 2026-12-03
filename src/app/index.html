@@ -15,7 +15,7 @@
   </div>
   <div class="seg devices" id="device" role="radiogroup" aria-label="Device"></div>
   <div class="actions">
-    <button type="button" class="btn" id="share"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="6" height="5" rx="1"/><rect x="11.5" y="3.5" width="6" height="5" rx="1"/><rect x="2.5" y="11.5" width="6" height="5" rx="1"/><rect x="11.5" y="11.5" width="6" height="5" rx="1"/></svg>Share report</button>
+    <button type="button" class="btn" id="share"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5h6l3 3v12h-9z"/><path d="m7.6 10.2 1.4 1.4 2.8-2.8M7.6 14.4h4.8"/></svg>Report</button>
     <button type="button" class="btn" id="upload"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="m3.5 14 4-4 3 3 2-2 4 4"/><circle cx="13" cy="8" r="1.3"/></svg>Your screenshot</button>
     <button type="button" class="btn quiet" id="remove" hidden>Back to the sample</button>
     <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
@@ -25,7 +25,11 @@
 <main class="tool">
   <aside class="panel" id="panel" aria-label="Settings"></aside>
   <section class="stage" id="stage" aria-label="Preview">
-    <div class="situations" id="situations" role="group" aria-label="Situations"></div>
+    <div class="active-bar" id="active-bar">
+      <span class="lbl" id="active-lbl">Active filters</span>
+      <div class="filters" id="active" role="list" aria-labelledby="active-lbl" aria-live="polite"></div>
+      <div class="bar-actions"><button type="button" class="link" id="reset" hidden>Reset</button><button type="button" class="link quiet-link" id="copy-link">Copy link</button></div>
+    </div>
     <div class="device-slot" id="slot">
       <div class="device" id="device-frame">
         <div class="screen" id="screen">
@@ -37,27 +41,21 @@
       </div>
     </div>
     <div class="peek">
-      <button type="button" class="btn quiet" id="peek" aria-pressed="false"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Show original</span></button>
-      <div class="status">
-        <p class="active" id="active" aria-live="polite"></p>
-        <span class="hint" id="peek-hint">hold <kbd>P</kbd> or press and hold the preview · click text (or Tab into it, use the arrow keys, press Enter) to check its contrast · drop or paste a screenshot</span>
-      </div>
+      <button type="button" class="btn peek-btn" id="peek" aria-pressed="false" aria-describedby="peek-hint"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Show original</span></button>
+      <span class="hint" id="peek-hint"><span class="k-hint">or hold <kbd>P</kbd>, or press and hold the preview</span><span class="t-hint">or press and hold the preview</span></span>
     </div>
   </section>
 </main>
 
 <dialog class="report" id="report" aria-labelledby="report-h">
   <div class="report-head">
-    <div><h2 id="report-h">Six situations, side by side</h2><p id="report-sub">The same design, worked out pixel by pixel with the reference engine. Swap any tile.</p></div>
+    <div><h2 id="report-h">Report</h2><p id="report-sub">Every condition, rated Good, Poor or Bad, with what goes wrong. Worked out on your device.</p></div>
     <div class="report-actions">
-      <div class="seg" role="radiogroup" aria-label="Report view"><span class="opt"><input type="radio" name="view" id="view-close" value="close" checked><label for="view-close">Close-up</label></span><span class="opt"><input type="radio" name="view" id="view-whole" value="whole"><label for="view-whole">Whole screen</label></span></div>
-      <button type="button" class="btn" id="report-copy">Copy image</button>
-      <button type="button" class="btn" id="report-png">Download PNG</button>
+      <button type="button" class="btn primary" id="report-png"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.5m-4-4 4 4 4-4M4 16.5h12"/></svg>Download PNG</button>
       <button type="button" class="btn quiet icon" id="report-close" aria-label="Close" autofocus><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
     </div>
   </div>
-  <div class="tiles" id="tiles"></div>
-  <p class="report-foot">Approximations, not a diagnostic or medical tool. The image is made on your device.</p>
+  <div class="report-preview" id="report-preview"></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="check" id="check" role="dialog" aria-label="Contrast check" tabindex="-1" hidden></div>

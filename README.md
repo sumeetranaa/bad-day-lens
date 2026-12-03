@@ -10,9 +10,9 @@ Bad Day Lens shows a design the way it might arrive on a worse day than the one 
 
 ## What it does
 
-Settings follow the path light takes, in this order:
+Settings sit in four numbered sections on the left, in the order light takes:
 
-1. **Screen.** A reference screen, a budget laptop or a phone outdoors, plus brightness and a night-light warmth control. The panel shows peak brightness, native contrast and sRGB coverage, and says which figures are measured and which are assumptions.
+1. **Screen.** A standard (good-quality) screen, a budget screen or a screen outdoors, plus brightness and a night-light warmth control. The panel shows peak brightness, native contrast and sRGB coverage, and says which figures are measured and which are assumptions.
 2. **Room.** The light falling on the screen, from a dark room to direct sun, with a glossy or matte surface. A **time of day** slider moves through a typical day, from waiting at the stop at dawn to bedtime in the dark. The contrast black text on white has left on this screen in this light is always shown at the foot of the panel.
 3. **Eyes.** Colour vision (seven types; the three weaker-cone types have a severity slider), sharpness, contrast sensitivity and a hazy lens.
 4. **Checks.** Real rules applied to the sample's own CSS: text at 200%, WCAG 1.4.12 text spacing, reduced motion and dark mode. "Show me where" outlines the six weaknesses deliberately built into the sample.
@@ -27,16 +27,16 @@ Every setting carries a trust label:
 
 Other things you can do:
 
-- **Hold to compare.** Hold `P`, or press and hold the preview, to see the original.
+- **Show original.** The button under the preview shows the design without any filters. You can also hold `P`, or press and hold the preview.
 - **Click to check.** Click any text in the sample to see its WCAG contrast ratio on a good day and with your current settings.
 - **Use your own design.** Drop, paste or pick a PNG, JPG or WebP screenshot. It is decoded on your device and never stored or sent.
-- **Try a situation.** One click sets up a whole situation, such as "Noon sun on a bus" or "Dim evening". The line under the preview always says what is active, with Reset and Copy link.
-- **Share a report.** See six situations side by side (a good day and five bad ones by default), each worked out pixel by pixel. The close-up view shows one part of the design, larger. You can swap any tile, then copy the result as an image or download it as a PNG.
+- **See what is on.** Above the preview, every active filter shows as a pill you can remove on its own, with Reset to go back to a good day.
+- **Get a report.** A checklist of every kind of setting (screens, room light, seven types of colour vision, three levels of sharpness, contrast sensitivity, a hazy lens and the four checks), each rated **Good**, **Poor** or **Bad** with a one-line comment on what goes wrong. It shows as a preview; download it as a PNG. Ratings come from measurements: WCAG contrast of every text colour after the models, CIEDE2000 between colours that carry meaning, and the smallest text against the acuity limit. The thresholds are the author's and are printed on the report.
 - **Share a link.** The settings live in the page address, so a link opens the same view.
 
 ![Noon sun on a bus: a phone at full brightness in 30,000 lux of daylight](media/noon-sun.png)
 
-![Share report, close-up: the departures on a good day and five bad ones](media/report.png)
+![The report: every condition rated Good, Poor or Bad, with a comment](media/report.png)
 
 ## The models, in plain words
 

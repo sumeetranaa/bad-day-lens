@@ -1,5 +1,5 @@
 const { serve, launch, openStudio } = require('/home/user/bad-day-lens/scripts/serve.cjs');
-const out = process.argv[2];
+const out = process.argv[2] || require('os').tmpdir();
 (async () => {
   const { server, url } = await serve();
   const b = await launch();
@@ -17,17 +17,13 @@ const out = process.argv[2];
   await page.waitForTimeout(800);
   const t0 = Date.now();
   page.evaluate(() => window.__bdl.openReport());
-  await page.waitForFunction(() => { const r = window.__bdl.reportState(); return r && r.done === 6 && r.working === 0; }, null, { timeout: 120000 }).catch(() => {});
+  await page.waitForFunction(() => { const r = window.__bdl.reportState(); return r && r.done; }, null, { timeout: 120000 }).catch(() => {});
   R.shotReport = { ms: Date.now() - t0, st: await page.evaluate(() => window.__bdl.reportState()) };
   await page.screenshot({ path: out + '/shot-report.png' });
-  // keyboard: Tab through dialog, swap tile 2 with keyboard, Escape closes
+  // keyboard: Tab through the dialog (download, close), Escape closes
+  R.rows = (R.shotReport.st?.rows || []).length;
   await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
   R.focusAfter3Tabs = await page.evaluate(() => document.activeElement.outerHTML.slice(0, 80));
-  await page.evaluate(() => document.querySelectorAll('#tiles select')[1].focus());
-  await page.keyboard.press('ArrowDown');
-  await page.waitForTimeout(300);
-  R.swapped = await page.evaluate(() => window.__bdl.reportState().ids[1]);
-  await page.waitForFunction(() => window.__bdl.reportState().working === 0, null, { timeout: 60000 }).catch(() => {});
   await page.keyboard.press('Escape');
   R.dialogClosed = await page.evaluate(() => !document.getElementById('report').open);
   R.framesLeft = await page.evaluate(() => document.querySelectorAll('body > iframe').length);
@@ -49,7 +45,7 @@ const out = process.argv[2];
   R.w320 = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   await page.screenshot({ path: out + '/w320.png' });
   page.evaluate(() => window.__bdl.openReport());
-  await page.waitForFunction(() => { const r = window.__bdl.reportState(); return r && r.done === 6 && r.working === 0; }, null, { timeout: 120000 }).catch(() => {});
+  await page.waitForFunction(() => { const r = window.__bdl.reportState(); return r && r.done; }, null, { timeout: 120000 }).catch(() => {});
   await page.screenshot({ path: out + '/w320-report.png' });
   R.logs2 = logs;
   console.log(JSON.stringify(R, null, 1));

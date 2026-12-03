@@ -87,9 +87,9 @@ Order of operations, as light travels: **SCREEN → ROOM → EYES → encode for
 
 | Preset | Peak (nits) | Native contrast | sRGB coverage | Sources |
 | --- | --- | --- | --- | --- |
-| Reference screen | 300 | ideal (∞) | full | peakNits: author's assumption; contrast: author's assumption; whiteK: srgb |
-| Budget laptop | 262 | 350:1 | 50% | peakNits: brief; contrast: brief; gamut: brief |
-| Phone outdoors | 1500 | ideal (∞) | full | peakNits: tomsguide; contrast: author's assumption; gamut: author's assumption |
+| Standard screen | 300 | ideal (∞) | full | peakNits: author's assumption; contrast: author's assumption; whiteK: srgb |
+| Budget screen | 262 | 350:1 | 50% | peakNits: brief; contrast: brief; gamut: brief |
+| Screen outdoors | 1500 | ideal (∞) | full | peakNits: tomsguide; contrast: author's assumption; gamut: author's assumption |
 
 The phone preset uses a measured peak only; no published contrast or gamut measurement was found, so those are assumptions. Peak brightness is reached only outdoors with auto-brightness.
 

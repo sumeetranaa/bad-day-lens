@@ -78,3 +78,10 @@ Shell, Ridebell sample, engine core; still at 1440×900 with Budget laptop + Day
 - Found while testing: with "Text at 200%" on, the report hung on the phone close-up (negative crop height) and every tile ignored rem-based sizes (rem resolved against the SVG root). Both fixed; a failed tile now says so instead of spinning.
 - Blur caveat scope corrected to "from 20/40", range 1.25–1.6× depending on the curve; README "near full size" removed.
 - Root page fix (earlier): the top-level index.html now loads the sample from docs/, so the github.io address works.
+
+## Sumeet's redesign (pass r6-01, all gates pass)
+- Situation chips removed from the preview. Above it: an "Active filters" bar, one removable pill per active setting, plus Reset and Copy link.
+- Panel: four numbered section cards (1 Screen, 2 Room, 3 Eyes, 4 Checks), each with a hairline between its settings. Screens renamed Standard screen / Budget screen / Screen outdoors.
+- Under the preview: a highlighted dark "Show original" button with "or hold P, or press and hold the preview" (touch devices get the press-and-hold line only).
+- Report rebuilt (src/app/audit.js): 25 conditions (screens, room light, 7 colour-vision types, 3 sharpness levels, contrast sensitivity, hazy lens, 4 checks), each rated Good / Poor / Bad with a comment. Measured: WCAG contrast of every text colour after the models, CIEDE2000 between colours that carry meaning, smallest text vs acuity limit; checks measured on the real page. Thresholds are the author's and printed on the report. Screenshots: text found block by block, checks N/A. Dialog shows a preview of the exact PNG and a Download button. Runs in about 0.3 s.
+- CIEDE2000 moved into src/engine/colour.js (tests import it from there).

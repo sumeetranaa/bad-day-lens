@@ -1,6 +1,6 @@
 # STATE — read this first when resuming
 
-**Latest:** R5 mean 4.0 (F=5, G=3). R5 fixes committed, gates pass on `_build/passes/r5-01`. Next: review round 6. Pages still needs turning on by Sumeet (Settings → Pages → build, root).
+**Latest:** Sumeet asked for a redesign (panel cards, active filters bar, Show original, checklist report). Done in r6-01, all gates pass. Next: his feedback, then a review round.
 
 **Project:** Bad Day Lens (sumeetranaa/bad-day-lens), branch `build`. Never push to `main`.
 **Sumeet's standing instruction (2 Dec 2026, overnight):** keep looping autonomously — build, test, review, fix — until the session ends; keep everything resumable.

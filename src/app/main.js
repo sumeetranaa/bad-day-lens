@@ -6,7 +6,8 @@ window.__bdlEngine = engine; // for tests and the curious
 import { trustFor } from '../engine/methods.js';
 import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY, LUX_MAX } from '../engine/methods.js';
 import { PLANTED, DONE_WELL } from './planted.js';
-import { SITUATIONS, DEFAULT_TILES, renderTile, trustOf, composite, descFor, settingsFor, caveatFor } from './report.js';
+import { rasterSample, toPixels, drawReport } from './report.js';
+import { audit, CONDITIONS, settingsForCondition, trustLabels } from './audit.js';
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -28,6 +29,7 @@ const cant = (key) => `<details class="cant"><summary>What this can't tell you</
 const GROUP_NAME = { screen: 'Screen', light: 'Room light', surface: 'Screen surface', acuity: 'Sharpness', cvd: 'Colour vision', device: 'Device' };
 const seg = (name, options, full = true, extra = '') => `<div class="seg${full ? ' full' : ''}${extra}" role="radiogroup" aria-label="${GROUP_NAME[name] || name}">${Object.entries(options).map(([v, o]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${o.name}</label></span>`).join('')}</div>`;
 const list = (name, options) => `<div class="list" role="radiogroup" aria-label="${GROUP_NAME[name] || name}">${options.map(([v, label, sub]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${label}${sub ? `<span class="sub">${sub}</span>` : ''}</label></span>`).join('')}</div>`;
+const group = (n, id, title, why, body) => `<section class="group" aria-labelledby="g-${id}"><header class="group-head"><span class="num" aria-hidden="true">${n}</span><div><h2 id="g-${id}">${title}</h2><p class="why">${why}</p></div></header>${body}</section>`;
 const setting = (key, name, body) => `<div class="setting"><div class="setting-head"><span class="name">${name}</span>${trustChip(key)}</div>${body}${cant(key)}</div>`;
 
 const CVD = [
@@ -44,18 +46,14 @@ const CVD = [
 function buildPanel() {
   $('panel').innerHTML = `
     <p class="legend-trust">${['standard', 'approx', 'checks'].map((k) => `<span>${TRUST_ICON[TRUST[k].shape]}${TRUST[k].label}</span>`).join('')}</p>
-    <section class="group" aria-labelledby="g-screen">
-      <h2 id="g-screen">Screen</h2>
-      <p class="why">What the display does to your design.</p>
-      ${setting('screen', 'Screen', `${seg('screen', SCREENS, true, ' grid3 wrap')}
+    ${group(1, 'screen', 'Screen', "What the display does to your design.", `
+      ${setting('screen', 'Type of screen', `${seg('screen', SCREENS, true, ' grid3 wrap')}
         <div class="range" style="margin-top:12px"><input type="range" id="brightness" min="0.2" max="1" step="0.05" aria-label="Brightness"><output id="brightness-out"></output></div>
         <div class="range" style="margin-top:12px"><span class="lbl">Night light</span><input type="range" id="kelvin" min="2700" max="6500" step="100" aria-label="Screen warmth (night light), in kelvin"><output id="kelvin-out"></output></div>
         <p class="fact-note" id="brightness-note"></p>
         <div class="facts" id="facts"></div><p class="fact-note" id="fact-note"></p>`)}
-    </section>
-    <section class="group" aria-labelledby="g-room">
-      <h2 id="g-room">Room</h2>
-      <p class="why">The light that falls on the screen.</p>
+    `)}
+    ${group(2, 'room', 'Room', "The light that falls on the screen.", `
       ${setting('day', 'Time of day', `<div class="day" id="day-wrap">
           <input type="range" id="time" min="6" max="22" step="0.25" aria-label="Time of day" aria-describedby="day-caption" aria-valuetext="Not set">
           <svg class="arc" viewBox="0 0 300 70" aria-hidden="true"><path d="M10 64 Q150 -18 290 64" class="arc-path"/><line x1="0" y1="64" x2="300" y2="64" class="horizon"/><g id="sunmoon"><circle r="7" class="sun"/></g></svg>
@@ -64,10 +62,8 @@ function buildPanel() {
       ${setting('room', 'Light', `${seg('light', ROOMS, true, ' grid3')}
         <div class="range" style="margin-top:12px"><input type="range" id="lux" min="0" max="${Math.log10(LUX_MAX).toFixed(3)}" step="0.01" aria-label="Light level in lux"><output id="lux-out"></output></div>
         <div style="margin-top:10px">${seg('surface', SURFACES)}</div>`)}
-    </section>
-    <section class="group" aria-labelledby="g-eyes">
-      <h2 id="g-eyes">Eyes</h2>
-      <p class="why">How it arrives.</p>
+    `)}
+    ${group(3, 'eyes', 'Eyes', "Who is looking, and how well they see.", `
       ${setting('cvd', 'Colour vision', `${list('cvd', CVD)}
         <div class="range" style="margin-top:8px" id="sev-row"><input type="range" id="severity" min="0.1" max="1" step="0.1" aria-label="Severity"><output id="severity-out"></output></div>`)}
       ${setting('sharpness', 'Sharpness', `${seg('acuity', ACUITY)}
@@ -75,10 +71,8 @@ function buildPanel() {
         <p class="fact-note" id="distance-note"></p>`)}
       ${setting('contrastSens', 'Contrast sensitivity', `<div class="range"><span class="lbl">Contrast kept</span><input type="range" id="contrast" min="0.3" max="1" step="0.05" aria-label="Contrast kept"><output id="contrast-out"></output></div>`)}
       ${setting('hazy', 'Hazy lens', `<label class="toggle"><span>Glare, blur, lower contrast and a slight yellowing together</span><input type="checkbox" class="switch" id="hazy" role="switch"></label>`)}
-    </section>
-    <section class="group" aria-labelledby="g-checks">
-      <h2 id="g-checks">Checks</h2>
-      <p class="why">Real rules, applied to the sample.</p>
+    `)}
+    ${group(4, 'checks', 'Checks', "Real rules, applied to the sample.", `
       ${setting('checks', 'On the sample', `
         <label class="toggle"><span>Text at 200%</span><input type="checkbox" class="switch" id="text200" role="switch"></label>
         <label class="toggle"><span>Text spacing (WCAG 1.4.12)</span><input type="checkbox" class="switch" id="spacing" role="switch"></label>
@@ -88,7 +82,7 @@ function buildPanel() {
         <ol class="planted" id="planted" hidden>${PLANTED.map((p) => `<li><b>${p.n}</b><span><strong>${p.title}.</strong> ${p.text}${p.axe ? '' : ' <em>An automated checker misses this one.</em>'}</span></li>`).join('')}<li class="well"><span>${DONE_WELL}</span></li></ol>
         <p class="fact-note" id="checks-note" hidden>Checks work on the sample only; they can't change a screenshot.</p>
         <p class="fact-note">Click any text in the sample to check its contrast.</p>`)}
-    </section>
+    `)}
     <div class="readout" aria-live="polite"><div class="big"><b id="ratio">21 : 1</b><span>black on white, on this screen in this light</span></div>
       <div class="band" aria-hidden="true"><div class="fill" id="band-fill"></div><div class="mark" id="band-mark"></div></div>
       <small id="ratio-note"></small></div>`;
@@ -155,7 +149,7 @@ function sync() {
   $('band-mark').style.left = `${(pos(4.5) * 100).toFixed(1)}%`;
   const phys = screenRoom(S).contrastRatio;
   const physTxt = !Number.isFinite(phys) ? 'unlimited' : phys >= 1000 ? 'over 1000 : 1' : `${phys < 10 ? phys.toFixed(1) : Math.round(phys)} : 1`;
-  $('ratio-note').textContent = r > 20.5 ? 'The full 21 : 1. Nothing is washing the screen out.' : `Down from 21 : 1 by the WCAG formula, which adds its own allowance for room light, so it reads lower than the screen's physical white-to-black ratio (${physTxt}). WCAG asks 4.5 : 1 for body text (the mark). Click text in the sample to check it.`;
+  $('ratio-note').textContent = r > 20.5 ? 'The full 21 : 1. Nothing is washing the screen out.' : `By the WCAG formula; the screen's physical ratio is ${physTxt}. The mark is WCAG's 4.5 : 1 for body text.`;
   const dev = DEVICES[S.device];
   $('distance-note').textContent = `Assumes ${S.eyes.distanceCm || dev.distanceCm} cm from a ${dev.name.toLowerCase()} screen. Blur here: ${blurSigmaPx(S).toFixed(1)} px.`;
 }
@@ -168,7 +162,7 @@ function layout() {
   const scr = $('screen');
   const pad = { desktop: [28, 44], tablet: [44, 44], mobile: [24, 24] }[S.device];
   const stage = $('stage');
-  const chrome = $('situations').offsetHeight + document.querySelector('.peek').offsetHeight + 2 * 14 + 48;
+  const chrome = $('active-bar').offsetHeight + document.querySelector('.peek').offsetHeight + 2 * 14 + 48;
   const availW = stage.clientWidth - 48, availH = stage.clientHeight - chrome;
   let h = dev.h;
   let s = Math.min(1, availW / (dev.w + pad[0]), availH / (dev.h + pad[1]));
@@ -210,7 +204,7 @@ function update() {
   applyChecks();
   writeHash();
   sync();
-  syncSituations();
+  syncActive();
   // an open contrast check follows the settings, however they were changed
   if (!$('check').hidden && lastCheck?.el.isConnected) checkElement(lastCheck.el, lastCheck.ev);
   requestAnimationFrame(updateCue);
@@ -436,46 +430,36 @@ function wireSample() {
   updateCue();
 }
 
-// ------------------------------------------------------------ situations
-// The same named situations as the report, one click each.
-const QUICK = ['typical', 'noon-bus', 'direct-sun', 'budget', 'dim-evening', 'deuteranomaly', 'tired', 'hazy'];
-const same = (a, b) => { const x = clone(a), y = clone(b); x.room.time = y.room.time = null; x.checks.where = y.checks.where = false; return JSON.stringify(x) === JSON.stringify(y); };
-function buildSituations() {
-  $('situations').innerHTML = QUICK.map((id) => { const sit = SITUATIONS.find((s) => s.id === id); return `<button type="button" class="sit" data-id="${id}" aria-pressed="false" title="${sit.desc}">${sit.name}</button>`; }).join('');
-  // the edge fade hints that the chips scroll; it goes once the last chip is in view
-  const fadeEnd = () => { const el = $('situations'); el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); };
-  $('situations').addEventListener('scroll', fadeEnd, { passive: true }); addEventListener('resize', fadeEnd); requestAnimationFrame(fadeEnd);
-  $('situations').addEventListener('click', (e) => {
-    const b = e.target.closest('.sit'); if (!b) return;
-    const sit = SITUATIONS.find((s) => s.id === b.dataset.id);
-    S = normalise(settingsFor(sit, S, { fixedImage: !$('shot').hidden }));
-    update();
-  });
+// ------------------------------------------------------------ active filters
+// Above the preview: every setting that differs from a good day, each with
+// its own remove button, plus Reset. A good day shows no filters.
+function activeFilters() {
+  const d = DEFAULTS, f = [];
+  const add = (label, clear) => f.push({ label, clear });
+  if (S.screen.preset !== d.screen.preset) add(SCREENS[S.screen.preset].name, () => (S.screen.preset = d.screen.preset));
+  if (S.screen.brightness !== 1) add(`${Math.round(S.screen.brightness * 100)}% brightness`, () => (S.screen.brightness = 1));
+  if (S.room.time != null) add(`${dayAt(S.room.time).caption}`, () => { S.room = clone(d.room); S.screen.brightness = 1; });
+  else {
+    if (S.room.kelvin < 6500) add(`Night light ${S.room.kelvin} K`, () => (S.room.kelvin = 6500));
+    if (S.room.lux > 0) add(`${ROOMS[S.room.light]?.name || 'Room light'} · ${fmtLux(S.room.lux)}`, () => { S.room.lux = 0; S.room.light = 'asis'; });
+  }
+  if (S.room.surface !== d.room.surface) add(`${SURFACES[S.room.surface].name} surface`, () => (S.room.surface = d.room.surface));
+  if (S.eyes.cvd !== 'typical') add(`${CVD.find(([v]) => v === S.eyes.cvd)[1]}${['protanomaly', 'deuteranomaly', 'tritanomaly'].includes(S.eyes.cvd) ? ' ' + S.eyes.severity.toFixed(1) : ''}`, () => (S.eyes.cvd = 'typical'));
+  if (S.eyes.logmar > 0) { const a = Object.entries(ACUITY).find(([, x]) => Math.abs(x.logmar - S.eyes.logmar) < 0.01); add(`Sharpness ${a && a[0] !== 'typical' ? a[0] : 'logMAR ' + S.eyes.logmar.toFixed(2)}`, () => (S.eyes.logmar = 0)); }
+  if (S.eyes.contrast < 1) add(`${Math.round(S.eyes.contrast * 100)}% contrast kept`, () => (S.eyes.contrast = 1));
+  if (S.eyes.hazy) add('Hazy lens', () => (S.eyes.hazy = false));
+  if (S.eyes.distanceCm) add(`Viewed at ${S.eyes.distanceCm} cm`, () => (S.eyes.distanceCm = null));
+  const ck = { text200: 'Text at 200%', spacing: 'Text spacing', reducedMotion: 'Reduced motion', dark: 'Dark mode', where: 'Show me where' };
+  for (const [k, v] of Object.entries(ck)) if (S.checks[k]) add(v, () => (S.checks[k] = false));
+  return f;
 }
-function activeSummary() {
-  const d = DEFAULTS, parts = [];
-  if (S.screen.preset !== d.screen.preset) parts.push(SCREENS[S.screen.preset].name);
-  if (S.screen.brightness !== 1) parts.push(`${Math.round(S.screen.brightness * 100)}% bright`);
-  if (S.room.kelvin < 6500) parts.push(`night light ${S.room.kelvin} K`);
-  if (S.room.time != null) parts.push(dayAt(S.room.time).caption.toLowerCase());
-  else if (S.room.lux > 0) parts.push(fmtLux(S.room.lux));
-  if (S.eyes.cvd !== 'typical') parts.push(`${CVD.find(([v]) => v === S.eyes.cvd)[1].toLowerCase()}${['protanomaly', 'deuteranomaly', 'tritanomaly'].includes(S.eyes.cvd) ? ' ' + S.eyes.severity.toFixed(1) : ''}`);
-  if (S.eyes.logmar > 0) parts.push(`logMAR ${S.eyes.logmar.toFixed(2)}`);
-  if (S.eyes.contrast < 1) parts.push(`${Math.round(S.eyes.contrast * 100)}% contrast kept`);
-  if (S.eyes.hazy) parts.push('hazy lens');
-  const ck = { text200: 'text 200%', spacing: 'text spacing', reducedMotion: 'reduced motion', dark: 'dark mode' };
-  for (const [k, v] of Object.entries(ck)) if (S.checks[k]) parts.push(v);
-  return parts;
-}
-function syncSituations() {
-  document.querySelectorAll('.sit').forEach((b) => {
-    const sit = SITUATIONS.find((s) => s.id === b.dataset.id);
-    b.setAttribute('aria-pressed', String(same(normalise(settingsFor(sit, S, { fixedImage: !$('shot').hidden })), S)));
-  });
-  const parts = activeSummary();
-  $('active').innerHTML = parts.length
-    ? `<span class="lbl">Active</span> ${parts.join(' · ')} <button type="button" class="link" id="reset">Reset</button><button type="button" class="link" id="copy-link">Copy link</button>`
-    : `<span class="lbl">Active</span> nothing yet: a good day. <button type="button" class="link" id="copy-link">Copy link</button>`;
+let shownFilters = [];
+function syncActive() {
+  shownFilters = activeFilters();
+  $('active').innerHTML = shownFilters.length
+    ? shownFilters.map((x, i) => `<span class="filter" role="listitem">${x.label}<button type="button" class="x" data-i="${i}" aria-label="Remove ${x.label}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 2.5 5 5m0-5-5 5"/></svg></button></span>`).join('')
+    : '<span class="none" role="listitem">None. This is the design on a good day.</span>';
+  $('reset').hidden = !shownFilters.length;
 }
 async function copyLink() {
   history.replaceState(null, '', `#s=${toB64(JSON.stringify(S))}`);
@@ -483,102 +467,66 @@ async function copyLink() {
   catch { toast('Copy the address bar: it holds these settings.'); }
 }
 
-// ------------------------------------------------------------ share report
-// Six situations rendered with the reference engine. The sample is laid out
-// at each device's width in a hidden frame, then rasterised.
+// ------------------------------------------------------------ report
+// A checklist of every kind of setting, worked out on your device (audit.js),
+// shown as a preview of the exact image you download.
 let report = null;
-const tileHtml = (i, id) => `<figure class="tile" data-i="${i}">
-  <div class="tile-img"><canvas aria-hidden="true"></canvas><span class="busy">Working it out…</span></div>
-  <figcaption><select aria-label="Situation for tile ${i + 1}">${SITUATIONS.map((s) => `<option value="${s.id}"${s.id === id ? ' selected' : ''}>${s.name}</option>`).join('')}</select>
-  <span class="desc"></span><span class="chips"></span></figcaption></figure>`;
-
 function hiddenFrame(w, h) {
   return new Promise((resolve) => {
     const f = document.createElement('iframe');
     f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     f.style.cssText = `position:fixed;left:-20000px;top:0;width:${w}px;height:${h}px;border:0;visibility:hidden`;
-    f.onload = () => {
-      const c = f.contentDocument.documentElement.classList;
-      c.toggle('bdl-text200', S.checks.text200); c.toggle('bdl-spacing', S.checks.spacing);
-      c.toggle('bdl-reduced', true); c.toggle('bdl-dark', S.checks.dark);
-      f.contentDocument.fonts.ready.then(() => resolve(f));
-    };
+    f.onload = () => f.contentDocument.fonts.ready.then(() => resolve(f));
     f.src = $('sample').src;
     document.body.appendChild(f);
     report.frames.push(f);
   });
 }
 
-async function drawTile(i) {
-  const fig = $('tiles').children[i];
-  const sit = SITUATIONS.find((s) => s.id === report.ids[i]);
-  // checks restyle the sample's own CSS, so they never apply to a screenshot
-  const checksOn = !report.ctx.shot && Object.entries(S.checks).some(([k, v]) => v && k !== 'where');
-  fig.querySelector('.desc').textContent = descFor(sit, !!report.ctx.shot);
-  fig.querySelector('.chips').innerHTML = trustOf(sit, checksOn, S).map((t) => `<span class="trust">${TRUST_ICON[t.shape]}${t.label}</span>`).join('') || '<span class="muted">No simulation</span>';
-  fig.classList.add('working');
-  const job = (report.jobs[i] = Symbol(i));
-  await new Promise((r) => setTimeout(r, 30)); // let the label paint first
+async function openReport() {
+  const job = Symbol('report');
+  report = { job, frames: [], canvas: null, rows: null };
+  $('report-preview').innerHTML = '<p class="busy">Checking the design under every condition…</p>';
+  $('report-png').disabled = true;
+  $('report').showModal();
+  await new Promise((r) => setTimeout(r, 40)); // let the dialog paint first
   try {
-    const { img, settings } = await renderTile(report.ctx, sit, S);
-    if (report.jobs[i] !== job) return;
-    const cv = fig.querySelector('canvas');
-    cv.width = img.width; cv.height = img.height;
-    cv.getContext('2d').putImageData(img, 0, 0);
-    report.tiles[i] = { sit, img, device: settings.device, caveat: caveatFor(settings), trust: trustOf(sit, checksOn, S) };
-    fig.querySelector('.desc').textContent = [descFor(sit, !!report.ctx.shot), caveatFor(settings)].filter(Boolean).join('. ');
-    fitTiles();
+    const dev = DEVICES[S.device], shot = $('shot').hidden ? null : $('shot');
+    let result, thumb;
+    if (shot) {
+      const k = Math.min(1, 1600 / shot.naturalWidth);
+      const w = Math.round(shot.naturalWidth * k), h = Math.round(shot.naturalHeight * k);
+      const px = toPixels(shot, w, h, w);
+      result = await audit({ device: S.device, pixels: px });
+      thumb = shot;
+    } else {
+      const frame = await hiddenFrame(dev.w, dev.h);
+      result = await audit({ device: S.device, frame });
+      frame.contentDocument.documentElement.classList.add('bdl-reduced');
+      thumb = await rasterSample(frame.contentWindow, dev.w, dev.h);
+    }
+    if (report?.job !== job) return;
+    report.rows = result.rows;
+    report.canvas = drawReport({
+      rows: result.rows, device: S.device, distanceCm: dev.distanceCm, thumb,
+      source: shot ? 'Your screenshot' : 'The Ridebell sample',
+      checksNote: shot ? 'Colours in a screenshot are estimated from its main colours, with the most common taken as the background and the smallest text assumed to be 12 px.' : '',
+    });
+    report.canvas.setAttribute('role', 'img');
+    report.canvas.setAttribute('aria-label', `Report: ${result.rows.filter((r) => r.rating !== 'na').map((r) => `${r.name}, ${r.rating}`).join('; ')}`);
+    $('report-preview').replaceChildren(report.canvas);
+    $('report-png').disabled = false;
   } catch (err) {
     console.warn(err);
-    fig.querySelector('.busy').textContent = "This tile couldn't be drawn in this browser.";
-    fig.classList.add('failed');
+    if (report?.job === job) $('report-preview').innerHTML = "<p class=\"busy\">The report couldn't be made in this browser.</p>";
   }
-  fig.classList.remove('working');
-}
-
-// one scale for every tile in the dialog, as in the PNG
-function fitTiles() {
-  const figs = [...$('tiles').children].filter((f, i) => report.tiles[i]);
-  if (!figs.length) return;
-  const box = figs[0].querySelector('.tile-img');
-  const bw = box.clientWidth - 20, bh = box.clientHeight - 20;
-  const k = Math.min(...figs.map((f) => { const c = f.querySelector('canvas'); return Math.min(bw / c.width, bh / c.height); }));
-  for (const f of figs) { const c = f.querySelector('canvas'); c.style.width = `${c.width * k}px`; c.style.height = `${c.height * k}px`; }
-}
-window.addEventListener('resize', () => report && fitTiles());
-
-async function openReport() {
-  report = { ids: [...DEFAULT_TILES], tiles: [], jobs: [], frames: [],
-    ctx: { cache: {}, close: $('view-close').checked, shot: $('shot').hidden ? null : $('shot'), frameFor: (w, h) => hiddenFrame(w, h) } };
-  $('report-sub').textContent = `${report.ctx.shot ? 'Your screenshot' : 'The sample'}, worked out pixel by pixel with the reference engine. Close-up shows one part of the design, larger. Swap any tile.`;
-  $('tiles').innerHTML = report.ids.map((id, i) => tileHtml(i, id)).join('');
-  $('tiles').querySelectorAll('select').forEach((sel, i) => sel.addEventListener('change', () => { report.ids[i] = sel.value; drawTile(i); }));
-  $('report').showModal();
-  for (let i = 0; i < report.ids.length; i++) await drawTile(i);
 }
 
 function closeReport() {
   report?.frames.forEach((f) => f.remove());
   report = null;
 }
-
-async function reportCanvas() {
-  if (!report || report.tiles.filter(Boolean).length < report.ids.length || $('tiles').querySelector('.working')) { toast('Still working out the tiles. One moment.'); return null; }
-  return composite(report.tiles, { source: report.ctx.shot ? 'Your screenshot' : 'The Ridebell sample', close: report.ctx.close,
-    checks: report.ctx.shot ? [] : [['text200', 'text at 200%'], ['spacing', 'text spacing'], ['reducedMotion', 'reduced motion'], ['dark', 'dark mode']].filter(([k]) => S.checks[k]).map(([, n]) => n) });
-}
-
-async function copyReport() {
-  const c = await reportCanvas(); if (!c) return;
-  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-  try {
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    toast('Report copied. Paste it into a message or a doc.');
-  } catch {
-    downloadBlob(blob);
-    toast("Your browser wouldn't let us copy an image, so it was downloaded instead.");
-  }
-}
+const reportCanvas = async () => report?.canvas || null;
 function downloadBlob(blob) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'bad-day-lens-report.png';
@@ -588,6 +536,7 @@ function downloadBlob(blob) {
 async function downloadReport() {
   const c = await reportCanvas(); if (!c) return;
   downloadBlob(await new Promise((r) => c.toBlob(r, 'image/png')));
+  toast('Report downloaded. It was made on your device.');
 }
 
 // "Scroll for more" until the visitor scrolls the preview (scroll bars are hidden)
@@ -600,7 +549,6 @@ function updateCue() {
 
 // ------------------------------------------------------------ boot
 buildPanel();
-buildSituations();
 $('sample').addEventListener('load', () => { applyChecks(); wireSample(); });
 $('sample-orig').addEventListener('load', applyChecks);
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#check')) $('check').hidden = true; });
@@ -617,18 +565,17 @@ $('remove').addEventListener('click', removeImage);
 $('share').addEventListener('click', openReport);
 $('screen').addEventListener('scroll', updateCue, { passive: true });
 $('active').addEventListener('click', (e) => {
-  if (e.target.id === 'reset') { S = normalise({ device: S.device }); update(); }
-  if (e.target.id === 'copy-link') copyLink();
+  const b = e.target.closest('.x'); if (!b) return;
+  const i = +b.dataset.i;
+  shownFilters[i]?.clear(); S = normalise(S); update();
+  // keep keyboard focus in the list after a filter goes
+  ($('active').querySelectorAll('.x')[Math.min(i, shownFilters.length - 1)] || $('peek')).focus();
 });
+$('reset').addEventListener('click', () => { S = normalise({ device: S.device }); update(); $('peek').focus(); });
+$('copy-link').addEventListener('click', copyLink);
 $('report-close').addEventListener('click', () => $('report').close());
 $('report').addEventListener('close', closeReport);
-$('report-copy').addEventListener('click', copyReport);
 $('report-png').addEventListener('click', downloadReport);
-document.querySelectorAll('input[name=view]').forEach((el) => el.addEventListener('change', async () => {
-  if (!report) return;
-  report.ctx.close = $('view-close').checked; report.tiles = [];
-  for (let i = 0; i < report.ids.length; i++) await drawTile(i);
-}));
 // drag and drop anywhere on the stage
 const stageEl = $('stage');
 stageEl.addEventListener('dragover', (e) => { e.preventDefault(); stageEl.classList.add('drop'); });
@@ -652,16 +599,17 @@ window.__bdl = {
   loadImage: (file) => loadImage(file),
   removeImage,
   scale: () => previewScale,
-  // every situation: the report's trust labels must match the panel's chips
+  // every report condition: its trust labels must match the panel's chips
   trustAudit() {
     const keep = clone(S), bad = [];
-    for (const sit of SITUATIONS) {
-      S = normalise(settingsFor(sit, keep)); update();
-      const rep = trustOf(sit, false, S).map((t) => t.label);
-      for (const k of sit.keys) { const panel = $(`trust-${k}`)?.title; if (!rep.includes(panel)) bad.push(`${sit.id}: panel ${k} = ${panel}, report = ${rep.join('/')}`); }
+    for (const c of CONDITIONS) {
+      if (c.check) continue;
+      S = normalise(settingsForCondition(c, keep.device)); update();
+      const rep = trustLabels(c, S.device).map((t) => t.label);
+      for (const k of c.keys) { const panel = $(`trust-${k}`)?.title; if (!rep.includes(panel)) bad.push(`${c.id}: panel ${k} = ${panel}, report = ${rep.join('/')}`); }
     }
     S = keep; update();
     return bad;
   },
-  openReport, reportCanvas, reportState: () => report && { ids: report.ids, done: report.tiles.filter(Boolean).length, working: $('tiles').querySelectorAll('.working').length },
+  openReport, reportCanvas, reportState: () => report && { done: !!report.canvas, rows: report.rows && report.rows.map((r) => ({ id: r.id, rating: r.rating, comment: r.comment })) },
 };

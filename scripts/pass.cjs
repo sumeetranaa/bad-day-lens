@@ -110,17 +110,19 @@ function makePng(w, h) {
   const linkSame = JSON.stringify(got) === JSON.stringify(want);
   gates.G8 = { pass: diff(d1, d2, 0) === 0 && linkSame && diff(d1, d3, 0) === 0, pixelsDifferent: diff(d1, d2, 0), permalink: { hash, settingsMatch: linkSame, pixelsDifferent: diff(d1, d3, 0) } };
 
-  // Share report: six tiles from the reference engine, image builds, nothing sent anywhere
+  // Report: a rated checklist of every condition, image builds, nothing sent anywhere
   const extBefore = s.external.length;
   const tR = Date.now();
   page.evaluate(() => window.__bdl.openReport());
-  await page.waitForFunction(() => { const r = window.__bdl.reportState(); return r && r.done === 6 && r.working === 0; }, null, { timeout: 120000 }).catch(() => {});
+  await page.waitForFunction(() => { const r = window.__bdl.reportState(); return r && r.done; }, null, { timeout: 120000 }).catch(() => {});
   const rep = await page.evaluate(async () => { const st = window.__bdl.reportState(); const c = await window.__bdl.reportCanvas(); return { st, w: c && c.width, h: c && c.height, png: c && c.toDataURL('image/png') }; });
   if (rep.png) fs.writeFileSync(path.join(out, 'report.png'), Buffer.from(rep.png.split(',')[1], 'base64'));
   await page.screenshot({ path: path.join(out, 'report-dialog.png') });
   await page.keyboard.press('Escape');
   const trustMismatch = await page.evaluate(() => window.__bdl.trustAudit());
-  gates.report = { pass: rep.st?.done === 6 && rep.w > 0 && s.external.length === extBefore && trustMismatch.length === 0, trustMismatch, ms: Date.now() - tR, tiles: rep.st, size: [rep.w, rep.h] };
+  const rows = rep.st?.rows || [];
+  const rowsOk = rows.length >= 20 && rows.every((r) => ['good', 'poor', 'bad'].includes(r.rating) && r.comment && r.comment.length > 20);
+  gates.report = { pass: !!rep.st?.done && rowsOk && rep.w > 0 && s.external.length === extBefore && trustMismatch.length === 0, trustMismatch, ms: Date.now() - tR, rows: rows.map((r) => `${r.id}: ${r.rating}`), size: [rep.w, rep.h] };
 
   // G10: trust labels in the interface match METHODS data
   const { SETTINGS, TRUST } = await import('../src/engine/methods.js');
