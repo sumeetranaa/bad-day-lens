@@ -2,7 +2,7 @@
 
 **Latest:** Sumeet asked for a redesign (panel cards, active filters bar, Show original, checklist report). Done in r6-01, all gates pass. Next: his feedback, then a review round.
 
-**Project:** Bad Day Lens (sumeetranaa/bad-day-lens), branch `build`. Never push to `main`.
+**Project:** Bad Day Lens (sumeetranaa/bad-day-lens), branch `main` (Sumeet approved the move from `build` on 3 Dec 2026; `build` is kept in step until Pages deploys from `main`).
 **Sumeet's standing instruction (2 Dec 2026, overnight):** keep looping autonomously — build, test, review, fix — until the session ends; keep everything resumable.
 
 ## Where things stand
@@ -45,7 +45,7 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 7. [x] README (live link, three real screenshots in media/, plain-words models, limits). Case-study section is a TODO.
 
 ## Open decisions / notes for Sumeet
-- Repository was created **private** (the only kind this session can create). For GitHub Pages: Settings → General → Danger zone → Change visibility → Public; then Settings → Pages → branch `build`, folder `/docs` (or root: a root index.html also works).
+- Repository is public; GitHub Pages deploys from the root of `main` (switched from `build` in Settings → Pages).
 - Fast path: one SVG-filter path serves both the live sample and screenshots (the brief also asked for WebGL2 shaders). It is proven against the reference engine by the tests; a WebGL2 path is not built yet — decide whether it is still wanted.
 
 ## Sumeet's second round (pass r7-01, all gates + accuracy pass)
@@ -74,3 +74,6 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 
 ## Round 11 (pass r11-01)
 - Filter row: Clear all moved out of the scrolling list (#reset sits between the pills and Show original, always visible with 2+ filters); vertical mouse wheel over the pills scrolls them sideways; edge fades both sides.
+
+## Case study (3 Dec 2026)
+- `_build/Bad-Day-Lens-Case-Study.pdf` (21 pages): idea, personas, sample, models, accuracy, features, six reviews, the redesign rounds, Spectrum, report, gates, lessons, roles and limits. Source HTML was built from the build log, spec, reviews and pass screenshots.

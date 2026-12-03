@@ -80,11 +80,11 @@ node scripts/pass.cjs _build/passes/local    # all gates, with screenshots
 
 ## Publishing
 
-To put it online, turn on Pages: Settings → Pages → Deploy from a branch, branch `build`. Either `/docs` or the root works, because the root `index.html` is the app itself.
+GitHub Pages deploys from the `main` branch: Settings → Pages → Deploy from a branch → `main`. Either `/docs` or the root works, because the root `index.html` is the app itself.
 
 ## Case study
 
-TODO: a write-up of how this was designed and built, as was done for Payment Motion Studio.
+[How Bad Day Lens was made](_build/Bad-Day-Lens-Case-Study.pdf): the idea, the models, how accuracy was proven, the reviews and each redesign, with real screenshots.
 
 ## Licence
 
