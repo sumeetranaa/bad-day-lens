@@ -85,3 +85,6 @@ Shell, Ridebell sample, engine core; still at 1440×900 with Budget laptop + Day
 - Under the preview: a highlighted dark "Show original" button with "or hold P, or press and hold the preview" (touch devices get the press-and-hold line only).
 - Report rebuilt (src/app/audit.js): 25 conditions (screens, room light, 7 colour-vision types, 3 sharpness levels, contrast sensitivity, hazy lens, 4 checks), each rated Good / Poor / Bad with a comment. Measured: WCAG contrast of every text colour after the models, CIEDE2000 between colours that carry meaning, smallest text vs acuity limit; checks measured on the real page. Thresholds are the author's and printed on the report. Screenshots: text found block by block, checks N/A. Dialog shows a preview of the exact PNG and a Download button. Runs in about 0.3 s.
 - CIEDE2000 moved into src/engine/colour.js (tests import it from there).
+
+## r7 — second redesign round
+Info pop-ups replace inline notes; section subheadings kept; trust legend kept; filter pills + Show original/or hold P in one row above the preview; Copy link removed; readout meter; report as PDF via a small built-in PDF writer. Pass r7-01: G1–G14 (G13 N/A), report, media, G9 accuracy all PASS; properties and robustness PASS.

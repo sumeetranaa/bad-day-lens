@@ -7,6 +7,7 @@ import { trustFor } from '../engine/methods.js';
 import { SETTINGS, TRUST, SCREENS, ROOMS, SURFACES, DEVICES, ACUITY, LOGMAR_MAX, DAY, LUX_MAX } from '../engine/methods.js';
 import { PLANTED, DONE_WELL } from './planted.js';
 import { rasterSample, toPixels, drawReport } from './report.js';
+import { reportPdf } from './pdf.js';
 import { audit, CONDITIONS, settingsForCondition, trustLabels } from './audit.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,12 +26,16 @@ const trustChip = (key) => {
   const t = TRUST[SETTINGS[key].trust];
   return `<span class="trust${t.shape === 'half' ? ' quiet' : ''}" id="trust-${key}" title="${t.label}">${TRUST_ICON[t.shape]}<span class="t">${t.label}</span></span>`;
 };
-const cant = (key) => `<details class="cant"><summary>What this can't tell you</summary><p>${SETTINGS[key].cant}</p></details>`;
+const INFO_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".55" class="dot"/></svg>';
+const info = (key, name) => `<button type="button" class="info" data-info="${key}" aria-label="About ${name}" aria-expanded="false">${INFO_ICON}</button>`;
 const GROUP_NAME = { screen: 'Screen', light: 'Room light', surface: 'Screen surface', acuity: 'Sharpness', cvd: 'Colour vision', device: 'Device' };
 const seg = (name, options, full = true, extra = '') => `<div class="seg${full ? ' full' : ''}${extra}" role="radiogroup" aria-label="${GROUP_NAME[name] || name}">${Object.entries(options).map(([v, o]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${o.name}</label></span>`).join('')}</div>`;
 const list = (name, options) => `<div class="list" role="radiogroup" aria-label="${GROUP_NAME[name] || name}">${options.map(([v, label, sub]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${label}${sub ? `<span class="sub">${sub}</span>` : ''}</label></span>`).join('')}</div>`;
-const group = (n, id, title, why, body) => `<section class="group" aria-labelledby="g-${id}"><header class="group-head"><span class="num" aria-hidden="true">${n}</span><div><h2 id="g-${id}">${title}</h2><p class="why">${why}</p></div></header>${body}</section>`;
-const setting = (key, name, body) => `<div class="setting"><div class="setting-head"><span class="name">${name}</span>${trustChip(key)}</div>${body}${cant(key)}</div>`;
+const group = (n, id, title, why, body) => `<section class="group" aria-labelledby="g-${id}"><header class="group-head"><span class="num" aria-hidden="true">${n}</span><div class="titles"><div class="title-row"><h2 id="g-${id}">${title}</h2>${info('g-' + id, title)}</div><p class="why">${why}</p></div></header>${body}</section>`;
+// a setting: its name, an info button, and its trust label; `infoKey` when the info differs from the trust key
+const setting = (key, name, body, infoKey = key) => `<div class="setting"><div class="setting-head"><span class="name">${name}</span>${info(infoKey, name)}${key ? trustChip(key) : ''}</div>${body}</div>`;
+const slider = (id, label, attrs) => `<div class="range"><span class="lbl">${label}</span>${info(id, label)}<input type="range" id="${id}" ${attrs} aria-label="${label}"><output id="${id}-out"></output></div>`;
+const toggle = (id, label) => `<div class="toggle"><label for="${id}">${label}</label>${info(id, label)}<input type="checkbox" class="switch" id="${id}" role="switch"></div>`;
 
 const CVD = [
   ['typical', 'Typical colour vision'],
@@ -46,46 +51,46 @@ const CVD = [
 function buildPanel() {
   $('panel').innerHTML = `
     <p class="legend-trust">${['standard', 'approx', 'checks'].map((k) => `<span>${TRUST_ICON[TRUST[k].shape]}${TRUST[k].label}</span>`).join('')}</p>
-    ${group(1, 'screen', 'Screen', "What the display does to your design.", `
-      ${setting('screen', 'Type of screen', `${seg('screen', SCREENS, true, ' grid3 wrap')}
-        <div class="range" style="margin-top:12px"><input type="range" id="brightness" min="0.2" max="1" step="0.05" aria-label="Brightness"><output id="brightness-out"></output></div>
-        <div class="range" style="margin-top:12px"><span class="lbl">Night light</span><input type="range" id="kelvin" min="2700" max="6500" step="100" aria-label="Screen warmth (night light), in kelvin"><output id="kelvin-out"></output></div>
-        <p class="fact-note" id="brightness-note"></p>
-        <div class="facts" id="facts"></div><p class="fact-note" id="fact-note"></p>`)}
+    ${group(1, 'screen', 'Screen', 'What the display does to your design.', `
+      ${setting('screen', 'Type', seg('screen', SCREENS, true, ' grid3 wrap'))}
+      <div class="setting sliders">
+        ${slider('brightness', 'Brightness', 'min="0.2" max="1" step="0.05"')}
+        ${slider('kelvin', 'Night light', 'min="2700" max="6500" step="100"')}
+      </div>
     `)}
-    ${group(2, 'room', 'Room', "The light that falls on the screen.", `
+    ${group(2, 'room', 'Room', 'The light that falls on the screen.', `
       ${setting('day', 'Time of day', `<div class="day" id="day-wrap">
-          <input type="range" id="time" min="6" max="22" step="0.25" aria-label="Time of day" aria-describedby="day-caption" aria-valuetext="Not set">
+          <div class="day-row"><input type="range" id="time" min="6" max="22" step="0.25" aria-label="Time of day" aria-valuetext="Not set"><output id="time-out"></output></div>
           <svg class="arc" viewBox="0 0 300 70" aria-hidden="true"><path d="M10 64 Q150 -18 290 64" class="arc-path"/><line x1="0" y1="64" x2="300" y2="64" class="horizon"/><g id="sunmoon"><circle r="7" class="sun"/></g></svg>
-          <div class="day-row"><output id="time-out"></output><span id="day-caption" class="caption"></span></div>
+          <p class="caption" id="day-caption"></p>
         </div>`)}
       ${setting('room', 'Light', `${seg('light', ROOMS, true, ' grid3')}
-        <div class="range" style="margin-top:12px"><input type="range" id="lux" min="0" max="${Math.log10(LUX_MAX).toFixed(3)}" step="0.01" aria-label="Light level in lux"><output id="lux-out"></output></div>
-        <div style="margin-top:10px">${seg('surface', SURFACES)}</div>`)}
+        <div class="range" style="margin-top:10px"><input type="range" id="lux" min="0" max="${Math.log10(LUX_MAX).toFixed(3)}" step="0.01" aria-label="Light level in lux"><output id="lux-out"></output></div>`)}
+      ${setting(null, 'Surface', seg('surface', SURFACES), 'surface')}
     `)}
-    ${group(3, 'eyes', 'Eyes', "Who is looking, and how well they see.", `
+    ${group(3, 'eyes', 'Eyes', 'Who is looking, and how well they see.', `
       ${setting('cvd', 'Colour vision', `${list('cvd', CVD)}
-        <div class="range" style="margin-top:8px" id="sev-row"><input type="range" id="severity" min="0.1" max="1" step="0.1" aria-label="Severity"><output id="severity-out"></output></div>`)}
+        <div class="range" style="margin-top:8px" id="sev-row"><span class="lbl">Severity</span><input type="range" id="severity" min="0.1" max="1" step="0.1" aria-label="Severity"><output id="severity-out"></output></div>`)}
       ${setting('sharpness', 'Sharpness', `${seg('acuity', ACUITY)}
-        <div class="range" style="margin-top:10px"><input type="range" id="logmar" min="0" max="${LOGMAR_MAX}" step="0.05" aria-label="Acuity in logMAR"><output id="logmar-out"></output></div>
-        <p class="fact-note" id="distance-note"></p>`)}
-      ${setting('contrastSens', 'Contrast sensitivity', `<div class="range"><span class="lbl">Contrast kept</span><input type="range" id="contrast" min="0.3" max="1" step="0.05" aria-label="Contrast kept"><output id="contrast-out"></output></div>`)}
-      ${setting('hazy', 'Hazy lens', `<label class="toggle"><span>Glare, blur, lower contrast and a slight yellowing together</span><input type="checkbox" class="switch" id="hazy" role="switch"></label>`)}
+        <div class="range" style="margin-top:10px"><input type="range" id="logmar" min="0" max="${LOGMAR_MAX}" step="0.05" aria-label="Acuity in logMAR"><output id="logmar-out"></output></div>`)}
+      ${setting('contrastSens', 'Contrast sensitivity', `<div class="range"><input type="range" id="contrast" min="0.3" max="1" step="0.05" aria-label="Contrast kept"><output id="contrast-out"></output></div>`)}
+      ${setting('hazy', 'Hazy lens', `<label class="toggle"><span>Glare, blur and yellowing</span><input type="checkbox" class="switch" id="hazy" role="switch"></label>`)}
     `)}
-    ${group(4, 'checks', 'Checks', "Real rules, applied to the sample.", `
+    ${group(4, 'checks', 'Checks', 'Real rules, applied to the sample.', `
       ${setting('checks', 'On the sample', `
-        <label class="toggle"><span>Text at 200%</span><input type="checkbox" class="switch" id="text200" role="switch"></label>
-        <label class="toggle"><span>Text spacing (WCAG 1.4.12)</span><input type="checkbox" class="switch" id="spacing" role="switch"></label>
-        <label class="toggle"><span>Reduced motion</span><input type="checkbox" class="switch" id="reducedMotion" role="switch"></label>
-        <label class="toggle"><span>Dark mode</span><input type="checkbox" class="switch" id="dark" role="switch"></label>
-        <label class="toggle"><span>Show me where</span><input type="checkbox" class="switch" id="where" role="switch"></label>
+        ${toggle('text200', 'Text at 200%')}
+        ${toggle('spacing', 'Text spacing')}
+        ${toggle('reducedMotion', 'Reduced motion')}
+        ${toggle('dark', 'Dark mode')}
+        ${toggle('where', 'Show me where')}
         <ol class="planted" id="planted" hidden>${PLANTED.map((p) => `<li><b>${p.n}</b><span><strong>${p.title}.</strong> ${p.text}${p.axe ? '' : ' <em>An automated checker misses this one.</em>'}</span></li>`).join('')}<li class="well"><span>${DONE_WELL}</span></li></ol>
-        <p class="fact-note" id="checks-note" hidden>Checks work on the sample only; they can't change a screenshot.</p>
-        <p class="fact-note">Click any text in the sample to check its contrast.</p>`)}
+        <p class="fact-note" id="checks-note" hidden>Checks work on the sample only.</p>`)}
     `)}
-    <div class="readout" aria-live="polite"><div class="big"><b id="ratio">21 : 1</b><span>black on white, on this screen in this light</span></div>
-      <div class="band" aria-hidden="true"><div class="fill" id="band-fill"></div><div class="mark" id="band-mark"></div></div>
-      <small id="ratio-note"></small></div>`;
+    <div class="readout" aria-live="polite">
+      <div class="ro-top"><span class="ro-lbl">Best contrast possible</span>${info('readout', 'best contrast possible')}<b id="ratio">21 : 1</b></div>
+      <div class="meter" aria-hidden="true"><div class="zones"></div><span class="tick" id="band-mark"></span><span class="knob" id="band-fill"></span></div>
+      <p class="ro-status" id="ratio-status"><i aria-hidden="true"></i><span id="ratio-note"></span></p>
+    </div>`;
   $('device').innerHTML = Object.entries(DEVICES).map(([v, d]) => `<span class="opt"><input type="radio" name="device" id="device-${v}" value="${v}"><label for="device-${v}">${d.name}</label></span>`).join('');
 
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach((el) => el.addEventListener(ev, () => { fn(el); update(); }));
@@ -115,15 +120,13 @@ function sync() {
   check('device', S.device); check('screen', S.screen.preset); check('light', S.room.light); check('surface', S.room.surface); check('cvd', S.eyes.cvd);
   const acu = Object.entries(ACUITY).find(([, a]) => Math.abs(a.logmar - S.eyes.logmar) < 0.01);
   check('acuity', acu ? acu[0] : '');
-  $('brightness-note').textContent = S.room.lux > 0 ? '' : 'With no light on the screen, brightness doesn\'t change contrast in this model (the preview is shown relative to white).';
-  $('brightness-note').hidden = S.room.lux > 0;
-  $('brightness').value = S.screen.brightness; $('brightness-out').textContent = `${Math.round(S.screen.brightness * 100)}% bright`;
+  $('brightness').value = S.screen.brightness; $('brightness-out').textContent = `${Math.round(S.screen.brightness * 100)}%`;
   $('lux').value = S.room.lux ? Math.log10(S.room.lux) : 0; $('lux-out').textContent = fmtLux(S.room.lux);
   $('kelvin').value = S.room.kelvin; $('kelvin-out').textContent = S.room.kelvin >= 6500 ? 'off' : `${S.room.kelvin} K`;
-  $('severity').value = S.eyes.severity; $('severity-out').textContent = `severity ${S.eyes.severity.toFixed(1)}`;
+  $('severity').value = S.eyes.severity; $('severity-out').textContent = S.eyes.severity.toFixed(1);
   $('sev-row').hidden = !['protanomaly', 'deuteranomaly', 'tritanomaly'].includes(S.eyes.cvd);
   $('logmar').value = S.eyes.logmar; $('logmar-out').textContent = `logMAR ${S.eyes.logmar.toFixed(2)}`;
-  $('contrast').value = S.eyes.contrast; $('contrast-out').textContent = S.eyes.contrast >= 1 ? 'typical' : `${Math.round(S.eyes.contrast * 100)}%`;
+  $('contrast').value = S.eyes.contrast; $('contrast-out').textContent = S.eyes.contrast >= 1 ? 'typical' : `${Math.round(S.eyes.contrast * 100)}% kept`;
   $('hazy').checked = S.eyes.hazy;
   for (const k of ['text200', 'spacing', 'reducedMotion', 'dark', 'where']) { $(k).checked = !!S.checks[k]; $(k).disabled = !$('shot').hidden; }
   $('checks-note').hidden = $('shot').hidden;
@@ -132,9 +135,6 @@ function sync() {
 
   const ct = TRUST[trustFor('cvd', S)];
   $('trust-cvd').innerHTML = `${TRUST_ICON[ct.shape]}<span class="t">${ct.label}</span>`; $('trust-cvd').title = ct.label; $('trust-cvd').classList.toggle('quiet', ct.shape === 'half');
-  const scr = SCREENS[S.screen.preset];
-  $('facts').innerHTML = `<div class="fact"><b>${Math.round(scr.peakNits * S.screen.brightness)}</b><span>nits now</span></div><div class="fact"><b>${Number.isFinite(scr.contrast) ? scr.contrast + ':1' : 'ideal'}</b><span>native contrast</span></div><div class="fact"><b>${scr.gamut < 1 ? '≈' + Math.round(scr.gamut * 100) + '%' : 'full'}</b><span>sRGB coverage</span></div>`;
-  $('fact-note').textContent = S.screen.preset === 'reference' && (S.screen.brightness < 1 || S.room.kelvin < 6500) ? 'An idealised display, here dimmed or warmed by your settings.' : scr.note;
   // One metric everywhere: the WCAG contrast formula on simulated colours
   // (the same one click-to-check uses). Black on white is the most any
   // colours can reach on this screen in this light.
@@ -143,15 +143,84 @@ function sync() {
   const sr = { ...clone(S), eyes: clone(DEFAULTS.eyes), room: { ...clone(S.room), kelvin: 6500 } };
   const r = ratio(engine.simulateColour([0, 0, 0], sr), engine.simulateColour([255, 255, 255], sr));
   $('ratio').textContent = `${r < 10 ? r.toFixed(1) : Math.round(r)} : 1`;
-  // band: log scale from 1 : 1 to 21 : 1, with WCAG's 4.5 : 1 marked
+  // meter: log scale from 1 : 1 to 21 : 1; zones change at WCAG's 3 : 1 and 4.5 : 1
   const pos = (v) => Math.min(1, Math.max(0, Math.log(v) / Math.log(21)));
-  $('band-fill').style.width = `${(pos(r) * 100).toFixed(1)}%`;
+  $('band-fill').style.left = `${(pos(r) * 100).toFixed(1)}%`;
   $('band-mark').style.left = `${(pos(4.5) * 100).toFixed(1)}%`;
-  const phys = screenRoom(S).contrastRatio;
-  const physTxt = !Number.isFinite(phys) ? 'unlimited' : phys >= 1000 ? 'over 1000 : 1' : `${phys < 10 ? phys.toFixed(1) : Math.round(phys)} : 1`;
-  $('ratio-note').textContent = r > 20.5 ? 'The full 21 : 1. Nothing is washing the screen out.' : `By the WCAG formula; the screen's physical ratio is ${physTxt}. The mark is WCAG's 4.5 : 1 for body text.`;
-  const dev = DEVICES[S.device];
-  $('distance-note').textContent = `Assumes ${S.eyes.distanceCm || dev.distanceCm} cm from a ${dev.name.toLowerCase()} screen. Blur here: ${blurSigmaPx(S).toFixed(1)} px.`;
+  const panelEl = document.querySelector('.panel > .readout');
+  panelEl.style.setProperty('--z3', `${(pos(3) * 100).toFixed(1)}%`); panelEl.style.setProperty('--z45', `${(pos(4.5) * 100).toFixed(1)}%`);
+  const lvl = r >= 4.5 ? 'good' : r >= 3 ? 'poor' : 'bad';
+  $('ratio-status').dataset.level = lvl;
+  $('ratio-note').textContent = r > 20.5 ? 'Full contrast. Nothing is washing the screen out.' : { good: 'Body text can still meet WCAG AA', poor: 'Only large text can meet WCAG AA', bad: 'No text can meet WCAG AA' }[lvl];
+  lastRatio = r;
+  if (openInfo) renderInfo(openInfo);
+}
+
+// ------------------------------------------------------------ info pop-ups
+// The panel stays short; the explanations live behind the ⓘ buttons.
+let openInfo = null, infoReturn = null, lastRatio = 21;
+const modelNote = (k) => (SETTINGS[k] ? `<h4>How it is worked out</h4><p>${SETTINGS[k].model}</p><h4>What it can't tell you</h4><p>${SETTINGS[k].cant}</p>` : '');
+const fmtRatio = (v) => (!Number.isFinite(v) ? 'unlimited' : v >= 1000 ? 'over 1,000 : 1' : `${v < 10 ? v.toFixed(1) : Math.round(v)} : 1`);
+const INFO = {
+  'g-screen': () => ['Screen', '<p>What the display itself does to your design: how bright it gets, how deep its blacks are and how many colours it can show. Start here, then add light in Room.</p>'],
+  screen: () => {
+    const scr = SCREENS[S.screen.preset];
+    return ['Type of screen', `<p><b>Standard screen:</b> a good-quality screen with no losses. <b>Budget screen:</b> lower contrast and about half the usual colour range, so colours look duller and closer together. <b>Screen outdoors:</b> a very bright phone-class screen, made to fight daylight.</p>
+      <div class="facts"><div class="fact"><b>${Math.round(scr.peakNits * S.screen.brightness)}</b><span>nits now</span></div><div class="fact"><b>${Number.isFinite(scr.contrast) ? scr.contrast + ':1' : 'ideal'}</b><span>native contrast</span></div><div class="fact"><b>${scr.gamut < 1 ? '≈' + Math.round(scr.gamut * 100) + '%' : 'full'}</b><span>sRGB coverage</span></div></div>
+      <p class="muted">${scr.note}</p>${modelNote('screen')}`];
+  },
+  brightness: () => ['Brightness', `<p>How bright the screen is set. On its own it changes little, because the preview is shown relative to white. Once light falls on the screen (Room), a dimmer screen is washed out sooner.</p>`],
+  kelvin: () => ['Night light', '<p>A warm display setting, like Night Shift or Night Light. Everything turns orange-ish, so colours shift and blues fade. In a lit room it also costs a little contrast.</p>'],
+  'g-room': () => ['Room', '<p>The light falling on the screen. Its reflection adds a veil of light to every pixel, so blacks turn grey and contrast drops. The brighter the room and the dimmer the screen, the worse it gets.</p>'],
+  day: () => ['Time of day', `<p>Drag to follow a typical day: light, screen brightness and night-light warmth change together, from dawn at the stop to bedtime in the dark. Moving any of those yourself takes you off the curve.</p>${modelNote('day')}`],
+  room: () => ['Light', `<p>How much light falls on the screen, in lux: a dark room is about 1, indoor about ${ROOMS.indoor.lux}, overcast daylight about ${ROOMS.overcast.lux.toLocaleString('en-GB')}, daylight ${ROOMS.daylight.lux.toLocaleString('en-GB')} and direct sun about ${ROOMS.sun.lux.toLocaleString('en-GB')}. "As you are" adds nothing: your own room is already doing this.</p>${modelNote('room')}`],
+  surface: () => ['Surface', '<p>How the screen\'s coating spreads reflected light. A matte screen scatters more of it over the whole picture than a glossy one. A glossy screen can mirror a lamp or the sun as a bright patch, which isn\'t modelled.</p>'],
+  'g-eyes': () => ['Eyes', '<p>Who is looking. Everyone sees differently: each setting shows one typical case, not what any particular person sees. These are approximations, not a diagnostic or medical tool.</p>'],
+  cvd: () => ['Colour vision', `<p>Colours your design tells apart may look alike to someone else. The "weaker" types (with a severity slider) are the most common; "no red, green or blue cones" are rarer and stronger. Check that nothing relies on colour alone.</p>${modelNote('cvd')}`],
+  sharpness: () => { const dev = DEVICES[S.device]; return ['Sharpness', `<p>How sharp the viewer's eyes are. 20/40 is mildly blurry, like tired eyes; 20/200 is very blurry. Small, thin and low-contrast text goes first.</p><p class="muted">Assumes ${S.eyes.distanceCm || dev.distanceCm} cm from a ${dev.name.toLowerCase()} screen. Blur here: ${blurSigmaPx(S).toFixed(1)} px.</p>${modelNote('sharpness')}`]; },
+  contrastSens: () => ['Contrast sensitivity', `<p>Some eyes need more contrast to see an edge, even when sharpness is fine, for example with age or some eye conditions. Faint text, light borders and pale fills fade first. The slider is how much contrast is kept.</p>${modelNote('contrastSens')}`],
+  hazy: () => ['Hazy lens', `<p>A clouded lens, as with a cataract: glare from bright areas, some blur, lower contrast and a slight yellowing, all together.</p>${modelNote('hazy')}`],
+  'g-checks': () => ['Checks', '<p>Real rules applied to the sample\'s own code, not simulations, so they work on the sample only, not on a screenshot.</p><p>Tip: click any text in the preview to check its contrast, on a good day and with your settings.</p>'],
+  text200: () => ['Text at 200%', '<p>WCAG 1.4.4: text should still work when enlarged to 200%. Look for text that gets cut off, overlaps or makes the page scroll sideways.</p>'],
+  spacing: () => ['Text spacing', '<p>WCAG 1.4.12: people may widen spacing to read more easily (line height 1.5, paragraph spacing 2×, letter spacing 0.12 em, word spacing 0.16 em). Look for text that gets cut off or overlaps.</p>'],
+  reducedMotion: () => ['Reduced motion', '<p>What people who ask their device for less motion see. Animations should stop or calm down.</p>'],
+  dark: () => ['Dark mode', '<p>The sample\'s own dark theme. Check that every text colour still has enough contrast on the dark background.</p>'],
+  where: () => ['Show me where', '<p>Outlines the six weaknesses built into the sample on purpose, each with a numbered note in this panel.</p>'],
+  readout: () => { const sr = screenRoom(S).contrastRatio; return ['Best contrast possible', `<p>The most contrast any two colours can have on this screen in this light: black text on white, by the WCAG formula. Your design's own colours can only have less.</p><p>WCAG AA asks <b>4.5 : 1</b> for body text and <b>3 : 1</b> for large text. The bar turns amber below 4.5 and red below 3.</p><p class="muted">Now ${fmtRatio(lastRatio)} by the WCAG formula; the screen's physical white-to-black ratio is ${fmtRatio(sr)}. WCAG's formula adds its own allowance for room light, so it reads lower. Eye settings and night-light tint are not included.</p>`]; },
+};
+function renderInfo(key) {
+  const [title, body] = INFO[key]();
+  $('info').innerHTML = `<div class="info-head"><h3>${title}</h3><button type="button" class="btn quiet icon" id="info-close" aria-label="Close"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>${body}`;
+}
+function showInfo(btn) {
+  const key = btn.dataset.info;
+  if (openInfo === key) return closeInfo();
+  closeInfo(false);
+  openInfo = key; infoReturn = btn; btn.setAttribute('aria-expanded', 'true');
+  renderInfo(key);
+  $('info').hidden = false;
+  placeInfo();
+  $('info').focus({ preventScroll: true });
+}
+// keep the pop-up beside its button; close it once the button scrolls away
+function placeInfo() {
+  const pop = $('info'), btn = infoReturn;
+  if (!btn) return;
+  const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  const box = btn.closest('.panel')?.getBoundingClientRect();
+  if (box && (r.bottom < box.top || r.top > box.bottom)) return closeInfo(false);
+  const narrow = innerWidth < 900;
+  const left = narrow ? Math.max(12, Math.min(innerWidth - w - 12, r.left - w / 2)) : Math.min(innerWidth - w - 12, r.right + 10);
+  let top = narrow ? (r.bottom + 8 + h > innerHeight - 12 ? r.top - h - 8 : r.bottom + 8) : r.top - 12;
+  top = Math.max(12, Math.min(top, innerHeight - h - 12));
+  pop.style.left = `${left}px`; pop.style.top = `${top}px`;
+}
+function closeInfo(restore = true) {
+  if (!openInfo) return;
+  $('info').hidden = true;
+  infoReturn?.setAttribute('aria-expanded', 'false');
+  if (restore) infoReturn?.focus();
+  openInfo = null; infoReturn = null;
 }
 
 // ------------------------------------------------------------ preview
@@ -162,7 +231,7 @@ function layout() {
   const scr = $('screen');
   const pad = { desktop: [28, 44], tablet: [44, 44], mobile: [24, 24] }[S.device];
   const stage = $('stage');
-  const chrome = $('active-bar').offsetHeight + document.querySelector('.peek').offsetHeight + 2 * 14 + 48;
+  const chrome = $('active-bar').offsetHeight + 14 + 48;
   const availW = stage.clientWidth - 48, availH = stage.clientHeight - chrome;
   let h = dev.h;
   let s = Math.min(1, availW / (dev.w + pad[0]), availH / (dev.h + pad[1]));
@@ -179,6 +248,7 @@ function layout() {
   previewScale = s;
   $('slot').style.width = `${fw * s}px`;
   $('slot').style.height = `${fh * s}px`;
+  $('active-bar').style.width = innerWidth < 900 ? '' : `${Math.max(fw * s, 560)}px`;
 }
 
 function applyChecks() {
@@ -299,7 +369,8 @@ function syncDay() {
   $('day-wrap').classList.toggle('off', t == null);
   $('time').setAttribute('aria-valuetext', t == null ? 'Not set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}, ${dayAt(t).caption}`);
   $('time-out').textContent = t == null ? 'Not set' : `${String(Math.floor(t)).padStart(2, '0')}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}`;
-  $('day-caption').textContent = t == null ? 'Drag to let light, brightness and warmth follow a typical day.' : dayAt(t).caption;
+  $('day-caption').textContent = t == null ? '' : dayAt(t).caption;
+  $('day-caption').hidden = t == null;
   const p = ((t ?? 6) - 6) / 16; // 0..1 across the arc (hidden while not set)
   // point on the quadratic arc M10 64 Q150 -18 290 64
   const x = 10 + 280 * p, y = 64 - 164 * p * (1 - p);
@@ -458,13 +529,8 @@ function syncActive() {
   shownFilters = activeFilters();
   $('active').innerHTML = shownFilters.length
     ? shownFilters.map((x, i) => `<span class="filter" role="listitem">${x.label}<button type="button" class="x" data-i="${i}" aria-label="Remove ${x.label}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 2.5 5 5m0-5-5 5"/></svg></button></span>`).join('')
-    : '<span class="none" role="listitem">None. This is the design on a good day.</span>';
-  $('reset').hidden = !shownFilters.length;
-}
-async function copyLink() {
-  history.replaceState(null, '', `#s=${toB64(JSON.stringify(S))}`);
-  try { await navigator.clipboard.writeText(location.href); toast('Link copied. It opens these settings (not your screenshot).'); }
-  catch { toast('Copy the address bar: it holds these settings.'); }
+      + (shownFilters.length > 1 ? '<span class="clear-all" role="listitem"><button type="button" class="link" id="reset">Clear all</button></span>' : '')
+    : '<span class="none" role="listitem">No filters on: the design on a good day</span>';
 }
 
 // ------------------------------------------------------------ report
@@ -527,16 +593,16 @@ function closeReport() {
   report = null;
 }
 const reportCanvas = async () => report?.canvas || null;
-function downloadBlob(blob) {
+function downloadBlob(blob, name) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'bad-day-lens-report.png';
+  a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function downloadReport() {
   const c = await reportCanvas(); if (!c) return;
-  downloadBlob(await new Promise((r) => c.toBlob(r, 'image/png')));
-  toast('Report downloaded. It was made on your device.');
+  downloadBlob(await reportPdf(c), 'bad-day-lens-report.pdf');
+  toast('Report downloaded as a PDF. It was made on your device.');
 }
 
 // "Scroll for more" until the visitor scrolls the preview (scroll bars are hidden)
@@ -557,6 +623,16 @@ $('check').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChe
 const fromHash = readHash(); if (fromHash) S = fromHash; else if (innerWidth < 900) S.device = 'mobile';
 window.addEventListener('resize', layout);
 $('peek').addEventListener('click', () => setPeek(!peeking));
+// info buttons: one pop-up at a time; Escape, Close or a click elsewhere closes it
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.info');
+  if (b) { e.preventDefault(); showInfo(b); return; }
+  if (e.target.closest('#info-close')) return closeInfo();
+  if (openInfo && !e.target.closest('#info')) closeInfo(false);
+});
+$('info').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInfo(); });
+$('panel').addEventListener('scroll', () => { if (openInfo) placeInfo(); }, { passive: true });
+addEventListener('resize', () => { if (openInfo) placeInfo(); });
 window.addEventListener('keydown', (e) => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setPeek(true); });
 window.addEventListener('keyup', (e) => { if (e.key === 'p' || e.key === 'P') setPeek(false); });
 $('upload').addEventListener('click', () => $('file').click());
@@ -565,14 +641,14 @@ $('remove').addEventListener('click', removeImage);
 $('share').addEventListener('click', openReport);
 $('screen').addEventListener('scroll', updateCue, { passive: true });
 $('active').addEventListener('click', (e) => {
+  if (e.target.id === 'reset') { S = normalise({ device: S.device }); update(); $('peek').focus(); return; }
   const b = e.target.closest('.x'); if (!b) return;
   const i = +b.dataset.i;
   shownFilters[i]?.clear(); S = normalise(S); update();
   // keep keyboard focus in the list after a filter goes
   ($('active').querySelectorAll('.x')[Math.min(i, shownFilters.length - 1)] || $('peek')).focus();
 });
-$('reset').addEventListener('click', () => { S = normalise({ device: S.device }); update(); $('peek').focus(); });
-$('copy-link').addEventListener('click', copyLink);
+
 $('report-close').addEventListener('click', () => $('report').close());
 $('report').addEventListener('close', closeReport);
 $('report-png').addEventListener('click', downloadReport);
@@ -611,5 +687,5 @@ window.__bdl = {
     S = keep; update();
     return bad;
   },
-  openReport, reportCanvas, reportState: () => report && { done: !!report.canvas, rows: report.rows && report.rows.map((r) => ({ id: r.id, rating: r.rating, comment: r.comment })) },
+  openReport, reportCanvas, reportPdf: async () => { const c = await reportCanvas(); if (!c) return null; const b = await reportPdf(c); const t = new TextDecoder('latin1').decode(await b.arrayBuffer()); return { size: b.size, head: t.slice(0, 8), pages: (t.match(/\/Type \/Page\b/g) || []).length, eof: t.trimEnd().endsWith('%%EOF') }; }, reportState: () => report && { done: !!report.canvas, rows: report.rows && report.rows.map((r) => ({ id: r.id, rating: r.rating, comment: r.comment })) },
 };

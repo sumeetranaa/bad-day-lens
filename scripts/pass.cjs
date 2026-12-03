@@ -126,7 +126,7 @@ function makePng(w, h) {
 
   // G10: trust labels in the interface match METHODS data
   const { SETTINGS, TRUST } = await import('../src/engine/methods.js');
-  const chips = await page.evaluate(() => [...document.querySelectorAll('.setting')].map((el) => ({ name: el.querySelector('.name').textContent, trust: el.querySelector('.trust').textContent.trim() })));
+  const chips = await page.evaluate(() => [...document.querySelectorAll('.setting')].filter((el) => el.querySelector(':scope > .setting-head .trust')).map((el) => ({ name: el.querySelector('.name').textContent, trust: el.querySelector('.trust').textContent.trim() })));
   const expectedTrust = ['screen', 'day', 'room', 'cvd', 'sharpness', 'contrastSens', 'hazy', 'checks'].map((k) => TRUST[SETTINGS[k].trust].label);
   const methods = fs.readFileSync(path.join(__dirname, '..', 'METHODS.md'), 'utf8');
   gates.G10 = { pass: chips.length === expectedTrust.length && chips.every((c, i) => c.trust === expectedTrust[i]) && !/TODO|TBD/.test(methods) && fs.existsSync(path.join(__dirname, '..', 'LICENSES.md')), chips, licensesMd: fs.existsSync(path.join(__dirname, '..', 'LICENSES.md')) };

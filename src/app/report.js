@@ -155,8 +155,10 @@ export function drawReport({ rows, source, device, distanceCm, thumb, checksNote
   }
   // checklist
   let y = M + HEAD;
+  const breaks = []; // safe page-break lines for the PDF (CSS px)
   g.fillStyle = LINE; g.fillRect(M, y - 20, W - 2 * M, 1);
   for (const grp of groups) {
+    breaks.push(y);
     y += 14;
     g.fillStyle = INK3; g.font = font(650, 11); g.letterSpacing = '1.4px'; g.fillText(grp.toUpperCase(), M, y + 12); g.letterSpacing = '0px';
     y += GROUP - 14;
@@ -169,12 +171,15 @@ export function drawReport({ rows, source, device, distanceCm, thumb, checksNote
       g.fillStyle = INK; g.font = font(450, 13.5); l.comment.forEach((t, i) => g.fillText(t, x3, top + 16 + i * 20));
       y += l.h;
       g.fillStyle = LINE; g.fillRect(M, y - 1, W - 2 * M, 1);
+      breaks.push(y);
     }
     y += 4;
   }
   // footer
   y += 28;
   g.fillStyle = INK3; g.font = font(450, 12);
+  breaks.push(y - 16);
   for (const para of foot) { for (const t of para) { g.fillText(t, M, y); y += 17; } y += 8; }
+  c.breaks = breaks.map((b) => b * D);
   return c;
 }

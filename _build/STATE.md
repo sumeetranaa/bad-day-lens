@@ -47,3 +47,11 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 ## Open decisions / notes for Sumeet
 - Repository was created **private** (the only kind this session can create). For GitHub Pages: Settings → General → Danger zone → Change visibility → Public; then Settings → Pages → branch `build`, folder `/docs` (or root: a root index.html also works).
 - Fast path: one SVG-filter path serves both the live sample and screenshots (the brief also asked for WebGL2 shaders). It is proven against the reference engine by the tests; a WebGL2 path is not built yet — decide whether it is still wanted.
+
+## Sumeet's second round (pass r7-01, all gates + accuracy pass)
+- Trust legend (Standard model / Approximation / Checks only) kept as it was.
+- Panel cleaned: each section keeps its one-line subheading; an info icon beside every section title and setting opens a pop-up (#info) with what it is and how it affects the design. The long inline notes and "can't show" details moved into those pop-ups (INFO map in main.js).
+- Filter row: pills with × directly above the screen, no heading; Clear all when 2+. Right end of the same row: dark Show original button + "or hold P" (touch: "or press and hold"). The old bar under the preview is gone. Copy link removed (the #s= link in the address bar still works).
+- Contrast readout restyled: label + info, big ratio, red/amber/green meter with a 4.5:1 tick and a knob, status dot line.
+- Report downloads as a PDF: src/app/pdf.js, no library; the report canvas is cut into A4 pages at row lines (drawReport returns breaks), JPEG pages. Checked with pypdf and poppler.
+- G10 gate now reads only settings that carry a trust chip.

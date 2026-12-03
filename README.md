@@ -27,11 +27,12 @@ Every setting carries a trust label:
 
 Other things you can do:
 
-- **Show original.** The button under the preview shows the design without any filters. You can also hold `P`, or press and hold the preview.
+- **Show original.** The dark button above the preview, at the right end of the filter row, shows the design without any filters. You can also hold `P` (on a touch screen, press and hold the preview).
 - **Click to check.** Click any text in the sample to see its WCAG contrast ratio on a good day and with your current settings.
 - **Use your own design.** Drop, paste or pick a PNG, JPG or WebP screenshot. It is decoded on your device and never stored or sent.
-- **See what is on.** Above the preview, every active filter shows as a pill you can remove on its own, with Reset to go back to a good day.
-- **Get a report.** A checklist of every kind of setting (screens, room light, seven types of colour vision, three levels of sharpness, contrast sensitivity, a hazy lens and the four checks), each rated **Good**, **Poor** or **Bad** with a one-line comment on what goes wrong. It shows as a preview; download it as a PNG. Ratings come from measurements: WCAG contrast of every text colour after the models, CIEDE2000 between colours that carry meaning, and the smallest text against the acuity limit. The thresholds are the author's and are printed on the report.
+- **See what is on.** Above the preview, every active filter shows as a pill with a × to remove it; with two or more, Clear all goes back to a good day.
+- **Learn what a setting does.** Each section and setting has an info icon. It opens a short note on what the setting is and how it changes your design.
+- **Get a report.** A checklist of every kind of setting (screens, room light, seven types of colour vision, three levels of sharpness, contrast sensitivity, a hazy lens and the four checks), each rated **Good**, **Poor** or **Bad** with a one-line comment on what goes wrong. It shows as a preview; download it as a PDF (A4, made on your device, pages break between rows). Ratings come from measurements: WCAG contrast of every text colour after the models, CIEDE2000 between colours that carry meaning, and the smallest text against the acuity limit. The thresholds are the author's and are printed on the report.
 - **Share a link.** The settings live in the page address, so a link opens the same view.
 
 ![Noon sun on a bus: a phone at full brightness in 30,000 lux of daylight](media/noon-sun.png)

@@ -26,9 +26,11 @@
   <aside class="panel" id="panel" aria-label="Settings"></aside>
   <section class="stage" id="stage" aria-label="Preview">
     <div class="active-bar" id="active-bar">
-      <span class="lbl" id="active-lbl">Active filters</span>
-      <div class="filters" id="active" role="list" aria-labelledby="active-lbl" aria-live="polite"></div>
-      <div class="bar-actions"><button type="button" class="link" id="reset" hidden>Reset</button><button type="button" class="link quiet-link" id="copy-link">Copy link</button></div>
+      <div class="filters" id="active" role="list" aria-label="Active filters" aria-live="polite"></div>
+      <div class="bar-actions">
+        <button type="button" class="btn peek-btn" id="peek" aria-pressed="false" aria-keyshortcuts="P"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Show original</span></button>
+        <span class="hint k-hint">or hold <kbd>P</kbd></span><span class="hint t-hint">or press and hold</span>
+      </div>
     </div>
     <div class="device-slot" id="slot">
       <div class="device" id="device-frame">
@@ -40,10 +42,6 @@
         </div>
       </div>
     </div>
-    <div class="peek">
-      <button type="button" class="btn peek-btn" id="peek" aria-pressed="false" aria-describedby="peek-hint"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Show original</span></button>
-      <span class="hint" id="peek-hint"><span class="k-hint">or hold <kbd>P</kbd>, or press and hold the preview</span><span class="t-hint">or press and hold the preview</span></span>
-    </div>
   </section>
 </main>
 
@@ -51,13 +49,14 @@
   <div class="report-head">
     <div><h2 id="report-h">Report</h2><p id="report-sub">Every condition, rated Good, Poor or Bad, with what goes wrong. Worked out on your device.</p></div>
     <div class="report-actions">
-      <button type="button" class="btn primary" id="report-png"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.5m-4-4 4 4 4-4M4 16.5h12"/></svg>Download PNG</button>
+      <button type="button" class="btn primary" id="report-png"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.5m-4-4 4 4 4-4M4 16.5h12"/></svg>Download PDF</button>
       <button type="button" class="btn quiet icon" id="report-close" aria-label="Close" autofocus><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
     </div>
   </div>
   <div class="report-preview" id="report-preview"></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="info-pop" id="info" role="dialog" aria-label="About this setting" tabindex="-1" hidden></div>
 <div class="check" id="check" role="dialog" aria-label="Contrast check" tabindex="-1" hidden></div>
 <footer class="foot">Approximations, not a diagnostic or medical tool. Nothing you add leaves your device.</footer>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="filters"></defs></svg>
