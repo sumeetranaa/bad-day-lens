@@ -248,9 +248,6 @@ body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 .bar-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; flex: none; }
 .bar-actions .hint { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
 .hint kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin: 0 1px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; background: #fff; font: 600 11px/1 inherit; color: var(--ink); }
-.peek-btn { height: 38px; padding: 0 18px 0 14px; border-radius: 99px; background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: 0 6px 16px -8px rgba(17,17,16,.6); }
-.peek-btn:hover { background: #2B2B29; }
-.peek-btn[aria-pressed='true'] { background: #fff; color: var(--ink); border-color: var(--ink); box-shadow: none; }
 
 /* ---------------------------------------------------------------- report: preview + download */
 .report[open] { display: flex; flex-direction: column; overflow: hidden; }
@@ -313,3 +310,41 @@ body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
   .filters::-webkit-scrollbar { display: none; }
   .filter, .filters .clear-all { flex: none; }
 }
+
+/* ---------------------------------------------------------------- round 8: corners, one info per card, outline peek */
+.stage { justify-content: flex-start; }
+.active-bar { width: 100% !important; align-self: stretch; flex-wrap: nowrap; gap: 16px; }
+.filters { flex: 1 1 auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 1px 0; }
+.filters::-webkit-scrollbar { display: none; }
+.filter, .filters .clear-all, .filters .none { flex: none; white-space: nowrap; }
+.bar-actions { order: 0; margin-left: auto; }
+.view { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.sample-note { margin: 0; font-size: 12.5px; color: var(--ink-2); text-align: center; }
+.sample-note .link { margin-left: 4px; font-size: 12.5px; }
+.peek-btn, .peek-btn:hover { height: 34px; border-radius: 99px; padding: 0 14px 0 12px; background: #fff; color: var(--ink); border: 1px solid var(--line-2); box-shadow: none; }
+.peek-btn:hover { border-color: var(--ink-3); }
+.peek-btn[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.group-head { position: relative; padding-right: 30px; }
+.group-head > .info { position: absolute; top: -2px; right: -4px; margin: 0; width: 28px; height: 28px; }
+.group-head > .info svg { width: 17px; height: 17px; }
+.info-pop { width: min(360px, calc(100vw - 24px)); max-height: min(78vh, 560px); }
+.info-pop .info-part { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 2px; }
+.info-pop h4.part { margin-top: 10px; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.info-pop .info-part h4:not(.part) { margin-top: 8px; }
+@media (max-width: 900px) {
+  .active-bar { flex-wrap: nowrap; gap: 10px; }
+  .bar-actions { order: 0; margin-left: auto; }
+  .filters { order: 0; flex: 1 1 auto; }
+  .peek-btn span { white-space: nowrap; }
+}
+
+/* the one main action: bring your own screenshot */
+:root { --accent: #2747D8; } /* 6.6:1 with white text */
+#upload.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 6px 16px -8px rgba(39,71,216,.7); }
+#upload.primary:hover { background: #1F3BBA; border-color: #1F3BBA; }
+.sample-note .link { color: var(--accent); }
+
+.filters.more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.filters.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
+.filters.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+.setting.sliders .range .lbl { width: 76px; flex: none; }

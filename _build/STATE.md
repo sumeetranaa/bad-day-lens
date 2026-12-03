@@ -55,3 +55,9 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 - Contrast readout restyled: label + info, big ratio, red/amber/green meter with a 4.5:1 tick and a knob, status dot line.
 - Report downloads as a PDF: src/app/pdf.js, no library; the report canvas is cut into A4 pages at row lines (drawReport returns breaks), JPEG pages. Checked with pypdf and poppler.
 - G10 gate now reads only settings that carry a trust chip.
+
+## Sumeet's third round (pass r8-01, all gates + accuracy pass)
+- One info icon per section card, top-right corner; its note covers the whole section (intro + every setting, type, model and limits). No per-setting icons (fixes the icons overlapping Brightness/Night light).
+- Filter pills pinned top-left of the stage, Show original pinned top-right, for every device; pills never wrap, the row scrolls sideways with an edge fade.
+- Show original is an outline toggle; hold-P and press-and-hold removed.
+- "Your screenshot" is the main action: filled accent blue (#2747D8, 6.6:1 with white). Under the preview: "This is a sample design. Try it with your own screenshot" (hidden once a screenshot is loaded).

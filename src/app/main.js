@@ -31,11 +31,11 @@ const info = (key, name) => `<button type="button" class="info" data-info="${key
 const GROUP_NAME = { screen: 'Screen', light: 'Room light', surface: 'Screen surface', acuity: 'Sharpness', cvd: 'Colour vision', device: 'Device' };
 const seg = (name, options, full = true, extra = '') => `<div class="seg${full ? ' full' : ''}${extra}" role="radiogroup" aria-label="${GROUP_NAME[name] || name}">${Object.entries(options).map(([v, o]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${o.name}</label></span>`).join('')}</div>`;
 const list = (name, options) => `<div class="list" role="radiogroup" aria-label="${GROUP_NAME[name] || name}">${options.map(([v, label, sub]) => `<span class="opt"><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${label}${sub ? `<span class="sub">${sub}</span>` : ''}</label></span>`).join('')}</div>`;
-const group = (n, id, title, why, body) => `<section class="group" aria-labelledby="g-${id}"><header class="group-head"><span class="num" aria-hidden="true">${n}</span><div class="titles"><div class="title-row"><h2 id="g-${id}">${title}</h2>${info('g-' + id, title)}</div><p class="why">${why}</p></div></header>${body}</section>`;
+const group = (n, id, title, why, body) => `<section class="group" aria-labelledby="g-${id}"><header class="group-head"><span class="num" aria-hidden="true">${n}</span><div class="titles"><h2 id="g-${id}">${title}</h2><p class="why">${why}</p></div>${info('g-' + id, title)}</header>${body}</section>`;
 // a setting: its name, an info button, and its trust label; `infoKey` when the info differs from the trust key
-const setting = (key, name, body, infoKey = key) => `<div class="setting"><div class="setting-head"><span class="name">${name}</span>${info(infoKey, name)}${key ? trustChip(key) : ''}</div>${body}</div>`;
-const slider = (id, label, attrs) => `<div class="range"><span class="lbl">${label}</span>${info(id, label)}<input type="range" id="${id}" ${attrs} aria-label="${label}"><output id="${id}-out"></output></div>`;
-const toggle = (id, label) => `<div class="toggle"><label for="${id}">${label}</label>${info(id, label)}<input type="checkbox" class="switch" id="${id}" role="switch"></div>`;
+const setting = (key, name, body, infoKey = key) => `<div class="setting"><div class="setting-head"><span class="name">${name}</span>${key ? trustChip(key) : ''}</div>${body}</div>`;
+const slider = (id, label, attrs) => `<div class="range"><span class="lbl">${label}</span><input type="range" id="${id}" ${attrs} aria-label="${label}"><output id="${id}-out"></output></div>`;
+const toggle = (id, label) => `<div class="toggle"><label for="${id}">${label}</label><input type="checkbox" class="switch" id="${id}" role="switch"></div>`;
 
 const CVD = [
   ['typical', 'Typical colour vision'],
@@ -130,6 +130,7 @@ function sync() {
   $('hazy').checked = S.eyes.hazy;
   for (const k of ['text200', 'spacing', 'reducedMotion', 'dark', 'where']) { $(k).checked = !!S.checks[k]; $(k).disabled = !$('shot').hidden; }
   $('checks-note').hidden = $('shot').hidden;
+  $('sample-note').hidden = !$('shot').hidden;
   $('planted').hidden = !S.checks.where || !$('shot').hidden;
   syncDay();
 
@@ -162,7 +163,7 @@ let openInfo = null, infoReturn = null, lastRatio = 21;
 const modelNote = (k) => (SETTINGS[k] ? `<h4>How it is worked out</h4><p>${SETTINGS[k].model}</p><h4>What it can't tell you</h4><p>${SETTINGS[k].cant}</p>` : '');
 const fmtRatio = (v) => (!Number.isFinite(v) ? 'unlimited' : v >= 1000 ? 'over 1,000 : 1' : `${v < 10 ? v.toFixed(1) : Math.round(v)} : 1`);
 const INFO = {
-  'g-screen': () => ['Screen', '<p>What the display itself does to your design: how bright it gets, how deep its blacks are and how many colours it can show. Start here, then add light in Room.</p>'],
+  'g-screen': () => section('Screen', '<p>What the display itself does to your design: how bright it gets, how deep its blacks are and how many colours it can show. Start here, then add light in Room.</p>', ['screen', 'brightness', 'kelvin']),
   screen: () => {
     const scr = SCREENS[S.screen.preset];
     return ['Type of screen', `<p><b>Standard screen:</b> a good-quality screen with no losses. <b>Budget screen:</b> lower contrast and about half the usual colour range, so colours look duller and closer together. <b>Screen outdoors:</b> a very bright phone-class screen, made to fight daylight.</p>
@@ -171,16 +172,16 @@ const INFO = {
   },
   brightness: () => ['Brightness', `<p>How bright the screen is set. On its own it changes little, because the preview is shown relative to white. Once light falls on the screen (Room), a dimmer screen is washed out sooner.</p>`],
   kelvin: () => ['Night light', '<p>A warm display setting, like Night Shift or Night Light. Everything turns orange-ish, so colours shift and blues fade. In a lit room it also costs a little contrast.</p>'],
-  'g-room': () => ['Room', '<p>The light falling on the screen. Its reflection adds a veil of light to every pixel, so blacks turn grey and contrast drops. The brighter the room and the dimmer the screen, the worse it gets.</p>'],
+  'g-room': () => section('Room', '<p>The light falling on the screen. Its reflection adds a veil of light to every pixel, so blacks turn grey and contrast drops. The brighter the room and the dimmer the screen, the worse it gets.</p>', ['day', 'room', 'surface']),
   day: () => ['Time of day', `<p>Drag to follow a typical day: light, screen brightness and night-light warmth change together, from dawn at the stop to bedtime in the dark. Moving any of those yourself takes you off the curve.</p>${modelNote('day')}`],
   room: () => ['Light', `<p>How much light falls on the screen, in lux: a dark room is about 1, indoor about ${ROOMS.indoor.lux}, overcast daylight about ${ROOMS.overcast.lux.toLocaleString('en-GB')}, daylight ${ROOMS.daylight.lux.toLocaleString('en-GB')} and direct sun about ${ROOMS.sun.lux.toLocaleString('en-GB')}. "As you are" adds nothing: your own room is already doing this.</p>${modelNote('room')}`],
   surface: () => ['Surface', '<p>How the screen\'s coating spreads reflected light. A matte screen scatters more of it over the whole picture than a glossy one. A glossy screen can mirror a lamp or the sun as a bright patch, which isn\'t modelled.</p>'],
-  'g-eyes': () => ['Eyes', '<p>Who is looking. Everyone sees differently: each setting shows one typical case, not what any particular person sees. These are approximations, not a diagnostic or medical tool.</p>'],
+  'g-eyes': () => section('Eyes', '<p>Who is looking. Everyone sees differently: each setting shows one typical case, not what any particular person sees. These are approximations, not a diagnostic or medical tool.</p>', ['cvd', 'sharpness', 'contrastSens', 'hazy']),
   cvd: () => ['Colour vision', `<p>Colours your design tells apart may look alike to someone else. The "weaker" types (with a severity slider) are the most common; "no red, green or blue cones" are rarer and stronger. Check that nothing relies on colour alone.</p>${modelNote('cvd')}`],
   sharpness: () => { const dev = DEVICES[S.device]; return ['Sharpness', `<p>How sharp the viewer's eyes are. 20/40 is mildly blurry, like tired eyes; 20/200 is very blurry. Small, thin and low-contrast text goes first.</p><p class="muted">Assumes ${S.eyes.distanceCm || dev.distanceCm} cm from a ${dev.name.toLowerCase()} screen. Blur here: ${blurSigmaPx(S).toFixed(1)} px.</p>${modelNote('sharpness')}`]; },
   contrastSens: () => ['Contrast sensitivity', `<p>Some eyes need more contrast to see an edge, even when sharpness is fine, for example with age or some eye conditions. Faint text, light borders and pale fills fade first. The slider is how much contrast is kept.</p>${modelNote('contrastSens')}`],
   hazy: () => ['Hazy lens', `<p>A clouded lens, as with a cataract: glare from bright areas, some blur, lower contrast and a slight yellowing, all together.</p>${modelNote('hazy')}`],
-  'g-checks': () => ['Checks', '<p>Real rules applied to the sample\'s own code, not simulations, so they work on the sample only, not on a screenshot.</p><p>Tip: click any text in the preview to check its contrast, on a good day and with your settings.</p>'],
+  'g-checks': () => section('Checks', '<p>Real rules applied to the sample\'s own code, not simulations, so they work on the sample only, not on a screenshot.</p><p>Tip: click any text in the preview to check its contrast, on a good day and with your settings.</p>', ['text200', 'spacing', 'reducedMotion', 'dark', 'where']),
   text200: () => ['Text at 200%', '<p>WCAG 1.4.4: text should still work when enlarged to 200%. Look for text that gets cut off, overlaps or makes the page scroll sideways.</p>'],
   spacing: () => ['Text spacing', '<p>WCAG 1.4.12: people may widen spacing to read more easily (line height 1.5, paragraph spacing 2×, letter spacing 0.12 em, word spacing 0.16 em). Look for text that gets cut off or overlaps.</p>'],
   reducedMotion: () => ['Reduced motion', '<p>What people who ask their device for less motion see. Animations should stop or calm down.</p>'],
@@ -188,6 +189,10 @@ const INFO = {
   where: () => ['Show me where', '<p>Outlines the six weaknesses built into the sample on purpose, each with a numbered note in this panel.</p>'],
   readout: () => { const sr = screenRoom(S).contrastRatio; return ['Best contrast possible', `<p>The most contrast any two colours can have on this screen in this light: black text on white, by the WCAG formula. Your design's own colours can only have less.</p><p>WCAG AA asks <b>4.5 : 1</b> for body text and <b>3 : 1</b> for large text. The bar turns amber below 4.5 and red below 3.</p><p class="muted">Now ${fmtRatio(lastRatio)} by the WCAG formula; the screen's physical white-to-black ratio is ${fmtRatio(sr)}. WCAG's formula adds its own allowance for room light, so it reads lower. Eye settings and night-light tint are not included.</p>`]; },
 };
+// a section's note: its intro, then every setting in it, each under its own heading
+function section(title, intro, keys) {
+  return [title, intro + keys.map((k) => { const [t, b] = INFO[k](); return `<div class="info-part"><h4 class="part">${t}</h4>${b}</div>`; }).join('')];
+}
 function renderInfo(key) {
   const [title, body] = INFO[key]();
   $('info').innerHTML = `<div class="info-head"><h3>${title}</h3><button type="button" class="btn quiet icon" id="info-close" aria-label="Close"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>${body}`;
@@ -231,7 +236,8 @@ function layout() {
   const scr = $('screen');
   const pad = { desktop: [28, 44], tablet: [44, 44], mobile: [24, 24] }[S.device];
   const stage = $('stage');
-  const chrome = $('active-bar').offsetHeight + 14 + 48;
+  const note = $('sample-note');
+  const chrome = $('active-bar').offsetHeight + 14 + 48 + (note.hidden ? 0 : note.offsetHeight + 10);
   const availW = stage.clientWidth - 48, availH = stage.clientHeight - chrome;
   let h = dev.h;
   let s = Math.min(1, availW / (dev.w + pad[0]), availH / (dev.h + pad[1]));
@@ -248,7 +254,6 @@ function layout() {
   previewScale = s;
   $('slot').style.width = `${fw * s}px`;
   $('slot').style.height = `${fh * s}px`;
-  $('active-bar').style.width = innerWidth < 900 ? '' : `${Math.max(fw * s, 560)}px`;
 }
 
 function applyChecks() {
@@ -463,11 +468,6 @@ function wireSample() {
   const doc = $('sample').contentDocument;
   if (!doc || doc.__bdlWired) return;
   doc.__bdlWired = true;
-  let timer = 0, held = false;
-  doc.addEventListener('pointerdown', () => { held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; setPeek(true); }, 280); });
-  const end = () => { clearTimeout(timer); if (held) { setPeek(false); } };
-  doc.addEventListener('pointerup', end);
-  doc.addEventListener('pointercancel', end);
   // keyboard route to click-to-check: text in the sample becomes focusable here
   // (in the tool only); Enter or Space on it runs the check
   // One tab stop for all of them (roving tabindex): arrow keys move between texts.
@@ -491,7 +491,6 @@ function wireSample() {
   });
   doc.addEventListener('click', (e) => {
     e.preventDefault();
-    if (held) { held = false; return; }
     const el = e.target.closest('p, span, b, a, h1, h2, li, button, strong, text') || e.target;
     if (el && el.textContent.trim()) checkElement(el, e);
   });
@@ -531,6 +530,7 @@ function syncActive() {
     ? shownFilters.map((x, i) => `<span class="filter" role="listitem">${x.label}<button type="button" class="x" data-i="${i}" aria-label="Remove ${x.label}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 2.5 5 5m0-5-5 5"/></svg></button></span>`).join('')
       + (shownFilters.length > 1 ? '<span class="clear-all" role="listitem"><button type="button" class="link" id="reset">Clear all</button></span>' : '')
     : '<span class="none" role="listitem">No filters on: the design on a good day</span>';
+  fadeFilters();
 }
 
 // ------------------------------------------------------------ report
@@ -633,9 +633,16 @@ document.addEventListener('click', (e) => {
 $('info').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInfo(); });
 $('panel').addEventListener('scroll', () => { if (openInfo) placeInfo(); }, { passive: true });
 addEventListener('resize', () => { if (openInfo) placeInfo(); });
-window.addEventListener('keydown', (e) => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setPeek(true); });
-window.addEventListener('keyup', (e) => { if (e.key === 'p' || e.key === 'P') setPeek(false); });
 $('upload').addEventListener('click', () => $('file').click());
+$('try-own').addEventListener('click', () => $('file').click());
+// a soft fade on whichever end of the filter row has more pills hidden
+function fadeFilters() {
+  const f = $('active');
+  f.classList.toggle('more-right', f.scrollLeft + f.clientWidth < f.scrollWidth - 2);
+  f.classList.toggle('more-left', f.scrollLeft > 2);
+}
+$('active').addEventListener('scroll', fadeFilters, { passive: true });
+addEventListener('resize', fadeFilters);
 $('file').addEventListener('change', (e) => { if (e.target.files[0]) loadImage(e.target.files[0]); e.target.value = ''; });
 $('remove').addEventListener('click', removeImage);
 $('share').addEventListener('click', openReport);

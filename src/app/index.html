@@ -16,7 +16,7 @@
   <div class="seg devices" id="device" role="radiogroup" aria-label="Device"></div>
   <div class="actions">
     <button type="button" class="btn" id="share"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5h6l3 3v12h-9z"/><path d="m7.6 10.2 1.4 1.4 2.8-2.8M7.6 14.4h4.8"/></svg>Report</button>
-    <button type="button" class="btn" id="upload"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="m3.5 14 4-4 3 3 2-2 4 4"/><circle cx="13" cy="8" r="1.3"/></svg>Your screenshot</button>
+    <button type="button" class="btn primary" id="upload"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="m3.5 14 4-4 3 3 2-2 4 4"/><circle cx="13" cy="8" r="1.3"/></svg>Your screenshot</button>
     <button type="button" class="btn quiet" id="remove" hidden>Back to the sample</button>
     <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
   </div>
@@ -28,10 +28,10 @@
     <div class="active-bar" id="active-bar">
       <div class="filters" id="active" role="list" aria-label="Active filters" aria-live="polite"></div>
       <div class="bar-actions">
-        <button type="button" class="btn peek-btn" id="peek" aria-pressed="false" aria-keyshortcuts="P"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Show original</span></button>
-        <span class="hint k-hint">or hold <kbd>P</kbd></span><span class="hint t-hint">or press and hold</span>
+        <button type="button" class="btn peek-btn" id="peek" aria-pressed="false"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Show original</span></button>
       </div>
     </div>
+    <div class="view">
     <div class="device-slot" id="slot">
       <div class="device" id="device-frame">
         <div class="screen" id="screen">
@@ -41,6 +41,8 @@
           <div class="orig" aria-hidden="true"><iframe id="sample-orig" tabindex="-1" title="Original, without conditions" src="sample/index.html"></iframe><img id="shot-orig" alt="" hidden></div>
         </div>
       </div>
+    </div>
+    <p class="sample-note" id="sample-note">This is a sample design. <button type="button" class="link" id="try-own">Try it with your own screenshot</button></p>
     </div>
   </section>
 </main>
