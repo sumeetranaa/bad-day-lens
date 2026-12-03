@@ -33,7 +33,6 @@ Other things you can do:
 - **See what is on.** At the top left of the preview, every active filter shows as a pill with a × to remove it, in one row that scrolls sideways; with two or more, Clear all goes back to a good day.
 - **Learn what a setting does.** Each section card has one info icon in its top-right corner. It explains the section and every setting and type in it, and how each changes your design.
 - **Get a report.** A checklist of every kind of setting (screens, room light, seven types of colour vision, three levels of sharpness, contrast sensitivity, a hazy lens and the four checks), each rated **Good**, **Poor** or **Bad** with a one-line comment on what goes wrong. It shows as a preview; download it as a PDF (A4, made on your device, pages break between rows). Ratings come from measurements: WCAG contrast of every text colour after the models, CIEDE2000 between colours that carry meaning, and the smallest text against the acuity limit. The thresholds are the author's and are printed on the report.
-- **Share a link.** The settings live in the page address, so a link opens the same view.
 
 ![Noon sun on a bus: a phone at full brightness in 30,000 lux of daylight](media/noon-sun.png)
 
@@ -59,7 +58,7 @@ Other things you can do:
   - no third-party requests;
   - keyboard access, and axe-core on the tool;
   - every control visibly changes the output;
-  - same settings give the same pixels, and a link restores them exactly;
+  - same settings give the same pixels, and the page address stays plain;
   - upload robustness;
   - the tool passing its own checks.
 

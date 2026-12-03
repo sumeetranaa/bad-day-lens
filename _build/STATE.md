@@ -77,3 +77,6 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 
 ## Case study (3 Dec 2026)
 - `_build/Bad-Day-Lens-Case-Study.pdf` (21 pages): idea, personas, sample, models, accuracy, features, six reviews, the redesign rounds, Spectrum, report, gates, lessons, roles and limits. Source HTML was built from the build log, spec, reviews and pass screenshots.
+
+## Round 12 (pass r12-01, all gates + accuracy pass)
+- Sumeet asked for a plain address: settings are no longer written to the URL. An older link with #s= still opens with its settings, then the address is cleaned. G8 now checks the address stays plain and that an old link restores exactly and gets cleaned. README "Share a link" removed.

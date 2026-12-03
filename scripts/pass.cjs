@@ -96,19 +96,23 @@ function makePng(w, h) {
   await apply(page, merge(SITUATIONS['tired-eyes'])); const d1 = await page.screenshot({ clip });
   await apply(page, merge({ eyes: { cvd: 'tritanopia' } }));
   await apply(page, merge(SITUATIONS['tired-eyes'])); const d2 = await page.screenshot({ clip });
-  // permalink: the URL hash restores the exact settings and pixels in a fresh page
-  const hash = await page.evaluate(() => location.hash);
+  // the address stays plain: settings are never written to it
+  const addressClean = await page.evaluate(() => location.hash === '');
+  // an older link that carries settings still restores the exact settings and pixels, then the address is cleaned
   const want = await page.evaluate(() => window.__bdl.get());
+  const hash = '#s=' + Buffer.from(JSON.stringify(want)).toString('base64url');
   const p2 = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   await p2.goto(`${url}/index.html${hash}`);
   await p2.waitForFunction(() => window.__bdl && window.__bdl.ready, null, { timeout: 180000 });
   await p2.evaluate(() => new Promise((r) => { const f = document.getElementById('sample'); if (f.contentDocument?.readyState === 'complete') r(); else f.addEventListener('load', r); }));
   await p2.evaluate(() => document.fonts.ready); await p2.waitForTimeout(400);
   const got = await p2.evaluate(() => window.__bdl.get());
+  await p2.waitForTimeout(300);
+  const oldLinkCleaned = await p2.evaluate(() => location.hash === '');
   const d3 = await p2.screenshot({ clip });
   await p2.close();
   const linkSame = JSON.stringify(got) === JSON.stringify(want);
-  gates.G8 = { pass: diff(d1, d2, 0) === 0 && linkSame && diff(d1, d3, 0) === 0, pixelsDifferent: diff(d1, d2, 0), permalink: { hash, settingsMatch: linkSame, pixelsDifferent: diff(d1, d3, 0) } };
+  gates.G8 = { pass: diff(d1, d2, 0) === 0 && linkSame && diff(d1, d3, 0) === 0 && addressClean && oldLinkCleaned, pixelsDifferent: diff(d1, d2, 0), addressClean, oldLink: { settingsMatch: linkSame, pixelsDifferent: diff(d1, d3, 0), cleaned: oldLinkCleaned } };
 
   // Report: a rated checklist of every condition, image builds, nothing sent anywhere
   const extBefore = s.external.length;

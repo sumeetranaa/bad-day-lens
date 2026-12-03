@@ -392,14 +392,13 @@ function syncDay() {
   $('sunmoon').innerHTML = night ? '<path d="M3 -7a7 7 0 1 0 4 12.5 5.5 5.5 0 1 1 -4 -12.5Z" class="moon"/>' : '<circle r="7" class="sun"/>';
 }
 
-// ------------------------------------------------------------ permalink
-// Settings (never images) live in the URL hash, so a setup can be shared.
-const toB64 = (str) => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// ------------------------------------------------------------ address
+// The address stays plain (just the site's own URL). Settings are never written
+// to it. An older link that still carries settings (#s=...) opens with them,
+// and the address is then cleaned.
 const fromB64 = (b) => decodeURIComponent(escape(atob(b.replace(/-/g, '+').replace(/_/g, '/'))));
-let hashTimer = 0;
 function writeHash() {
-  clearTimeout(hashTimer);
-  hashTimer = setTimeout(() => history.replaceState(null, '', `#s=${toB64(JSON.stringify(S))}`), 150);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
 function readHash() {
   const m = location.hash.match(/#s=([\w-]+)/);
