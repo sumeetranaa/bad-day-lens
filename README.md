@@ -1,6 +1,6 @@
 # Bad Day Lens
 
-**Weak screens. Bright light. Different eyes.** See your design the way people really meet it.
+**Check your design on weak screens, in bright light, through different eyes.**
 
 Bad Day Lens shows a design the way it might arrive on a worse day than the one it was made on: a weaker screen, a bright room, tired or different eyes. Pick a setting on the left and the preview on the right changes straight away. It runs entirely in your browser. There is no server and no AI, and nothing you add is uploaded.
 
@@ -25,8 +25,8 @@ Until you add your own screenshot, the preview shows **Sprigwell**, a fictional 
 
 Settings sit in four numbered sections on the left, in the order light takes:
 
-1. **Screen.** A standard (good-quality) screen or a budget screen, plus brightness and a night-light warmth control. The panel shows peak brightness, native contrast and sRGB coverage, and says which figures are measured and which are assumptions.
-2. **Room.** The light falling on the screen, from a dark room to direct sun, with a glossy or matte surface.
+1. **Screen.** A standard (good-quality) screen or a budget screen, brightness (the preview dims with it), a night-light warmth control and a glossy or matte surface. The panel shows peak brightness, native contrast and sRGB coverage, and says which figures are measured and which are assumptions.
+2. **Room.** The light falling on the screen from outside, from a dark room to direct sun.
 3. **Eyes.** Colour vision (seven types; the three weaker-cone types have a severity slider), sharpness, contrast sensitivity and a hazy lens.
 4. **Checks.** Real rules applied to the sample's own CSS: text at 200%, WCAG 1.4.12 text spacing, reduced motion and dark mode. "Show me where" outlines the six weaknesses deliberately built into the sample.
 

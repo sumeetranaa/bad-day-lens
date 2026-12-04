@@ -64,6 +64,9 @@ export function svgFilter(settings, id = 'bdl', { pxScale = 1 } = {}) {
     } else if (op.op === 'affine') {
       const r = next(); const fn = (c) => `<feFunc${c} type="linear" slope="${f(op.slope)}" intercept="${f(op.intercept)}"/>`;
       p.push(`<feComponentTransfer in="${cur}" result="${r}">${fn('R')}${fn('G')}${fn('B')}</feComponentTransfer>`); cur = r;
+    } else if (op.op === 'gain') {
+      const r = next(); const fn = (c) => `<feFunc${c} type="linear" slope="${f(op.g)}" intercept="0"/>`;
+      p.push(`<feComponentTransfer in="${cur}" result="${r}">${fn('R')}${fn('G')}${fn('B')}</feComponentTransfer>`); cur = r;
     } else if (op.op === 'blur') {
       const bc = blurChain(cur, op.sigma, pxScale, next), r = next();
       p.push(...bc.prims, opaque(bc.result, r)); cur = r;

@@ -66,7 +66,7 @@ check('kang2002-vs-colour-science', kWorst < 1e-6, { maxAbsError: kWorst });
 { const s = clone(DEFAULTS); s.screen.preset = 'budget'; s.room.lux = 20000; s.room.kelvin = 3400; s.eyes.hazy = true; s.eyes.cvd = 'deuteranomaly';
   const labels = buildPlan(s).ops.map((o) => o.label.replace(/ \d+ K$/, '').replace(/ \(.*\)$/, ''));
   const want = ['screen gamut', 'warmth', 'screen + room', 'veiling glare', 'acuity blur', 'contrast sensitivity', 'lens yellowing'];
-  check('light-order', labels.slice(0, 7).join(',') === want.join(',') && labels.length === 8, { ops: labels.join(',') }); }
+  check('light-order', labels.slice(0, 7).join(',') === want.join(',') && labels.length === 9 && labels[8] === 'display brightness', { ops: labels.join(',') }); }
 
 // 9. night-light warmth tints only what the screen emits: the reflected room
 //    light (seen on a black pixel) stays neutral grey

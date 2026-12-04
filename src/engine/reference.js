@@ -54,6 +54,7 @@ export function runPlan(rgba, w, h, plan, scale = 1) {
   for (const op of plan.ops) {
     if (op.op === 'matrix') matrix(op.m);
     else if (op.op === 'affine') ch = ch.map((a) => a.map((v) => clamp(op.slope * v + op.intercept)));
+    else if (op.op === 'gain') ch = ch.map((a) => a.map((v) => clamp(op.g * v)));
     else if (op.op === 'blur') ch = ch.map((a) => blurChannel(a, w, h, op.sigma * scale).map(clamp));
     else if (op.op === 'glare') {
       const wide = ch.map((a) => blurChannel(a, w, h, op.sigma * scale));
@@ -87,7 +88,8 @@ export function simulate(rgba, w, h, settings, scale = 1) {
 
 // Colour-only pipeline for one colour (used by click-to-check): sRGB [0..255]
 // in, sRGB [0..1] out. Spatial operations (blur, glare, local contrast) are
-// skipped, as the interface says.
+// skipped, as the interface says, and so is the preview-only display
+// brightness step (the eye adapts to a dim screen).
 export function simulateColour(rgb255, settings) {
   const plan = buildPlan(settings);
   let v = rgb255.map((c) => DECODE[Math.round(c)]);

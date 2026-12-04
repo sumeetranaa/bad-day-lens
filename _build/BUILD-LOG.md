@@ -102,3 +102,6 @@ Removed Screen outdoors and Time of day; gradient-aware text background in repor
 
 ## Round 16
 Contrast readout removed; favicon and touch icon added. Pass r16-01: all pass.
+
+## Round 17
+Tagline, ink/meaningful slider tracks, preview dims with brightness (preview-only gain op), Surface moved to Screen. Pass r17-01: all pass.

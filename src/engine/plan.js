@@ -24,7 +24,12 @@ export function screenRoom(s) {
   const slope = (W * (1 - b)) / (W + Lamb);
   const intercept = (W * b + Lamb) / (W + Lamb);
   const contrastRatio = W * b + Lamb > 0 ? (W + Lamb) / (W * b + Lamb) : Infinity;
-  return { W, b, Lamb, slope, intercept, contrastRatio, gamut: scr.gamut };
+  // Preview only: how bright the screen looks next to a standard screen at
+  // full brightness (white = 1). Reflected room light adds to both, so in
+  // bright light a dim screen looks washed out rather than dark.
+  const Wref = SCREENS.reference.peakNits;
+  const gain = Math.min(1, (W + Lamb) / (Wref + Lamb));
+  return { W, b, Lamb, slope, intercept, contrastRatio, gamut: scr.gamut, gain };
 }
 
 // k is sRGB area coverage; area grows roughly with chroma², so chroma is scaled by √k
@@ -107,5 +112,9 @@ export function buildPlan(s) {
   if (s.eyes.hazy) ops.push({ op: 'matrix', m: [[HAZY.yellow[0], 0, 0], [0, HAZY.yellow[1], 0], [0, 0, HAZY.yellow[2]]], label: 'lens yellowing' });
   const cvd = cvdOp(s.eyes.cvd, s.eyes.severity);
   if (cvd) ops.push(cvd);
+  // DISPLAY (preview only): dim the picture with the screen's brightness. The
+  // measurements (simulateColour) skip this step: the eye adapts to a dim
+  // screen, so dimming alone costs no legibility; room light already does.
+  if (sr.gain < 0.999) ops.push({ op: 'gain', g: sr.gain, label: 'display brightness (preview only)' });
   return { ops, screenRoom: sr };
 }

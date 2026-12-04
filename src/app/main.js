@@ -57,11 +57,11 @@ function buildPanel() {
         ${slider('brightness', 'Brightness', 'min="0.2" max="1" step="0.05"')}
         ${slider('kelvin', 'Night light', 'min="2700" max="6500" step="100"')}
       </div>
+      ${setting(null, 'Surface', seg('surface', SURFACES), 'surface')}
     `)}
     ${group(2, 'room', 'Room', 'The light that falls on the screen.', `
       ${setting('room', 'Light', `${seg('light', ROOMS, true, ' grid3')}
         <div class="range" style="margin-top:10px"><input type="range" id="lux" min="0" max="${Math.log10(LUX_MAX).toFixed(3)}" step="0.01" aria-label="Light level in lux"><output id="lux-out"></output></div>`)}
-      ${setting(null, 'Surface', seg('surface', SURFACES), 'surface')}
     `)}
     ${group(3, 'eyes', 'Eyes', 'Who is looking, and how well they see.', `
       ${setting('cvd', 'Colour vision', `${list('cvd', CVD)}
@@ -142,18 +142,18 @@ let openInfo = null, infoReturn = null;
 const modelNote = (k) => (SETTINGS[k] ? `<details class="method"><summary>Method and limits</summary><h4>How it is worked out</h4><p>${SETTINGS[k].model}</p><h4>What it can't tell you</h4><p>${SETTINGS[k].cant}</p></details>` : '');
 const fmtRatio = (v) => (!Number.isFinite(v) ? 'unlimited' : v >= 1000 ? 'over 1,000 : 1' : `${v < 10 ? v.toFixed(1) : Math.round(v)} : 1`);
 const INFO = {
-  'g-screen': () => section('Screen', '<p>What the display itself does to your design: how bright it gets, how deep its blacks are and how many colours it can show. Start here, then add light in Room.</p>', ['screen', 'brightness', 'kelvin']),
+  'g-screen': () => section('Screen', '<p>What the display itself does to your design: how bright it gets, how deep its blacks are and how many colours it can show. Start here, then add light in Room.</p>', ['screen', 'brightness', 'kelvin', 'surface']),
   screen: () => {
     const scr = SCREENS[S.screen.preset];
-    return ['Type of screen', `<p><b>Standard screen:</b> a good-quality screen with no losses. <b>Budget screen:</b> lower contrast and about half the usual colour range, so colours look duller and closer together.</p>
+    return ['Type of screen', `<p><b>Standard screen:</b> a good-quality screen with no losses. <b>Budget screen:</b> lower contrast and about half the usual colour range, so colours look duller and closer together. On a soft, low-colour design like the sample the change is small; strong colours and light on the screen show it most.</p>
       <div class="facts"><div class="fact"><b>${Math.round(scr.peakNits * S.screen.brightness)}</b><span>nits now</span></div><div class="fact"><b>${Number.isFinite(scr.contrast) ? scr.contrast + ':1' : 'ideal'}</b><span>native contrast</span></div><div class="fact"><b>${scr.gamut < 1 ? '≈' + Math.round(scr.gamut * 100) + '%' : 'full'}</b><span>sRGB coverage</span></div></div>
       <p class="muted">${scr.note}</p>${modelNote('screen')}`];
   },
-  brightness: () => ['Brightness', `<p>How bright the screen is set. On its own it changes little, because the preview is shown relative to white. Once light falls on the screen (Room), a dimmer screen is washed out sooner.</p>`],
+  brightness: () => ['Brightness', `<p>How bright the screen is set. The preview dims with it, next to a standard screen at full brightness. Once light falls on the screen (Room), a dim screen washes out sooner, and that is when contrast is really lost: in the dark, eyes adjust to a dim screen, so the contrast numbers only drop with room light.</p>`],
   kelvin: () => ['Night light', '<p>A warm display setting, like Night Shift or Night Light. Everything turns orange-ish, so colours shift and blues fade. In a lit room it also costs a little contrast.</p>'],
-  'g-room': () => section('Room', '<p>The light falling on the screen. Its reflection adds a veil of light to every pixel, so blacks turn grey and contrast drops. The brighter the room and the dimmer the screen, the worse it gets.</p>', ['room', 'surface']),
+  'g-room': () => section('Room', '<p>The light falling on the screen. Its reflection adds a veil of light to every pixel, so blacks turn grey and contrast drops. The brighter the room and the dimmer the screen, the worse it gets.</p>', ['room']),
   room: () => ['Light', `<p>How much light falls on the screen, in lux: a dark room is about 1, indoor about ${ROOMS.indoor.lux}, overcast daylight about ${ROOMS.overcast.lux.toLocaleString('en-GB')}, daylight ${ROOMS.daylight.lux.toLocaleString('en-GB')} and direct sun about ${ROOMS.sun.lux.toLocaleString('en-GB')}. "As you are" adds nothing: your own room is already doing this.</p>${modelNote('room')}`],
-  surface: () => ['Surface', '<p>How the screen\'s coating spreads reflected light. A matte screen scatters more of it over the whole picture than a glossy one. A glossy screen can mirror a lamp or the sun as a bright patch, which isn\'t modelled.</p>'],
+  surface: () => ['Surface', '<p>The screen\'s coating: how it spreads light that falls on it from outside. A matte screen scatters more of it over the whole picture than a glossy one. A glossy screen can mirror a lamp or the sun as a bright patch, which isn\'t modelled.</p>'],
   'g-eyes': () => section('Eyes', '<p>Who is looking. Everyone sees differently: each setting shows one typical case, not what any particular person sees. These are approximations, not a diagnostic or medical tool.</p>', ['cvd', 'sharpness', 'contrastSens', 'hazy']),
   cvd: () => ['Colour vision', `<p>Colours your design tells apart may look alike to someone else. The "weaker" types (with a severity slider) are the most common; "no red, green or blue cones" are rarer and stronger. Check that nothing relies on colour alone.</p>${modelNote('cvd')}`],
   sharpness: () => { const dev = DEVICES[S.device]; return ['Sharpness', `<p>How sharp the viewer's eyes are. 20/40 is mildly blurry, like tired eyes; 20/200 is very blurry. Small, thin and low-contrast text goes first.</p><p class="muted">Assumes ${S.eyes.distanceCm || dev.distanceCm} cm from a ${dev.name.toLowerCase()} screen. Blur here: ${blurSigmaPx(S).toFixed(1)} px.</p>${modelNote('sharpness')}`]; },

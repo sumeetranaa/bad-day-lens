@@ -106,3 +106,9 @@ node tests/accuracy.cjs _build/passes/<NN>             # browser: fast path, Chr
 - Browser tab icon: src/app/favicon.png (64 px) and apple-touch-icon.png (180 px), rendered from the header mark; copied to docs/assets by the build.
 - Case study PDF updated.
 - Tagline: "Weak screens. Bright light. Different eyes." (header, README); fuller line in the page description. Name kept so existing links keep working. Pass r16-02: all pass.
+
+## Round 17: tagline, sliders, visible brightness, Surface in Screen (pass r17-01, all gates + accuracy + properties + robustness pass)
+- Tagline: "Check your design on weak screens, in bright light, through different eyes." It wraps to two or three lines on narrow laptops instead of being cut off.
+- Sliders: rainbow fill removed. Ink fill; Night light track warm amber to white; Light level track dark to bright.
+- Brightness now dims the preview: a preview-only 'gain' op, (W + Lamb) / (Wref + Lamb) with Wref = standard screen at 100%, run by both engines. simulateColour (report, click to check) skips it: eyes adapt to a dim screen, so contrast only drops with room light. Budget screen now also reads slightly dimmer (262 vs 300 nits).
+- Surface (glossy/matte) moved from Room to Screen. Room is only outside light.
