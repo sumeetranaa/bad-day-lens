@@ -8,8 +8,17 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/app.css">
+<script>document.documentElement.classList.add('intro-active');setTimeout(() => document.documentElement.classList.remove('intro-active'), 10000);</script>
 </head>
 <body>
+<section class="app-intro" id="app-intro" aria-label="Welcome to Bad Day Lens">
+  <div class="intro-content">
+    <span class="intro-mark" aria-hidden="true"></span>
+    <h2>Bad Day Lens</h2>
+    <p>Check your design on weak screens, in bright light, through different eyes.</p>
+  </div>
+  <button type="button" class="intro-skip" id="intro-skip">Open Bad Day Lens <span aria-hidden="true">↗</span></button>
+</section>
 <header class="top">
   <div class="title">
     <h1><span class="mark" aria-hidden="true"></span>Bad Day Lens</h1>

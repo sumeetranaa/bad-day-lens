@@ -9,6 +9,7 @@ import { PLANTED, DONE_WELL } from './planted.js';
 import { rasterSample, toPixels, drawReport } from './report.js';
 import { reportPdf } from './pdf.js';
 import { audit, CONDITIONS, settingsForCondition, trustLabels, bgOf } from './audit.js';
+import { showIntroduction } from './intro.js';
 
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -613,6 +614,7 @@ window.addEventListener('paste', (e) => {
   loadImage(item.getAsFile(), 'pasted');
 });
 update();
+showIntroduction();
 
 window.__bdl = {
   ready: true,
