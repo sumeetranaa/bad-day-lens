@@ -10,7 +10,7 @@ copyFileSync('node_modules/@fontsource-variable/inter-tight/files/inter-tight-la
 copyFileSync('node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2', 'docs/assets/fonts/manrope-wght.woff2');
 await build({ entryPoints: ['src/app/main.js'], bundle: true, format: 'esm', target: 'es2020', minify: true, outfile: 'docs/assets/app.js' });
 cpSync('src/app/app.css', 'docs/assets/app.css');
-for (const f of ['favicon.png', 'apple-touch-icon.png']) cpSync(`src/app/${f}`, `docs/assets/${f}`);
+for (const f of ['favicon.png', 'apple-touch-icon.png', 'brand-logo.png']) cpSync(`src/app/${f}`, `docs/assets/${f}`);
 cpSync('src/sample/index.html', 'docs/sample/index.html');
 cpSync('src/sample/sample.css', 'docs/sample/sample.css');
 for (const f of ['chart.svg', 'chart-dark.svg']) cpSync(`src/sample/${f}`, `docs/sample/${f}`);
